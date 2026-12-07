@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sổ Lãi Lỗ</title>
+  <meta name="theme-color" content="#171513">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sổ Lãi Lỗ">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="icon-192.png" alt="" class="logo">Sổ Lãi Lỗ</div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" data-tab="so" aria-selected="true">Sổ thu chi</button>
+      <button class="tab" data-tab="anh" aria-selected="false">Ảnh bảng số</button>
+      <button class="tab" data-tab="nam" aria-selected="false">Cả năm</button>
+      <button class="tab" data-tab="saoluu" aria-selected="false">Sao lưu</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div class="monthbar">
+      <h1 id="title">Lãi lỗ tháng này</h1>
+      <div class="mnav">
+        <button class="btn" id="prev" aria-label="Tháng trước">‹</button>
+        <input type="month" id="month" class="input" aria-label="Chọn tháng">
+        <button class="btn" id="next" aria-label="Tháng sau">›</button>
+      </div>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+
+    <!-- ============ SỔ THU CHI ============ -->
+    <section class="panel" id="tab-so">
+      <div class="kpis">
+        <div class="kpi main"><span>Lãi / lỗ trong tháng</span><b id="kNet">0 đ</b></div>
+        <div class="kpi"><span>Tổng tiền vào (nạp)</span><b id="kIn">0 đ</b></div>
+        <div class="kpi"><span>Tổng tiền ra (rút)</span><b id="kOut">0 đ</b></div>
+        <div class="kpi"><span id="kDayL">Hôm nay</span><b id="kDay">0 đ</b></div>
+      </div>
+
+      <div class="card">
+        <div class="fig"><svg id="chart" role="img" aria-label="Biểu đồ lãi lỗ từng ngày"></svg></div>
+        <div class="legend"><span><i class="lg-gain"></i>Ngày lãi</span><span><i class="lg-loss"></i>Ngày lỗ</span><span><i class="lg-line"></i>Cộng dồn trong tháng</span></div>
+      </div>
+
+      <div class="grid2">
+        <form id="f" class="card" autocomplete="off">
+          <h2 id="fTitle">Ghi giao dịch</h2>
+          <div class="seg">
+            <input type="radio" name="k" id="kin" value="in" checked><label for="kin">Tiền vào (nạp)</label>
+            <input type="radio" name="k" id="kout" value="out"><label for="kout">Tiền ra (rút)</label>
+          </div>
+          <div class="row2">
+            <div><label for="fd">Ngày</label><input class="input" type="date" id="fd" required></div>
+            <div><label for="fa">Số tiền (đ)</label><input class="input" id="fa" inputmode="numeric" placeholder="500.000" required></div>
+          </div>
+          <div><label for="fn">Ghi chú</label><input class="input" id="fn" placeholder="Ví dụ: nạp thêm buổi tối"></div>
+          <div class="btns"><button class="btn primary" type="submit" id="fs">Lưu</button><button class="btn" type="button" id="fc" hidden>Hủy sửa</button></div>
+          <p class="hint">Lãi / lỗ = tiền ra − tiền vào. <b>Tiền vào</b> là số bạn nạp vào trò chơi, <b>tiền ra</b> là số bạn rút về.</p>
+        </form>
+        <div class="card">
+          <div class="cardhead"><h2>Chi tiết theo ngày</h2><button class="btn" id="csvM">Xuất Excel tháng này</button></div>
+          <div id="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ẢNH BẢNG SỐ ============ -->
+    <section class="panel" id="tab-anh" hidden>
+      <div class="card">
+        <h2>Tải ảnh bảng số lên</h2>
+        <div class="tools">
+          <div><label for="ud">Ngày của ảnh</label><input class="input" type="date" id="ud"></div>
+          <div class="grow"><label for="uf">Chọn ảnh (chọn được nhiều ảnh một lúc)</label><input class="input" type="file" id="uf" accept="image/*" multiple></div>
+          <label class="check"><input type="checkbox" id="auto" checked> Tự đọc số sau khi tải</label>
+        </div>
+        <div id="upmsg" class="hint" aria-live="polite"></div>
+        <div class="progress" id="prog" hidden><i></i></div>
+      </div>
+      <div class="card">
+        <div class="tools">
+          <div class="grow"><label for="q">Tìm trong số đã đọc hoặc ghi chú</label><input class="input" id="q" type="search" placeholder="Ví dụ: 12500"></div>
+          <div><label for="gm">Xem</label><select class="input" id="gm"><option value="m">Ảnh của tháng đang chọn</option><option value="all">Tất cả ảnh</option></select></div>
+        </div>
+        <div id="gal" class="gal"></div>
+      </div>
+      <div class="card">
+        <h2>Dọn ảnh cũ</h2>
+        <p id="oldInfo" class="hint"></p>
+        <div class="btns"><button class="btn danger" id="clean">Xóa ảnh cũ hơn 12 tháng</button></div>
+        <p class="hint">Chỉ xóa ảnh và chữ đọc được từ ảnh. Số liệu tiền vào, tiền ra vẫn giữ nguyên. Nên <b>sao lưu kèm ảnh</b> trước khi dọn nếu muốn giữ lại.</p>
+      </div>
+    </section>
+
+    <!-- ============ CẢ NĂM ============ -->
+    <section class="panel" id="tab-nam" hidden>
+      <div class="card">
+        <div class="cardhead"><h2 id="yTitle">Năm</h2><button class="btn" id="csvY">Xuất Excel cả năm</button></div>
+        <div class="scroll"><table id="ytab" class="ytab"></table></div>
+        <p class="hint">Bấm tên tháng để xem chi tiết tháng đó.</p>
+      </div>
+    </section>
+
+    <!-- ============ SAO LƯU ============ -->
+    <section class="panel" id="tab-saoluu" hidden>
+      <div class="card">
+        <h2>Sao lưu</h2>
+        <p>Dữ liệu nằm <b>ngay trong trình duyệt của máy này</b>, không gửi lên mạng. Máy tính và iPhone/iPad có dữ liệu riêng. Muốn chuyển dữ liệu sang máy khác: tải bản sao lưu ở máy này, gửi file sang máy kia (Zalo, iCloud Drive, USB…), rồi bấm <b>Khôi phục</b> ở máy kia.</p>
+        <div class="btns">
+          <button class="btn primary" id="bkNum">Sao lưu số liệu (nhẹ)</button>
+          <button class="btn" id="bkAll">Sao lưu số liệu + ảnh</button>
+          <label class="btn" for="rf">Khôi phục từ bản sao lưu…</label>
+          <input type="file" id="rf" accept=".json,application/json" hidden>
+        </div>
+        <div id="bkmsg" class="hint" aria-live="polite"></div>
+        <p class="hint">Khôi phục là <b>gộp thêm</b>: dữ liệu trùng thì lấy bản trong file, dữ liệu đang có không bị mất.</p>
+      </div>
+      <div class="card">
+        <h2>Dung lượng</h2>
+        <p id="usage" class="hint">Đang tính…</p>
+      </div>
+      <div class="card">
+        <h2>Mở trên iPhone / iPad</h2>
+        <ol class="steps">
+          <li>Mở địa chỉ phần mềm bằng <b>Safari</b>.</li>
+          <li>Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) rồi chọn <b>Thêm vào MH chính</b>.</li>
+          <li>Từ đó mở bằng biểu tượng <b>Sổ Lãi Lỗ</b> ngoài màn hình chính. Mở theo cách này thì iPhone không tự xóa dữ liệu.</li>
+        </ol>
+        <p class="hint" id="ver"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Xem ảnh -->
+  <dialog id="dlg" class="dlg">
+    <div class="dl">
+      <div class="dimg"><img id="dImg" alt="Ảnh bảng số"></div>
+      <div class="dside">
+        <div class="row2">
+          <div><label for="dDate">Ngày</label><input class="input" type="date" id="dDate"></div>
+          <div><label for="dNote">Ghi chú</label><input class="input" id="dNote"></div>
+        </div>
+        <div>
+          <label>Số đọc được <span class="hint">· bấm một số để ghi vào sổ</span></label>
+          <div id="dNums" class="chips"></div>
+        </div>
+        <details><summary>Toàn bộ chữ đọc được</summary><textarea id="dOcr" class="input" rows="6"></textarea></details>
+        <div class="btns">
+          <button class="btn" id="dRead">Đọc lại số</button>
+          <button class="btn primary" id="dSave">Lưu</button>
+          <button class="btn danger" id="dDel">Xóa ảnh</button>
+          <button class="btn" id="dClose">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Hỏi xác nhận -->
+  <dialog id="ask" class="ask">
+    <p id="askT"></p>
+    <div class="btns"><button class="btn danger" id="askY">Đồng ý</button><button class="btn" id="askN">Thôi</button></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="lib/tesseract.min.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/ocr.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
