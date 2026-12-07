@@ -17,7 +17,7 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 - **Đọc số trên ảnh miễn phí, ngay trên máy** (Tesseract, `vie+eng`). Không gửi ảnh lên AI.
 - Lãi/lỗ = tiền ra − tiền vào.
 - Thẻ (trái sang phải): Sổ Nạp Rút Tháng, Sổ Cả Năm, Bảng XS Ngày, Sao Lưu.
-- Bảng XS Ngày (`js/xs.js`): bảng kết quả Miền Bắc 27 số (ĐB, G1, G2×2, G3×6 số 5 chữ số; G4×4, G5×6 số 4 chữ số; G6×3 số 3 chữ số; G7×4 số 2 chữ số). Đọc ảnh bằng cách gom số theo độ dài. Lô tô = 2 số cuối, bảng Đầu/Đuôi. Thống kê 60 ngày tính đến ngày chọn, đếm cả số trùng trong cùng ngày; mục "ra từ 05 lần trở lên" ghi số lượt trong ngoặc; mục số chưa ra (00–99).
+- Bảng XS Ngày (`js/xs.js`): bảng kết quả Miền Bắc 27 số (ĐB, G1, G2×2, G3×6 số 5 chữ số; G4×4, G5×6 số 4 chữ số; G6×3 số 3 chữ số; G7×4 số 2 chữ số). Đọc ảnh bằng cách gom số theo độ dài. **Luôn bỏ qua dòng Mã ĐB** (7MG 11MG…) cả khi đọc lẫn trong bảng; chỉ lấy các giải. Ngày: đọc từ dòng tiêu đề nếu được (cắt phần trên, đảo màu), không được thì dùng ngày người dùng chọn. Lô tô = 2 số cuối, bảng Đầu/Đuôi. Thống kê 60 ngày tính đến ngày chọn, đếm cả số trùng trong cùng ngày; mục "ra từ 05 lần trở lên" ghi số lượt trong ngoặc; mục số chưa ra (00–99).
 - Ảnh cũ hơn 12 tháng: nhắc dọn (tối đa mỗi tháng một lần), xóa bằng nút; số liệu tiền không bị xóa.
 
 ## Quy ước làm việc

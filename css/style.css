@@ -198,7 +198,6 @@ table.xs th { width: 92px; font-size: 13px; color: var(--ink); font-weight: 500;
 .cell:focus { outline: none; border-color: var(--loss); background: var(--soft); }
 .cell:placeholder-shown, .cell[value=""] { background: rgba(200, 55, 30, .08); }
 .cell.db { color: var(--loss); }
-.cell.code { font-size: 15px; color: #2b3bb0; text-align: left; }
 table.loto th { width: 48px; text-align: center; font-size: 17px; font-weight: 700; }
 table.loto tbody th { background: transparent; }
 table.loto td { text-align: center; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }

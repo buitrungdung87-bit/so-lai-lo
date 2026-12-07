@@ -1,5 +1,5 @@
 // Sổ Lãi Lỗ – phần điều khiển chính.
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -237,6 +237,7 @@ $('#uf').addEventListener('change', async (e) => {
     catch (err) { toast(err.message); continue; }
     const parsed = parseXS(p.ocr);
     if (!parsed.isBoard) continue;
+    if (!parsed.date) { try { parsed.date = findDate(await OCR.readTop((await DB.get('files', p.id)).blob)); } catch (err) { /* không đọc được ngày thì thôi */ } }
     if (parsed.date && parsed.date !== date && await askP(`Ảnh ghi ngày ${vnDate(parsed.date)}, còn ô "Ngày của ảnh" là ${vnDate(date)}. Lưu kết quả theo ngày nào?`, 'Theo ảnh (' + vnDate(parsed.date) + ')', 'Theo ngày đã chọn')) {
       date = parsed.date; p.date = date; await DB.put('images', p); $('#ud').value = date;
     }
@@ -447,7 +448,7 @@ $('#rf').addEventListener('change', async (e) => {
       if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || typeof r.p !== 'object') continue;
       const p = {};
       for (const [k, , n, len] of PRIZES) p[k] = Array.from({ length: n }, (_, i) => String((r.p[k] || [])[i] || '').replace(/\D/g, '').slice(0, len));
-      await DB.put('xs', { date: r.date, codes: String(r.codes || '').slice(0, 100), p, src: r.src ? String(r.src) : null, at: Number(r.at) || Date.now() });
+      await DB.put('xs', { date: r.date, p, src: r.src ? String(r.src) : null, at: Number(r.at) || Date.now() });
       nx++;
     }
     for (const t of data.tx || []) {

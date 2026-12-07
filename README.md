@@ -48,11 +48,11 @@ Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên thá
 ### Bảng XS Ngày
 **1. Tải ảnh bảng lên:** chọn **Ngày của ảnh**, bấm **Chọn ảnh/tệp** (chọn được nhiều ảnh một lúc). Phần mềm lưu ảnh và tự đọc bảng kết quả.
 - Lần đầu đọc ảnh cần **có mạng** để tải bộ đọc số (khoảng 10 MB). Những lần sau không cần mạng.
-- Nếu ngày ghi trên ảnh khác ngày bạn chọn, phần mềm hỏi lưu theo ngày nào.
+- Phần mềm cố đọc ngày ở dòng tiêu đề ảnh. Nếu ngày đó khác ngày bạn chọn, phần mềm hỏi lưu theo ngày nào. Không đọc được ngày thì lấy ngày bạn chọn.
 - Ngày đã có kết quả mà tải thêm ảnh, phần mềm hỏi có thay không.
 
 **2. Diễn giải nội dung ảnh:** gồm 2 bảng, chọn ngày bằng nút **‹ ›**:
-- **Bảng kết quả:** Đặc biệt, Giải nhất đến Giải bảy (27 số). Ô nào đọc sai hoặc còn trống, bấm vào ô đó để sửa hoặc tự gõ; sửa xong tự lưu. Không có ảnh thì gõ tay cả bảng cũng được.
+- **Bảng kết quả:** Đặc biệt, Giải nhất đến Giải bảy (27 số). Dòng **Mã ĐB** trên ảnh luôn được bỏ qua. Ô nào đọc sai hoặc còn trống, bấm vào ô đó để sửa hoặc tự gõ; sửa xong tự lưu. Không có ảnh thì gõ tay cả bảng cũng được.
 - **Lô tô (2 số cuối):** tự tính từ bảng kết quả, xếp theo **Đầu** và **Đuôi**.
 
 **3. Thống kê & Tra soát:** tính trong **60 ngày** gần nhất, đến ngày ở ô **Tính đến ngày** (mặc định hôm nay):

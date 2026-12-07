@@ -1,5 +1,5 @@
 // Thẻ "Bảng XS Ngày": đọc bảng kết quả từ ảnh, diễn giải lô tô (2 số cuối), thống kê 60 ngày.
-// Mỗi ngày lưu một bản ghi trong kho "xs": { date, codes, p: { db:[...], g1:[...], ... }, src, at }
+// Mỗi ngày lưu một bản ghi trong kho "xs": { date, p: { db:[...], g1:[...], ... }, src, at }
 
 const XS_DAYS = 60;      // số ngày tính thống kê
 const XS_HOT = 5;        // ra từ bao nhiêu lần trở lên thì đưa vào mục 2
@@ -23,16 +23,22 @@ const addDays = (s, k) => { const [y, m, d] = s.split('-').map(Number); return l
 const two = (n) => String(n).padStart(2, '0');
 
 // ---------- Đọc bảng kết quả từ chữ đã nhận dạng ----------
+// Bỏ qua dòng "Mã ĐB" (7MG 11MG …) và dòng tiêu đề; chỉ lấy số của các giải.
 // Gom số theo độ dài: 10 số 5 chữ số (ĐB, nhất, nhì, ba) → 10 số 4 chữ số (tư, năm) → 3 số 3 chữ số → 4 số 2 chữ số.
+function findDate(text) {
+  const dm = String(text || '').match(/(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4})/);
+  if (!dm || +dm[1] < 1 || +dm[1] > 31 || +dm[2] < 1 || +dm[2] > 12) return null;
+  return dm[3] + '-' + two(dm[2]) + '-' + two(dm[1]);
+}
 function parseXS(text) {
-  let s = String(text || '');
-  let date = null;
-  const dm = s.match(/(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4})/);
-  if (dm) { date = dm[3] + '-' + two(dm[2]) + '-' + two(dm[1]); s = s.replace(dm[0], ' '); }
+  const date = findDate(text);
   const byLen = { 5: [], 4: [], 3: [], 2: [] };
-  for (const raw of s.split(/\s+/)) {
-    const t = raw.replace(/^[^\w]+|[^\w]+$/g, '');
-    if (/^\d{2,5}$/.test(t)) byLen[t.length].push(t);
+  for (const line of String(text || '').split('\n')) {
+    if (/m[aã]\s*[đd]b|\dm\s*g|mg\b|x[ổo]\s*s[ốo]|\d{1,2}\s*[-/.]\s*\d{1,2}\s*[-/.]\s*\d{4}/i.test(line)) continue;
+    for (const raw of line.split(/\s+/)) {
+      const t = raw.replace(/^[^\w]+|[^\w]+$/g, '');
+      if (/^\d{2,5}$/.test(t)) byLen[t.length].push(t);
+    }
   }
   const p = {};
   let filled = 0;
@@ -40,8 +46,7 @@ function parseXS(text) {
     p[key] = Array.from({ length: n }, () => byLen[len].shift() || '');
     filled += p[key].filter(Boolean).length;
   }
-  const codes = (s.match(/\b\d{1,2}\s?MG\b/gi) || []).join(' ');
-  return { p, filled, date, codes, isBoard: byLen[5].length + p.db.filter(Boolean).length > 0 && filled >= 8 };
+  return { p, filled, date, isBoard: p.db.filter(Boolean).length > 0 && filled >= 8 };
 }
 
 // ---------- Lô tô: 2 số cuối của mọi số trong bảng ----------
@@ -58,7 +63,7 @@ async function saveXS(rec) {
   await DB.put('xs', rec);
   S.xs = S.xs.filter((r) => r.date !== rec.date).concat(rec);
 }
-const emptyRec = (date) => ({ date, codes: '', p: Object.fromEntries(PRIZES.map(([k, , n]) => [k, Array(n).fill('')])), src: null });
+const emptyRec = (date) => ({ date, p: Object.fromEntries(PRIZES.map(([k, , n]) => [k, Array(n).fill('')])), src: null });
 
 // Lấy kết quả đọc từ ảnh làm kết quả của một ngày (hỏi trước nếu ngày đó đã có)
 async function applyParsed(parsed, date, srcId) {
@@ -67,7 +72,7 @@ async function applyParsed(parsed, date, srcId) {
     const ok = await askP(`Ngày ${vnDate(date)} đã có bảng kết quả. Thay bằng kết quả vừa đọc từ ảnh?`, 'Thay', 'Giữ bản cũ');
     if (!ok) return false;
   }
-  await saveXS({ date, codes: parsed.codes, p: parsed.p, src: srcId || null });
+  await saveXS({ date, p: parsed.p, src: srcId || null });
   return true;
 }
 
@@ -77,7 +82,7 @@ function renderXS() {
   const rec = xsMap().get(date) || emptyRec(date);
   $('#xsDay').textContent = 'Ngày ' + vnDate(date);
   // Bảng kết quả: mỗi ô là một ô nhập, sửa xong tự lưu
-  let h = `<tr><th>Mã ĐB</th><td><input class="cell code" data-k="codes" value="${esc(rec.codes)}" placeholder="7MG 11MG …" aria-label="Mã đặc biệt"></td></tr>`;
+  let h = '';
   for (const [key, name, n, len] of PRIZES) {
     const cols = n === 6 ? 3 : n;
     h += `<tr><th>${name}</th><td><div class="cells" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">` +
@@ -107,8 +112,7 @@ $('#xsTab').addEventListener('change', async (e) => {
   const c = e.target.closest('.cell'); if (!c) return;
   const date = xsDate();
   const rec = JSON.parse(JSON.stringify(xsMap().get(date) || emptyRec(date)));
-  if (c.dataset.k === 'codes') rec.codes = c.value.trim().slice(0, 100);
-  else {
+  {
     const len = PRIZES.find((p) => p[0] === c.dataset.k)[3];
     const v = c.value.replace(/\D/g, '').slice(0, len);
     if (v && v.length !== len) toast(`Ô này cần đủ ${len} chữ số.`);

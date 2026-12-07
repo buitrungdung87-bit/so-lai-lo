@@ -42,6 +42,20 @@ const OCR = (() => {
     } finally { progressFn = null; }
   }
 
+  // Đọc riêng dòng tiêu đề trên cùng (thường chữ trắng trên nền màu) để tìm ngày: cắt phần trên, đảo màu, phóng to
+  async function readTop(blob) {
+    const w = await getWorker();
+    const bm = await createImageBitmap(blob);
+    const h = Math.max(20, Math.round(bm.height * 0.12)), k = Math.max(1, 1600 / bm.width);
+    const c = document.createElement('canvas');
+    c.width = Math.round(bm.width * k); c.height = Math.round(h * k);
+    const g = c.getContext('2d');
+    g.filter = 'grayscale(1) invert(1) contrast(1.6)';
+    g.drawImage(bm, 0, 0, bm.width, h, 0, 0, c.width, c.height);
+    const { data } = await w.recognize(c);
+    return data.text || '';
+  }
+
   // Lấy ra các con số trong chữ đã đọc. Hiểu được 1.500.000 / 1,500,000 / 1500000 / 12,5
   function numbers(text) {
     const out = [];
@@ -63,5 +77,5 @@ const OCR = (() => {
     return out;
   }
 
-  return { read, numbers };
+  return { read, readTop, numbers };
 })();
