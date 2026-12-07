@@ -222,3 +222,6 @@ details.card > summary { cursor: pointer; list-style-position: inside; }
   table.loto thead th { font-size: 12px; }
   table.loto td { font-size: 13px; padding: 4px 3px; letter-spacing: -.2px; }
 }
+.boxes.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+.box .hint { margin: -4px 0 8px; }
+@media (max-width: 860px) { .boxes.two { grid-template-columns: minmax(0, 1fr); } }

@@ -3,6 +3,7 @@
 
 const XS_DAYS = 60;      // số ngày tính thống kê
 const XS_HOT = 5;        // ra từ bao nhiêu lần trở lên thì đưa vào mục 2
+const XS_DB_HOT = 3;     // số ĐB (2 số cuối giải Đặc biệt) ra từ bao nhiêu lần trở lên
 
 // Tên giải, số lượng số, số chữ số mỗi số (bảng kết quả Miền Bắc)
 const PRIZES = [
@@ -170,6 +171,39 @@ function renderStats() {
   const cold = w.counts.map((c, i) => [two(i), c]).filter(([, c]) => !c).map(([v]) => v);
   $('#sCold').innerHTML = !w.days ? '<span class="hint">Chưa có dữ liệu.</span>'
     : cold.length ? cold.map((v) => `<span class="num">${v}</span>`).join('') + `<p class="hint" style="width:100%;margin:6px 0 0">Tổng cộng ${cold.length} số.</p>` : '<span class="hint">Số nào cũng đã ra ít nhất 1 lần.</span>';
+  renderDbStats(w);
+}
+
+// Số ĐB = 2 số cuối của giải Đặc biệt
+function renderDbStats(w) {
+  const inWin = Array.from({ length: 100 }, () => []); // các ngày ra trong 60 ngày
+  const last = Array(100).fill(null);                   // ngày ra gần nhất (tính cả trước 60 ngày)
+  let first = null, dbDays = 0;
+  for (const r of [...S.xs].sort((a, b) => a.date.localeCompare(b.date))) {
+    const v = (r.p.db || [])[0] || '';
+    if (r.date > w.end || !/^\d{5}$/.test(v)) continue;
+    const n = +v.slice(-2);
+    if (!first) first = r.date;
+    last[n] = r.date;
+    if (r.date >= w.start) { inWin[n].push(r.date); dbDays++; }
+  }
+  if (!dbDays) {
+    $('#sDbHot').innerHTML = $('#sDbCold').innerHTML = '<span class="hint">Chưa có dữ liệu giải Đặc biệt trong 60 ngày này.</span>';
+    return;
+  }
+  const gap = (d) => Math.round((new Date(w.end) - new Date(d)) / 864e5);
+  const hot = inWin.map((ds, i) => [two(i), ds]).filter(([, ds]) => ds.length >= XS_DB_HOT)
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  $('#sDbHot').innerHTML = hot.length
+    ? hot.map(([v, ds]) => `<span class="num">${v} <small>(${ds.slice().reverse().map((d) => vnDate(d).slice(0, 5)).join('; ')})</small></span>`).join('')
+    : `<span class="hint">Chưa có số ĐB nào ra từ ${two(XS_DB_HOT)} lần trở lên.</span>`;
+  // Chưa ra trong 60 ngày: kèm số ngày chưa ra (lâu nhất xếp trước). Chưa từng thấy trong dữ liệu: "trên N ngày".
+  const span = gap(first) + 1;
+  const cold = inWin.map((ds, i) => [two(i), ds.length, last[i]]).filter(([, c]) => !c)
+    .map(([v, , l]) => [v, l ? gap(l) : span, !l])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  $('#sDbCold').innerHTML = cold.map(([v, g, never]) => `<span class="num">${v} <small>(${never ? 'trên ' + (g - 1) : g})</small></span>`).join('') +
+    `<p class="hint" style="width:100%;margin:6px 0 0">Tổng cộng ${cold.length} số.` + (cold.some((c) => c[2]) ? ` "trên N" là số chưa thấy trong dữ liệu đã nhập (dữ liệu mới có từ ${vnDate(first)}).` : '') + '</p>';
 }
 $('#sNum').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2); renderStats(); });
 $('#sd').addEventListener('change', renderStats);

@@ -59,6 +59,8 @@ Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên thá
 - **Số bất kỳ:** gõ số 2 chữ số (00–99), phần mềm cho biết đã ra bao nhiêu lần và những ngày nào.
 - **Các số đã ra từ 05 lần trở lên:** số lần ghi trong ngoặc, ví dụ `31 (6)`.
 - **Các số chưa ra** trong 60 ngày.
+- **Các số ĐB đã ra từ 03 lần trở lên** (2 số cuối giải Đặc biệt), trong ngoặc là các ngày ra, ví dụ `23 (07/12; 20/11; 02/11)`.
+- **Các số ĐB chưa ra**, trong ngoặc là số ngày đã chưa ra, ví dụ `45 (75)`; số chưa ra lâu nhất xếp trước. Số chưa từng có trong dữ liệu đã nhập ghi `(trên N)`.
 - Một số ra 2 lần trong cùng một ngày thì tính 2 lần. Nếu chưa đủ 60 ngày dữ liệu, phần mềm ghi rõ đang có bao nhiêu ngày.
 
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
