@@ -3,6 +3,6 @@
 // TUYỆT ĐỐI KHÔNG dán khóa "secret" hay "service_role" vào file này.
 // Để trống thì phần mềm hỏi địa chỉ và khóa ở thẻ Sao Lưu.
 window.SUPA = {
-  url: '',
-  key: '',
+  url: 'https://qcswyqczyymprojrodmh.supabase.co',
+  key: 'sb_publishable_R80iYyjlmVB22Viv2gNHeA_hq7WsToF',
 };
