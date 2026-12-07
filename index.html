@@ -27,7 +27,7 @@
 
   <main class="wrap">
     <div class="monthbar">
-      <h1 id="title">Lãi lỗ tháng này</h1>
+      <div><h1 id="title">Lãi lỗ tháng này</h1><div id="syncMini" class="syncmini"></div></div>
       <div class="mnav">
         <button class="btn" id="prev" aria-label="Tháng trước">‹</button>
         <input type="month" id="month" class="input" aria-label="Chọn tháng">
@@ -151,7 +151,7 @@
         </div>
       </div>
 
-      <details class="card">
+      <details class="card" id="imgBox">
         <summary><h2 style="display:inline">Ảnh đã lưu &amp; dọn ảnh cũ</h2></summary>
         <div class="tools" style="margin-top:12px">
           <div class="grow"><label for="q">Tìm trong chữ đã đọc hoặc ghi chú</label><input class="input" id="q" type="search" placeholder="Ví dụ: 43923"></div>
@@ -159,14 +159,38 @@
         </div>
         <div id="gal" class="gal"></div>
         <h3 style="margin-top:18px">Dọn ảnh cũ</h3>
+        <div class="tools">
+          <div><label for="keep">Giữ ảnh trong</label><select class="input" id="keep"><option value="15d">15 ngày</option><option value="30d">30 ngày</option><option value="3m">3 tháng</option><option value="12m">12 tháng</option></select></div>
+          <label class="check grow"><input type="checkbox" id="autoClean"> Tự động xóa ảnh quá hạn mỗi khi mở phần mềm</label>
+        </div>
         <p id="oldInfo" class="hint"></p>
-        <div class="btns"><button class="btn danger" id="clean">Xóa ảnh cũ hơn 12 tháng</button></div>
-        <p class="hint">Chỉ xóa ảnh. Bảng kết quả đã đọc, thống kê và số liệu tiền vẫn giữ nguyên. Nên <b>sao lưu kèm ảnh</b> trước khi dọn nếu muốn giữ ảnh.</p>
+        <div class="btns"><button class="btn danger" id="clean">Xóa ngay ảnh cũ</button></div>
+        <p class="hint">Chỉ xóa ảnh (tính theo ngày của ảnh). Bảng kết quả ở mục 2, thống kê ở mục 3 và sổ nạp rút vẫn giữ nguyên.</p>
       </details>
     </section>
 
     <!-- ============ SAO LƯU ============ -->
     <section class="panel" id="tab-saoluu" hidden>
+      <div class="card">
+        <h2>Đồng bộ giữa các máy</h2>
+        <p id="syncState" class="syncstate"></p>
+        <form id="syncForm" autocomplete="on">
+          <div id="syncCfg" class="row2">
+            <div><label for="supaUrl">Địa chỉ kho (Project URL)</label><input class="input" id="supaUrl" placeholder="https://xxxx.supabase.co" autocomplete="off"></div>
+            <div><label for="supaKey">Khóa công khai (Publishable key)</label><input class="input" id="supaKey" placeholder="sb_publishable_…" autocomplete="off"></div>
+          </div>
+          <div class="row2">
+            <div><label for="supaEmail">Email</label><input class="input" id="supaEmail" type="email" autocomplete="username" required></div>
+            <div><label for="supaPw">Mật khẩu</label><input class="input" id="supaPw" type="password" autocomplete="current-password" required></div>
+          </div>
+          <div class="btns"><button class="btn primary" id="syncLogin" type="submit">Đăng nhập và bật đồng bộ</button></div>
+        </form>
+        <div id="syncOn" hidden>
+          <p>Đang đăng nhập: <b id="syncEmail"></b></p>
+          <div class="btns"><button class="btn primary" id="syncNow">Đồng bộ ngay</button><button class="btn" id="syncOut">Đăng xuất</button></div>
+        </div>
+        <p class="hint">Đồng bộ <b>số liệu</b> (sổ nạp rút, bảng kết quả XS và thống kê) giữa điện thoại, iPad, máy tính: nhập ở máy nào, máy khác mở lên đều thấy. <b>Ảnh không đồng bộ</b>, ảnh nằm ở máy đã tải lên. Mỗi máy đăng nhập một lần. Mất mạng vẫn nhập được, có mạng sẽ tự gửi.</p>
+      </div>
       <div class="card">
         <h2>Sao lưu</h2>
         <p>Dữ liệu nằm <b>ngay trong trình duyệt của máy này</b>, không gửi lên mạng. Máy tính và iPhone/iPad có dữ liệu riêng. Muốn chuyển dữ liệu sang máy khác: tải bản sao lưu ở máy này, gửi file sang máy kia (Zalo, iCloud Drive, USB…), rồi bấm <b>Khôi phục</b> ở máy kia.</p>
@@ -229,9 +253,11 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="lib/tesseract.min.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/db.js"></script>
   <script src="js/ocr.js"></script>
   <script src="js/app.js"></script>
   <script src="js/xs.js"></script>
+  <script src="js/sync.js"></script>
 </body>
 </html>

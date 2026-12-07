@@ -49,6 +49,17 @@ const DB = (() => {
     remove: (store, id) => run(store, 'readwrite', (s) => s.delete(id)),
     async getSetting(key, def) { const r = await this.get('settings', key); return r ? r.value : def; },
     setSetting(key, value) { return this.put('settings', { key, value }); },
+    // Lưu bản ghi cần đồng bộ (sổ nạp rút, bảng kết quả): đánh dấu "đã sửa" để gửi lên kho
+    async putSynced(store, obj) {
+      obj.upd = Math.max(Date.now(), (obj.upd || 0) + 1);
+      obj.dirty = 1;
+      obj.del = !!obj.del;
+      await this.put(store, obj);
+      if (typeof Sync !== 'undefined') Sync.soon();
+      return obj;
+    },
+    // Xóa bản ghi cần đồng bộ: giữ lại dấu "đã xóa" để máy khác cũng xóa theo
+    delSynced(store, obj) { return this.putSynced(store, { ...obj, del: true }); },
   };
 })();
 

@@ -1,5 +1,5 @@
 // Sổ Lãi Lỗ – phần điều khiển chính.
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -11,7 +11,15 @@ const signed = (v) => (v > 0 ? '+' : '') + money(v);
 const cls = (v) => (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const parseAmt = (s) => { const n = parseInt(String(s).replace(/[^\d]/g, ''), 10); return isNaN(n) ? 0 : n; };
-const oneYearAgo = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 1); return localDate(d); };
+// Thời gian giữ ảnh: '15d' | '30d' | '3m' | '12m'
+const KEEP = { '15d': '15 ngày', '30d': '30 ngày', '3m': '3 tháng', '12m': '12 tháng' };
+let keepImg = '15d', autoClean = true;
+const keepCutoff = () => {
+  const d = new Date(), n = parseInt(keepImg, 10);
+  if (keepImg.endsWith('d')) d.setDate(d.getDate() - n); else d.setMonth(d.getMonth() - n);
+  return localDate(d);
+};
+const oldImages = () => S.imgs.filter((p) => p.date < keepCutoff());
 
 let toastTimer;
 function toast(msg) {
@@ -157,7 +165,7 @@ $('#list').addEventListener('click', (e) => {
     $('#f').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#fa').focus();
   } else {
     ask(`Xóa giao dịch ${money(t.amt)} ngày ${vnDate(t.date)}?`, async () => {
-      await DB.remove('tx', t.id); S.txs = S.txs.filter((x) => x.id !== t.id); render(); toast('Đã xóa.');
+      await DB.delSynced('tx', t); S.txs = S.txs.filter((x) => x.id !== t.id); render(); toast('Đã xóa.');
     }, 'Xóa');
   }
 });
@@ -184,7 +192,7 @@ $('#f').addEventListener('submit', async (e) => {
   S.txs = S.txs.filter((x) => x.id !== t.id).concat(t);
   if (!date.startsWith(S.month)) S.month = date.slice(0, 7);
   resetForm(); render();
-  try { await DB.put('tx', t); toast(wasEdit ? 'Đã lưu thay đổi.' : 'Đã ghi ' + money(amt) + '.'); }
+  try { await DB.putSynced('tx', t); toast(wasEdit ? 'Đã lưu thay đổi.' : 'Đã ghi ' + money(amt) + '.'); }
   catch (err) { toast('Chưa lưu được. Máy có thể đã hết chỗ.'); }
 });
 
@@ -256,9 +264,12 @@ function renderGallery() {
   $('#gal').innerHTML = arr.length
     ? arr.map((p) => `<button class="ph" data-p="${esc(p.id)}"><img loading="lazy" src="${thumbURL(p)}" alt="Ảnh ngày ${esc(vnDate(p.date))}"><div>${esc(vnDate(p.date))}${p.ocr ? ' <em>· đã đọc số</em>' : ''}${p.note ? '<br>' + esc(p.note) : ''}</div></button>`).join('')
     : `<p class="empty" style="grid-column:1/-1">${q ? 'Không có ảnh nào khớp.' : 'Chưa có ảnh nào. Chọn ngày rồi chọn ảnh ở khung trên để tải lên.'}</p>`;
-  const old = S.imgs.filter((p) => p.date < oneYearAgo());
+  const old = oldImages();
   const mb = (old.reduce((a, p) => a + (p.size || 0), 0) / 1048576).toFixed(1);
-  $('#oldInfo').textContent = `Đang lưu ${S.imgs.length} ảnh. Có ${old.length} ảnh chụp trước ngày ${vnDate(oneYearAgo())}${old.length ? ` (khoảng ${mb} MB)` : ''}.`;
+  const all = (S.imgs.reduce((a, p) => a + (p.size || 0), 0) / 1048576).toFixed(1);
+  $('#oldInfo').textContent = `Đang lưu ${S.imgs.length} ảnh (khoảng ${all} MB). Có ${old.length} ảnh của các ngày trước ${vnDate(keepCutoff())}${old.length ? ` (khoảng ${mb} MB)` : ''}.`;
+  $('#clean').textContent = 'Xóa ngay ảnh cũ hơn ' + KEEP[keepImg];
+  $('#keep').value = keepImg; $('#autoClean').checked = autoClean;
   $('#clean').disabled = !old.length;
 }
 $('#q').addEventListener('input', renderGallery);
@@ -327,21 +338,21 @@ async function removeImages(list) {
 }
 $('#dDel').onclick = () => ask('Xóa vĩnh viễn ảnh này?', async () => { $('#dlg').close(); await removeImages([cur]); toast('Đã xóa ảnh.'); }, 'Xóa');
 $('#clean').onclick = () => {
-  const old = S.imgs.filter((p) => p.date < oneYearAgo());
-  ask(`Xóa vĩnh viễn ${old.length} ảnh chụp trước ngày ${vnDate(oneYearAgo())}? Không khôi phục được (trừ khi đã sao lưu kèm ảnh).`, async () => {
+  const old = oldImages();
+  ask(`Xóa vĩnh viễn ${old.length} ảnh của các ngày trước ${vnDate(keepCutoff())}? Bảng kết quả và thống kê vẫn giữ nguyên.`, async () => {
     await removeImages(old); await DB.setSetting('lastClean', today()); toast(`Đã dọn ${old.length} ảnh.`);
   }, 'Xóa ảnh cũ');
 };
 
 // Nhắc dọn ảnh: khi có ảnh cũ hơn 12 tháng, nhắc tối đa mỗi tháng một lần
 async function renderBanner() {
-  const old = S.imgs.filter((p) => p.date < oneYearAgo()).length;
+  const old = oldImages().length;
   const snooze = await DB.getSetting('snoozeClean', '');
   const bn = $('#banner');
-  if (!old || (snooze && snooze > today())) { bn.hidden = true; return; }
+  if (autoClean || !old || (snooze && snooze > today())) { bn.hidden = true; return; }
   bn.hidden = false;
-  bn.innerHTML = `Có ${old} ảnh cũ hơn 12 tháng. <button class="btn sm" id="bnGo">Xem và dọn</button><button class="btn sm" id="bnLater">Để sau</button>`;
-  $('#bnGo').onclick = () => { showTab('anh'); $('#clean').scrollIntoView({ behavior: 'smooth' }); };
+  bn.innerHTML = `Có ${old} ảnh cũ hơn ${KEEP[keepImg]}. <button class="btn sm" id="bnGo">Xem và dọn</button><button class="btn sm" id="bnLater">Để sau</button>`;
+  $('#bnGo').onclick = () => { showTab('anh'); $('#imgBox').open = true; $('#clean').scrollIntoView({ behavior: 'smooth' }); };
   $('#bnLater').onclick = async () => { const d = new Date(); d.setMonth(d.getMonth() + 1); await DB.setSetting('snoozeClean', localDate(d)); bn.hidden = true; };
 }
 
@@ -448,12 +459,12 @@ $('#rf').addEventListener('change', async (e) => {
       if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || typeof r.p !== 'object') continue;
       const p = {};
       for (const [k, , n, len] of PRIZES) p[k] = Array.from({ length: n }, (_, i) => String((r.p[k] || [])[i] || '').replace(/\D/g, '').slice(0, len));
-      await DB.put('xs', { date: r.date, p, src: r.src ? String(r.src) : null, at: Number(r.at) || Date.now() });
+      await DB.putSynced('xs', { date: r.date, p, src: r.src ? String(r.src) : null, at: Number(r.at) || Date.now() });
       nx++;
     }
     for (const t of data.tx || []) {
       if (!t.id || !t.date || !t.amt) continue;
-      await DB.put('tx', { id: String(t.id), date: String(t.date), kind: t.kind === 'out' ? 'out' : 'in', amt: Number(t.amt), note: String(t.note || ''), at: Number(t.at) || Date.now() });
+      await DB.putSynced('tx', { id: String(t.id), date: String(t.date), kind: t.kind === 'out' ? 'out' : 'in', amt: Number(t.amt), note: String(t.note || ''), at: Number(t.at) || Date.now() });
       nt++;
     }
     for (const [i, p] of (data.images || []).entries()) {
@@ -463,7 +474,7 @@ $('#rf').addEventListener('change', async (e) => {
       await DB.put('images', { id: String(p.id), date: String(p.date), note: String(p.note || ''), ocr: String(p.ocr || ''), size: Number(p.size) || 0, at: Number(p.at) || Date.now(), thumb: p.thumb ? await dataURLToBlob(p.thumb) : null });
       ni++;
     }
-    await loadAll();
+    await loadAll(); Sync.soon();
     msg.textContent = `Đã khôi phục ${nt} giao dịch, ${nx} bảng kết quả và ${ni} ảnh.`;
   } catch (err) { msg.textContent = 'Không khôi phục được: ' + err.message; }
 });
@@ -478,11 +489,52 @@ async function showUsage() {
   $('#usage').textContent = t;
 }
 
+// ---------- Thời gian giữ ảnh ----------
+$('#keep').addEventListener('change', async (e) => {
+  keepImg = e.target.value; await DB.setSetting('keepImg', keepImg); render();
+  if (autoClean) await autoCleanImages();
+});
+$('#autoClean').addEventListener('change', async (e) => {
+  autoClean = e.target.checked; await DB.setSetting('autoClean', autoClean); render();
+  if (autoClean) await autoCleanImages();
+});
+async function autoCleanImages() {
+  const old = oldImages();
+  if (!old.length) return;
+  await removeImages(old);
+  toast(`Đã tự xóa ${old.length} ảnh cũ hơn ${KEEP[keepImg]}. Bảng kết quả vẫn giữ nguyên.`);
+}
+
+// ---------- Đồng bộ giữa các máy ----------
+function renderSync(st) {
+  const on = !!Sync.email;
+  $('#syncState').textContent = st.text;
+  $('#syncState').className = 'syncstate' + (st.ok ? ' ok' : '');
+  $('#syncMini').textContent = on ? (st.ok ? '● ' : '○ ') + st.text : '';
+  $('#syncMini').className = 'syncmini' + (st.ok ? ' ok' : '');
+  $('#syncForm').hidden = on; $('#syncOn').hidden = !on;
+  $('#syncEmail').textContent = Sync.email || '';
+  const c = Sync.cfg;
+  $('#syncCfg').hidden = !!(window.SUPA && window.SUPA.url && window.SUPA.key);
+  if (!$('#supaUrl').value) $('#supaUrl').value = c.url; if (!$('#supaKey').value) $('#supaKey').value = c.key;
+}
+$('#syncForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = $('#syncLogin'); b.disabled = true; b.textContent = 'Đang đăng nhập…';
+  try {
+    await Sync.login($('#supaUrl').value || (window.SUPA && window.SUPA.url) || '', $('#supaKey').value || (window.SUPA && window.SUPA.key) || '', $('#supaEmail').value, $('#supaPw').value);
+    $('#supaPw').value = ''; toast('Đã bật đồng bộ.');
+  } catch (err) { $('#syncState').textContent = err.message; $('#syncState').className = 'syncstate'; }
+  b.disabled = false; b.textContent = 'Đăng nhập và bật đồng bộ';
+});
+$('#syncNow').onclick = () => Sync.run();
+$('#syncOut').onclick = () => ask('Đăng xuất trên máy này? Số liệu trên máy vẫn còn, chỉ ngừng đồng bộ.', () => Sync.logout(), 'Đăng xuất');
+
 // ---------- Khởi động ----------
 async function loadAll() {
-  S.txs = (await DB.getAll('tx')) || [];
+  S.txs = ((await DB.getAll('tx')) || []).filter((r) => !r.del);
   S.imgs = (await DB.getAll('images')) || [];
-  S.xs = (await DB.getAll('xs')) || [];
+  S.xs = ((await DB.getAll('xs')) || []).filter((r) => !r.del);
   render();
 }
 (async () => {
@@ -490,7 +542,13 @@ async function loadAll() {
   $('#ud').value = today();
   $('#sd').value = today();
   resetForm();
-  try { await loadAll(); }
-  catch (e) { toast('Trình duyệt không cho lưu dữ liệu. Hãy tắt chế độ ẩn danh.'); render(); }
+  try {
+    keepImg = await DB.getSetting('keepImg', '15d'); if (!KEEP[keepImg]) keepImg = '15d';
+    autoClean = await DB.getSetting('autoClean', true);
+    await loadAll();
+    if (autoClean) await autoCleanImages();
+    await Sync.init({ onChange: loadAll, onStatus: renderSync });
+    Sync.run();
+  } catch (e) { toast('Trình duyệt không cho lưu dữ liệu. Hãy tắt chế độ ẩn danh.'); render(); }
   if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

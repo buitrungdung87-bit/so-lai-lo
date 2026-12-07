@@ -1,0 +1,42 @@
+# "Gõ cửa" kho Supabase khoảng 3 ngày một lần, để gói miễn phí không bị tạm ngưng khi lâu không mở phần mềm.
+# Chỉ gọi hàm ping() (trả về giờ máy chủ), không đọc hay ghi dữ liệu nào.
+# Địa chỉ và khóa công khai lấy từ js/config.js. Chưa điền thì bỏ qua.
+name: Giữ kết nối Supabase
+
+on:
+  schedule:
+    - cron: '23 2 */3 * *'   # 02:23 giờ quốc tế (09:23 giờ Việt Nam), các ngày 1, 4, 7, … trong tháng
+  workflow_dispatch:          # cho phép bấm chạy tay trong thẻ Actions
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gõ cửa kho Supabase
+        run: |
+          URL=$(grep -oP "url:\s*'\K[^']*" js/config.js || true)
+          KEY=$(grep -oP "key:\s*'\K[^']*" js/config.js || true)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "Chưa điền địa chỉ / khóa Supabase trong js/config.js, bỏ qua."
+            exit 0
+          fi
+          curl -fsS -X POST "$URL/rest/v1/rpc/ping" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+          echo
+          echo "Đã gõ cửa kho Supabase."
+
+      # GitHub tự tắt việc định kỳ nếu kho mã 60 ngày không có thay đổi; bước này bật lại để nó chạy mãi.
+      - name: Giữ việc định kỳ luôn bật
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS -X PUT \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/giu-ket-noi-supabase.yml/enable" \
+            && echo "Đã giữ việc định kỳ luôn bật." || echo "Không bật lại được (không ảnh hưởng lần gõ cửa này)."

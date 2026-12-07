@@ -9,7 +9,7 @@ Phần mềm nhỏ dùng cá nhân để:
 
 Chạy được trên **máy tính Windows** và **iPhone / iPad**. Không cần cài đặt.
 
-**Dữ liệu chỉ lưu trên máy bạn**, không gửi lên mạng. Ảnh cũng được đọc số ngay trên máy.
+Dữ liệu lưu trên máy bạn. Nếu bật **đồng bộ** (tùy chọn), **số liệu** được gửi lên kho Supabase riêng của bạn để các máy liên thông; **ảnh không gửi đi đâu** và được đọc số ngay trên máy.
 
 ---
 
@@ -65,6 +65,18 @@ Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên thá
 
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
 
+### Đồng bộ giữa các máy
+- Vào thẻ **Sao Lưu**, khung **Đồng bộ giữa các máy**, nhập email và mật khẩu Supabase của bạn, bấm **Đăng nhập và bật đồng bộ**. Mỗi máy (điện thoại, iPad, máy tính) làm **một lần**.
+- Từ đó **số liệu** (sổ nạp rút, bảng kết quả XS, thống kê) tự liên thông: nhập ở máy nào, máy khác mở lên đều thấy. Dưới tiêu đề có dòng nhỏ **● Đã đồng bộ lúc …**.
+- **Ảnh không đồng bộ**: ảnh nằm ở máy đã tải lên. Bảng kết quả đọc từ ảnh thì có đồng bộ.
+- Mất mạng vẫn nhập bình thường; có mạng lại phần mềm tự gửi lên.
+- Nếu thấy báo *"Chưa kết nối được kho Supabase"* sau một thời gian dài không ai dùng: vào **supabase.com**, mở dự án, bấm **Restore**.
+- Việc tự động trên GitHub (thẻ **Actions → Giữ kết nối Supabase**) "gõ cửa" kho khoảng 3 ngày một lần để kho không bị tạm ngưng.
+- Cách tạo kho Supabase: xem file `supabase/HUONG-DAN.md`.
+
+### Thời gian giữ ảnh
+Trong thẻ **Bảng XS Ngày**, mở phần **Ảnh đã lưu & dọn ảnh cũ**: chọn **Giữ ảnh trong** 15 ngày / 30 ngày / 3 tháng / 12 tháng (mặc định 15 ngày). Nếu tích **Tự động xóa ảnh quá hạn**, mỗi lần mở phần mềm sẽ tự xóa ảnh cũ hơn mức đã chọn. Chỉ xóa ảnh: bảng kết quả, thống kê và sổ nạp rút giữ nguyên.
+
 ### Sao Lưu (quan trọng)
 - **Sao lưu số liệu (nhẹ)**: chỉ số tiền, file rất nhỏ. Nên làm **mỗi tuần một lần**.
 - **Sao lưu số liệu + ảnh**: kèm ảnh của năm đang xem, file lớn hơn. Nên làm trước khi dọn ảnh cũ.
@@ -81,6 +93,7 @@ Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên thá
 
 ## Thông tin kỹ thuật
 - HTML, CSS, JavaScript thuần, không cần máy chủ. Đăng lên mạng bằng GitHub Pages.
+- Đồng bộ: `js/sync.js` gọi thẳng Supabase (REST + đăng nhập email/mật khẩu), bảng `items` cài bằng `supabase/cai-dat.sql`. Địa chỉ và khóa công khai ở `js/config.js`. Mỗi bản ghi có `upd` (giờ sửa), `dirty` (chưa gửi), `del` (đã xóa); bản sửa sau cùng thắng.
 - Dữ liệu lưu trong IndexedDB của trình duyệt: `tx` (giao dịch), `xs` (bảng kết quả theo ngày), `images` (thông tin ảnh + ảnh thu nhỏ), `files` (ảnh gốc), `settings`.
 - Thư viện trong `lib/`: tesseract.js 5.1.1 (đọc chữ/số, bộ nhận dạng tải từ cdn.jsdelivr.net lần đầu), exceljs 4.4.0 (xuất Excel).
 - `sw.js` giúp chạy khi không có mạng (khi mở qua địa chỉ web). Khi sửa file, tăng `CACHE` trong `sw.js` và `APP_VERSION` trong `js/app.js`.

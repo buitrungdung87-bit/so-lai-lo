@@ -61,7 +61,7 @@ function lotos(rec) {
 // ---------- Lưu ----------
 async function saveXS(rec) {
   rec.at = Date.now();
-  await DB.put('xs', rec);
+  await DB.putSynced('xs', rec);
   S.xs = S.xs.filter((r) => r.date !== rec.date).concat(rec);
 }
 const emptyRec = (date) => ({ date, p: Object.fromEntries(PRIZES.map(([k, , n]) => [k, Array(n).fill('')])), src: null });
@@ -130,7 +130,7 @@ $('#xsDel').onclick = () => {
   const date = xsDate();
   if (!xsMap().has(date)) { toast('Ngày này chưa có kết quả.'); return; }
   ask(`Xóa bảng kết quả ngày ${vnDate(date)}? (Ảnh vẫn giữ nguyên.)`, async () => {
-    await DB.remove('xs', date); S.xs = S.xs.filter((r) => r.date !== date); renderXS(); toast('Đã xóa.');
+    await DB.delSynced('xs', xsMap().get(date)); S.xs = S.xs.filter((r) => r.date !== date); renderXS(); toast('Đã xóa.');
   }, 'Xóa');
 };
 
