@@ -36,13 +36,16 @@ Chạy được trên **máy tính Windows** và **iPhone / iPad**. Không cần
 
 ## 3. Cách dùng
 
-### Sổ thu chi
+### Sổ Nạp Rút Tháng
 - Chọn **Tiền vào (nạp)** hoặc **Tiền ra (rút)**, chọn ngày, gõ số tiền, bấm **Lưu**. Ô số tiền tự thêm dấu chấm.
 - **Lãi / lỗ = tiền ra − tiền vào.**
 - Dùng nút **‹ ›** để chuyển tháng. Biểu đồ hiện lãi (xanh) và lỗ (đỏ) từng ngày, đường đen là cộng dồn trong tháng.
 - Mỗi giao dịch có nút **Sửa** và **Xóa**.
 
-### Ảnh bảng số
+### Sổ Cả Năm
+Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên tháng để xem chi tiết. Có nút **Xuất Excel cả năm**.
+
+### Bảng XS Ngày (ảnh bảng số)
 1. Chọn **Ngày của ảnh**, bấm **Chọn ảnh** (chọn được nhiều ảnh một lúc; trên iPhone chọn từ Thư viện ảnh hoặc chụp mới).
 2. Nếu tích **Tự đọc số sau khi tải**, phần mềm tự đọc các con số trên ảnh.
    - Lần đầu cần **có mạng** để tải bộ đọc số (khoảng 10 MB). Những lần sau không cần mạng.
@@ -51,10 +54,7 @@ Chạy được trên **máy tính Windows** và **iPhone / iPad**. Không cần
 4. Ô **Tìm** tìm được theo con số, gõ `12500` cũng ra ảnh có `12.500`.
 5. **Dọn ảnh cũ:** bấm **Xóa ảnh cũ hơn 12 tháng**. Chỉ ảnh bị xóa, số liệu tiền vẫn còn. Khi có ảnh cũ, phần mềm sẽ hiện lời nhắc.
 
-### Cả năm
-Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên tháng để xem chi tiết. Có nút **Xuất Excel cả năm**.
-
-### Sao lưu (quan trọng)
+### Sao Lưu (quan trọng)
 - **Sao lưu số liệu (nhẹ)**: chỉ số tiền, file rất nhỏ. Nên làm **mỗi tuần một lần**.
 - **Sao lưu số liệu + ảnh**: kèm ảnh của năm đang xem, file lớn hơn. Nên làm trước khi dọn ảnh cũ.
 - Trên iPhone, sau khi bấm sao lưu, chọn **Lưu vào Tệp** (iCloud Drive) hoặc gửi qua Zalo.

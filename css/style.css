@@ -168,7 +168,8 @@ dialog::backdrop { background: rgba(0, 0, 0, .65); }
 }
 @media (max-width: 600px) {
   .brand { display: none; }
-  .tab { padding: 10px 10px 12px; font-size: 14px; }
+  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex-basis: 100%; }
+  .tab { padding: 8px 4px 10px; font-size: 14px; line-height: 1.2; white-space: normal; }
   .fig { height: 210px; }
   table { font-size: 14px; }
   .stack thead { display: none; }
