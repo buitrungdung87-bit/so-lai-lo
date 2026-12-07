@@ -3,7 +3,7 @@
 Phần mềm nhỏ dùng cá nhân để:
 - ghi **tiền vào (nạp)** và **tiền ra (rút)** hằng ngày của trò chơi;
 - xem **lãi / lỗ** theo ngày, theo tháng, cả năm, có biểu đồ;
-- lưu **ảnh chụp bảng số**. Phần mềm **tự đọc các con số** trên ảnh, tìm lại được theo số;
+- lưu **ảnh bảng kết quả** hằng ngày, phần mềm **tự đọc bảng**, tính **lô tô (2 số cuối)** và **thống kê 60 ngày**;
 - **dọn ảnh cũ hơn 12 tháng** bằng một nút bấm;
 - xuất **Excel**, sao lưu và khôi phục dữ liệu.
 
@@ -45,14 +45,23 @@ Chạy được trên **máy tính Windows** và **iPhone / iPad**. Không cần
 ### Sổ Cả Năm
 Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên tháng để xem chi tiết. Có nút **Xuất Excel cả năm**.
 
-### Bảng XS Ngày (ảnh bảng số)
-1. Chọn **Ngày của ảnh**, bấm **Chọn ảnh** (chọn được nhiều ảnh một lúc; trên iPhone chọn từ Thư viện ảnh hoặc chụp mới).
-2. Nếu tích **Tự đọc số sau khi tải**, phần mềm tự đọc các con số trên ảnh.
-   - Lần đầu cần **có mạng** để tải bộ đọc số (khoảng 10 MB). Những lần sau không cần mạng.
-   - Đọc có thể sai vài chỗ với ảnh mờ. Bạn sửa được trong mục **Toàn bộ chữ đọc được**.
-3. Bấm vào một ảnh để xem to. Bấm vào **một con số** để ghi nhanh số đó vào sổ: phần mềm điền sẵn ngày và số tiền, bạn chỉ chọn Vào hay Ra rồi bấm Lưu.
-4. Ô **Tìm** tìm được theo con số, gõ `12500` cũng ra ảnh có `12.500`.
-5. **Dọn ảnh cũ:** bấm **Xóa ảnh cũ hơn 12 tháng**. Chỉ ảnh bị xóa, số liệu tiền vẫn còn. Khi có ảnh cũ, phần mềm sẽ hiện lời nhắc.
+### Bảng XS Ngày
+**1. Tải ảnh bảng lên:** chọn **Ngày của ảnh**, bấm **Chọn ảnh/tệp** (chọn được nhiều ảnh một lúc). Phần mềm lưu ảnh và tự đọc bảng kết quả.
+- Lần đầu đọc ảnh cần **có mạng** để tải bộ đọc số (khoảng 10 MB). Những lần sau không cần mạng.
+- Nếu ngày ghi trên ảnh khác ngày bạn chọn, phần mềm hỏi lưu theo ngày nào.
+- Ngày đã có kết quả mà tải thêm ảnh, phần mềm hỏi có thay không.
+
+**2. Diễn giải nội dung ảnh:** gồm 2 bảng, chọn ngày bằng nút **‹ ›**:
+- **Bảng kết quả:** Đặc biệt, Giải nhất đến Giải bảy (27 số). Ô nào đọc sai hoặc còn trống, bấm vào ô đó để sửa hoặc tự gõ; sửa xong tự lưu. Không có ảnh thì gõ tay cả bảng cũng được.
+- **Lô tô (2 số cuối):** tự tính từ bảng kết quả, xếp theo **Đầu** và **Đuôi**.
+
+**3. Thống kê & Tra soát:** tính trong **60 ngày** gần nhất, đến ngày ở ô **Tính đến ngày** (mặc định hôm nay):
+- **Số bất kỳ:** gõ số 2 chữ số (00–99), phần mềm cho biết đã ra bao nhiêu lần và những ngày nào.
+- **Các số đã ra từ 05 lần trở lên:** số lần ghi trong ngoặc, ví dụ `31 (6)`.
+- **Các số chưa ra** trong 60 ngày.
+- Một số ra 2 lần trong cùng một ngày thì tính 2 lần. Nếu chưa đủ 60 ngày dữ liệu, phần mềm ghi rõ đang có bao nhiêu ngày.
+
+**Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
 
 ### Sao Lưu (quan trọng)
 - **Sao lưu số liệu (nhẹ)**: chỉ số tiền, file rất nhỏ. Nên làm **mỗi tuần một lần**.
@@ -70,6 +79,6 @@ Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên thá
 
 ## Thông tin kỹ thuật
 - HTML, CSS, JavaScript thuần, không cần máy chủ. Đăng lên mạng bằng GitHub Pages.
-- Dữ liệu lưu trong IndexedDB của trình duyệt: `tx` (giao dịch), `images` (thông tin ảnh + ảnh thu nhỏ), `files` (ảnh gốc), `settings`.
+- Dữ liệu lưu trong IndexedDB của trình duyệt: `tx` (giao dịch), `xs` (bảng kết quả theo ngày), `images` (thông tin ảnh + ảnh thu nhỏ), `files` (ảnh gốc), `settings`.
 - Thư viện trong `lib/`: tesseract.js 5.1.1 (đọc chữ/số, bộ nhận dạng tải từ cdn.jsdelivr.net lần đầu), exceljs 4.4.0 (xuất Excel).
 - `sw.js` giúp chạy khi không có mạng (khi mở qua địa chỉ web). Khi sửa file, tăng `CACHE` trong `sw.js` và `APP_VERSION` trong `js/app.js`.

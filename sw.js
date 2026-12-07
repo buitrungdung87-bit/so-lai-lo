@@ -1,8 +1,8 @@
 // Cho phép mở phần mềm khi không có mạng (trên iPhone/iPad và trình duyệt khi mở qua địa chỉ web).
 // Phần mềm: lấy bản mới nhất khi có mạng, mất mạng thì dùng bản đã lưu.
 // Bộ đọc số (tải từ Internet lần đầu): lưu lại để lần sau dùng không cần mạng.
-const CACHE = 'so-lai-lo-v2';
-const FILES = ['./', 'index.html', 'css/style.css', 'js/db.js', 'js/ocr.js', 'js/app.js', 'lib/tesseract.min.js', 'lib/exceljs.min.js',
+const CACHE = 'so-lai-lo-v3';
+const FILES = ['./', 'index.html', 'css/style.css', 'js/db.js', 'js/ocr.js', 'js/app.js', 'js/xs.js', 'lib/tesseract.min.js', 'lib/exceljs.min.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

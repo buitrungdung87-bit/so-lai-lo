@@ -1,5 +1,5 @@
 // Sổ Lãi Lỗ – phần điều khiển chính.
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -21,10 +21,20 @@ function toast(msg) {
 let askFn = null;
 function ask(text, fn, yes = 'Đồng ý') { askFn = fn; $('#askT').textContent = text; $('#askY').textContent = yes; $('#ask').showModal(); }
 $('#askY').onclick = async () => { $('#ask').close(); const f = askFn; askFn = null; if (f) await f(); };
-$('#askN').onclick = () => $('#ask').close();
+$('#askN').onclick = () => { $('#ask').close(); };
+// Hỏi và chờ câu trả lời (Đồng ý = true, Thôi = false)
+function askP(text, yes = 'Đồng ý', no = 'Thôi') {
+  return new Promise((resolve) => {
+    $('#askT').textContent = text; $('#askY').textContent = yes; $('#askN').textContent = no;
+    const done = (v) => { $('#askY').onclick = askYes; $('#askN').onclick = askNo; $('#askN').textContent = 'Thôi'; $('#ask').close(); resolve(v); };
+    $('#askY').onclick = () => done(true); $('#askN').onclick = () => done(false);
+    $('#ask').showModal();
+  });
+}
+const askYes = $('#askY').onclick, askNo = $('#askN').onclick;
 
 // ---------- Dữ liệu trong bộ nhớ ----------
-const S = { txs: [], imgs: [], month: today().slice(0, 7), edit: null, tab: 'so' };
+const S = { txs: [], imgs: [], xs: [], month: today().slice(0, 7), edit: null, tab: 'so' };
 const txOfMonth = (m) => S.txs.filter((t) => t.date.startsWith(m));
 
 // ---------- Tab ----------
@@ -33,6 +43,8 @@ function showTab(name) {
   S.tab = name;
   document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', x.dataset.tab === name));
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'tab-' + name; });
+  $('.monthbar').hidden = name === 'anh' || name === 'saoluu';
+  if (name === 'anh') renderStats();
   if (name === 'so') drawChart();
   if (name === 'saoluu') showUsage();
 }
@@ -77,6 +89,7 @@ function render() {
   $('#kDayL').textContent = lbl;
   const kd = $('#kDay'); kd.textContent = signed(v); kd.className = cls(v);
   drawChart(); renderList(); renderGallery(); renderYear(); renderBanner();
+  if (typeof renderXS === 'function') renderXS();
 }
 
 // ---------- Biểu đồ ----------
@@ -133,7 +146,7 @@ function renderList() {
 }
 $('#list').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.img) { $('#gm').value = 'm'; $('#q').value = ''; showTab('anh'); return; }
+  if (b.dataset.img) { $('#ud').value = b.dataset.img; $('#gm').value = 'm'; $('#q').value = ''; render(); showTab('anh'); return; }
   const id = b.dataset.e || b.dataset.x;
   const t = S.txs.find((x) => x.id === id); if (!t) return;
   if (b.dataset.e) {
@@ -207,8 +220,8 @@ $('#uf').addEventListener('change', async (e) => {
   const files = [...e.target.files]; e.target.value = '';
   if (!files.length) return;
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-  const date = $('#ud').value || today(), auto = $('#auto').checked;
-  const added = [];
+  let date = $('#ud').value || today();
+  let boards = 0, saved = 0;
   for (const [i, file] of files.entries()) {
     $('#upmsg').textContent = `Đang lưu ảnh ${i + 1}/${files.length}…`;
     let full = file, thumb = null;
@@ -217,23 +230,26 @@ $('#uf').addEventListener('change', async (e) => {
     try {
       await DB.put('files', { id: p.id, blob: full });
       await DB.put('images', p);
-      S.imgs.push(p); added.push(p);
+      S.imgs.push(p); saved++;
     } catch (err) { toast('Máy hết chỗ lưu. Hãy dọn bớt ảnh cũ.'); break; }
-  }
-  if (!date.startsWith(S.month)) S.month = date.slice(0, 7);
-  $('#gm').value = 'm'; render();
-  if (auto) {
-    for (const [i, p] of added.entries()) {
-      try { await readImage(p, `Đang đọc số ảnh ${i + 1}/${added.length}…`); renderGallery(); }
-      catch (err) { toast(err.message); break; }
+    renderGallery();
+    try { await readImage(p, `Đang đọc ảnh ${i + 1}/${files.length}…`); }
+    catch (err) { toast(err.message); continue; }
+    const parsed = parseXS(p.ocr);
+    if (!parsed.isBoard) continue;
+    if (parsed.date && parsed.date !== date && await askP(`Ảnh ghi ngày ${vnDate(parsed.date)}, còn ô "Ngày của ảnh" là ${vnDate(date)}. Lưu kết quả theo ngày nào?`, 'Theo ảnh (' + vnDate(parsed.date) + ')', 'Theo ngày đã chọn')) {
+      date = parsed.date; p.date = date; await DB.put('images', p); $('#ud').value = date;
     }
+    if (await applyParsed(parsed, date, p.id)) boards++;
   }
-  $('#upmsg').textContent = `Đã lưu ${added.length} ảnh cho ngày ${vnDate(date)}.`;
+  render();
+  $('#upmsg').textContent = `Đã lưu ${saved} ảnh cho ngày ${vnDate(date)}.` +
+    (boards ? ` Đã đọc bảng kết quả, xem ở mục 2 bên dưới và sửa ô nào chưa đúng.` : ' Chưa đọc ra bảng kết quả từ ảnh, bạn có thể tự nhập vào bảng ở mục 2.');
 });
 
 function renderGallery() {
   const q = $('#q').value.trim().toLowerCase(), qd = q.replace(/[.,\s]/g, '');
-  let arr = $('#gm').value === 'all' ? S.imgs : S.imgs.filter((p) => p.date.startsWith(S.month));
+  let arr = $('#gm').value === 'all' ? S.imgs : S.imgs.filter((p) => p.date.startsWith(($('#ud').value || today()).slice(0, 7)));
   if (q) arr = arr.filter((p) => ((p.ocr || '') + ' ' + (p.note || '')).toLowerCase().includes(q) || (qd && (p.ocr || '').replace(/[.,\s]/g, '').includes(qd)));
   arr = [...arr].sort((a, b) => b.date.localeCompare(a.date) || b.at - a.at);
   $('#gal').innerHTML = arr.length
@@ -267,6 +283,14 @@ $('#gal').addEventListener('click', async (e) => {
 });
 $('#dOcr').addEventListener('input', fillNums);
 $('#dClose').onclick = () => $('#dlg').close();
+$('#dXs').onclick = async () => {
+  const date = $('#dDate').value || cur.date;
+  try { if (!cur.ocr) await readImage(cur); } catch (err) { toast(err.message); return; }
+  const parsed = parseXS($('#dOcr').value || cur.ocr);
+  if (!parsed.isBoard) { toast('Ảnh này không đọc ra bảng kết quả.'); return; }
+  $('#dlg').close();
+  if (await applyParsed(parsed, date, cur.id)) { $('#ud').value = date; render(); toast('Đã lấy làm bảng kết quả ngày ' + vnDate(date) + '.'); }
+};
 $('#dRead').onclick = async () => {
   const b = $('#dRead'); b.disabled = true; b.textContent = 'Đang đọc…';
   try { await readImage(cur); $('#dOcr').value = cur.ocr; fillNums(); renderGallery(); toast('Đã đọc xong.'); }
@@ -390,7 +414,7 @@ const dataURLToBlob = async (u) => (await fetch(u)).blob();
 async function backup(withImages) {
   const msg = $('#bkmsg');
   const y = S.month.slice(0, 4);
-  const parts = [`{"app":"so-lai-lo","version":1,"exportedAt":${JSON.stringify(new Date().toISOString())},"tx":${JSON.stringify(S.txs)},"images":[`];
+  const parts = [`{"app":"so-lai-lo","version":1,"exportedAt":${JSON.stringify(new Date().toISOString())},"tx":${JSON.stringify(S.txs)},"xs":${JSON.stringify(S.xs)},"images":[`];
   if (withImages) {
     const list = S.imgs.filter((p) => p.date.startsWith(y));
     for (const [i, p] of list.entries()) {
@@ -418,7 +442,14 @@ $('#rf').addEventListener('change', async (e) => {
     msg.textContent = 'Đang đọc bản sao lưu…';
     const data = JSON.parse(await file.text());
     if (data.app !== 'so-lai-lo') throw new Error('File này không phải bản sao lưu của Sổ Lãi Lỗ.');
-    let nt = 0, ni = 0;
+    let nt = 0, ni = 0, nx = 0;
+    for (const r of data.xs || []) {
+      if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || typeof r.p !== 'object') continue;
+      const p = {};
+      for (const [k, , n, len] of PRIZES) p[k] = Array.from({ length: n }, (_, i) => String((r.p[k] || [])[i] || '').replace(/\D/g, '').slice(0, len));
+      await DB.put('xs', { date: r.date, codes: String(r.codes || '').slice(0, 100), p, src: r.src ? String(r.src) : null, at: Number(r.at) || Date.now() });
+      nx++;
+    }
     for (const t of data.tx || []) {
       if (!t.id || !t.date || !t.amt) continue;
       await DB.put('tx', { id: String(t.id), date: String(t.date), kind: t.kind === 'out' ? 'out' : 'in', amt: Number(t.amt), note: String(t.note || ''), at: Number(t.at) || Date.now() });
@@ -432,11 +463,11 @@ $('#rf').addEventListener('change', async (e) => {
       ni++;
     }
     await loadAll();
-    msg.textContent = `Đã khôi phục ${nt} giao dịch và ${ni} ảnh.`;
+    msg.textContent = `Đã khôi phục ${nt} giao dịch, ${nx} bảng kết quả và ${ni} ảnh.`;
   } catch (err) { msg.textContent = 'Không khôi phục được: ' + err.message; }
 });
 async function showUsage() {
-  let t = `Đang lưu ${S.txs.length} giao dịch và ${S.imgs.length} ảnh.`;
+  let t = `Đang lưu ${S.txs.length} giao dịch, ${S.xs.length} bảng kết quả và ${S.imgs.length} ảnh.`;
   try {
     const est = await navigator.storage.estimate();
     t += ` Đã dùng khoảng ${(est.usage / 1048576).toFixed(0)} MB trên máy này.`;
@@ -450,11 +481,13 @@ async function showUsage() {
 async function loadAll() {
   S.txs = (await DB.getAll('tx')) || [];
   S.imgs = (await DB.getAll('images')) || [];
+  S.xs = (await DB.getAll('xs')) || [];
   render();
 }
 (async () => {
   $('#ver').textContent = 'Phiên bản ' + APP_VERSION;
   $('#ud').value = today();
+  $('#sd').value = today();
   resetForm();
   try { await loadAll(); }
   catch (e) { toast('Trình duyệt không cho lưu dữ liệu. Hãy tắt chế độ ẩn danh.'); render(); }

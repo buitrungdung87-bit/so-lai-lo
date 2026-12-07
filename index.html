@@ -81,31 +81,76 @@
       </div>
     </section>
 
-    <!-- ============ ẢNH BẢNG SỐ ============ -->
+    <!-- ============ BẢNG XS NGÀY ============ -->
     <section class="panel" id="tab-anh" hidden>
       <div class="card">
-        <h2>Tải ảnh bảng số lên</h2>
+        <h2>1. Tải ảnh bảng lên</h2>
         <div class="tools">
           <div><label for="ud">Ngày của ảnh</label><input class="input" type="date" id="ud"></div>
-          <div class="grow"><label for="uf">Chọn ảnh (chọn được nhiều ảnh một lúc)</label><input class="input" type="file" id="uf" accept="image/*" multiple></div>
-          <label class="check"><input type="checkbox" id="auto" checked> Tự đọc số sau khi tải</label>
+          <div class="grow"><label for="uf">Chọn ảnh/tệp (chọn được nhiều ảnh một lúc)</label><input class="input" type="file" id="uf" accept="image/*" multiple></div>
         </div>
         <div id="upmsg" class="hint" aria-live="polite"></div>
         <div class="progress" id="prog" hidden><i></i></div>
       </div>
+
       <div class="card">
-        <div class="tools">
-          <div class="grow"><label for="q">Tìm trong số đã đọc hoặc ghi chú</label><input class="input" id="q" type="search" placeholder="Ví dụ: 12500"></div>
-          <div><label for="gm">Xem</label><select class="input" id="gm"><option value="m">Ảnh của tháng đang chọn</option><option value="all">Tất cả ảnh</option></select></div>
+        <div class="cardhead">
+          <h2>2. Diễn giải nội dung ảnh</h2>
+          <div class="mnav">
+            <button class="btn" id="xsPrev" aria-label="Ngày trước">‹</button>
+            <b id="xsDay"></b>
+            <button class="btn" id="xsNext" aria-label="Ngày sau">›</button>
+          </div>
+        </div>
+        <div class="xsgrid">
+          <div>
+            <h3>Bảng kết quả <span id="xsCount" class="badge"></span></h3>
+            <table class="xl xs" id="xsTab"></table>
+            <p class="hint">Ô nào phần mềm đọc sai hoặc còn trống, bấm vào ô đó để sửa; sửa xong tự lưu.</p>
+          </div>
+          <div>
+            <h3>Lô tô (2 số cuối)</h3>
+            <table class="xl loto" id="lotoTab"></table>
+          </div>
+        </div>
+        <div class="btns"><button class="btn danger" id="xsDel">Xóa bảng kết quả ngày này</button></div>
+      </div>
+
+      <div class="card">
+        <div class="cardhead">
+          <h2>3. Thống kê &amp; Tra soát</h2>
+          <div><label for="sd">Tính đến ngày</label><input class="input" type="date" id="sd"></div>
+        </div>
+        <p class="hint" id="sRange"></p>
+        <div class="boxes">
+          <div class="box">
+            <h3>Số bất kỳ</h3>
+            <input class="input big" id="sNum" inputmode="numeric" maxlength="2" placeholder="Gõ 2 chữ số, ví dụ 31" autocomplete="off">
+            <div id="sOne"></div>
+          </div>
+          <div class="box">
+            <h3>Các số đã ra từ 05 lần trở lên trong 60 ngày gần nhất</h3>
+            <div id="sHot" class="nums"></div>
+          </div>
+          <div class="box">
+            <h3>Các số chưa ra trong 60 ngày gần nhất</h3>
+            <div id="sCold" class="nums"></div>
+          </div>
+        </div>
+      </div>
+
+      <details class="card">
+        <summary><h2 style="display:inline">Ảnh đã lưu &amp; dọn ảnh cũ</h2></summary>
+        <div class="tools" style="margin-top:12px">
+          <div class="grow"><label for="q">Tìm trong chữ đã đọc hoặc ghi chú</label><input class="input" id="q" type="search" placeholder="Ví dụ: 43923"></div>
+          <div><label for="gm">Xem</label><select class="input" id="gm"><option value="m">Ảnh trong tháng của ngày đang xem</option><option value="all">Tất cả ảnh</option></select></div>
         </div>
         <div id="gal" class="gal"></div>
-      </div>
-      <div class="card">
-        <h2>Dọn ảnh cũ</h2>
+        <h3 style="margin-top:18px">Dọn ảnh cũ</h3>
         <p id="oldInfo" class="hint"></p>
         <div class="btns"><button class="btn danger" id="clean">Xóa ảnh cũ hơn 12 tháng</button></div>
-        <p class="hint">Chỉ xóa ảnh và chữ đọc được từ ảnh. Số liệu tiền vào, tiền ra vẫn giữ nguyên. Nên <b>sao lưu kèm ảnh</b> trước khi dọn nếu muốn giữ lại.</p>
-      </div>
+        <p class="hint">Chỉ xóa ảnh. Bảng kết quả đã đọc, thống kê và số liệu tiền vẫn giữ nguyên. Nên <b>sao lưu kèm ảnh</b> trước khi dọn nếu muốn giữ ảnh.</p>
+      </details>
     </section>
 
     <!-- ============ SAO LƯU ============ -->
@@ -153,6 +198,7 @@
         </div>
         <details><summary>Toàn bộ chữ đọc được</summary><textarea id="dOcr" class="input" rows="6"></textarea></details>
         <div class="btns">
+          <button class="btn" id="dXs">Lấy làm bảng kết quả</button>
           <button class="btn" id="dRead">Đọc lại số</button>
           <button class="btn primary" id="dSave">Lưu</button>
           <button class="btn danger" id="dDel">Xóa ảnh</button>
@@ -174,5 +220,6 @@
   <script src="js/db.js"></script>
   <script src="js/ocr.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/xs.js"></script>
 </body>
 </html>

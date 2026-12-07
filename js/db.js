@@ -3,10 +3,11 @@
 //   - "tx"      : giao dịch tiền vào (nạp) / tiền ra (rút)
 //   - "images"  : thông tin ảnh bảng số (ngày, ghi chú, chữ đọc được, ảnh thu nhỏ)
 //   - "files"   : ảnh gốc (để riêng cho danh sách ảnh mở nhanh)
+//   - "xs"      : bảng kết quả xổ số theo ngày (đọc từ ảnh hoặc tự nhập)
 //   - "settings": cài đặt chung
 const DB = (() => {
   const NAME = 'so-lai-lo';
-  const VERSION = 1;
+  const VERSION = 2;
   let dbPromise = null;
 
   function open() {
@@ -18,6 +19,7 @@ const DB = (() => {
           if (!db.objectStoreNames.contains('tx')) db.createObjectStore('tx', { keyPath: 'id' });
           if (!db.objectStoreNames.contains('images')) db.createObjectStore('images', { keyPath: 'id' });
           if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('xs')) db.createObjectStore('xs', { keyPath: 'date' });
           if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'key' });
         };
         req.onsuccess = () => resolve(req.result);
