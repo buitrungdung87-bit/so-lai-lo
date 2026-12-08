@@ -3,7 +3,8 @@
 // - Ảnh KHÔNG đồng bộ (ảnh nằm ở máy nào tải lên thì ở máy đó).
 // - Bản nào sửa sau cùng thì giữ bản đó. Xóa cũng được đồng bộ.
 const Sync = (() => {
-  const STORES = ['tx', 'xs'];
+  const STORES = ['tx', 'xs', 'lt'];
+  const keyOf = (s, r) => (s === 'xs' ? r.date : r.id);
   let cfg = { url: '', key: '' };
   let session = null;      // { access_token, refresh_token, expires_at, user_id, email }
   let running = null, again = false, timer = null;
@@ -108,12 +109,18 @@ const Sync = (() => {
   // Bản ghi trong máy → dữ liệu gửi lên kho
   function toRow(kind, r) {
     if (kind === 'tx') return { kind, id: r.id, upd: r.upd, del: !!r.del, data: { date: r.date, kind: r.kind, amt: r.amt, note: r.note || '', at: r.at } };
+    if (kind === 'lt') return { kind, id: r.id, upd: r.upd, del: !!r.del, data: { type: r.type, name: r.name || '', url: r.url || '', text: r.text || '', fmt: r.fmt || '', html: r.html || '', size: r.size || 0, at: r.at } };
     return { kind, id: r.date, upd: r.upd, del: !!r.del, data: { p: r.p, src: r.src || null, at: r.at } };
   }
   // Dữ liệu từ kho → bản ghi trong máy (kiểm tra lại kiểu dữ liệu)
   function fromRow(row) {
     const d = row.data || {};
     const base = { upd: Number(row.upd) || 0, del: !!row.del, dirty: 0 };
+    if (row.kind === 'lt') {
+      const type = ['link', 'note', 'doc'].includes(d.type) ? d.type : 'note';
+      const url = /^https:\/\/[^\s<>"']+$/i.test(d.url || '') ? String(d.url) : '';
+      return { ...base, id: String(row.id), type, name: String(d.name || '').slice(0, 80), url, text: String(d.text || '').slice(0, 5000), fmt: String(d.fmt || '').slice(0, 10), html: String(d.html || '').slice(0, 1500000), size: Number(d.size) || 0, at: Number(d.at) || Date.now() };
+    }
     if (row.kind === 'tx') {
       return { ...base, id: String(row.id), date: String(d.date || ''), kind: d.kind === 'out' ? 'out' : 'in', amt: Math.max(0, Math.round(Number(d.amt) || 0)), note: String(d.note || '').slice(0, 300), at: Number(d.at) || Date.now() };
     }
@@ -155,7 +162,7 @@ const Sync = (() => {
           body: JSON.stringify(batch.map((r) => ({ user_id: session.user_id, ...toRow(s, r) }))),
         });
         for (const r of batch) {
-          const cur = await DB.get(s, s === 'tx' ? r.id : r.date);
+          const cur = await DB.get(s, keyOf(s, r));
           if (cur && cur.upd === r.upd) { cur.dirty = 0; await DB.put(s, cur); }
         }
       }
@@ -178,6 +185,7 @@ const Sync = (() => {
         } catch (e) {
           if (e.status === 401) status('Phiên đăng nhập đã hết, hãy đăng nhập lại ở thẻ Sao Lưu');
           else if (e instanceof TypeError) status('Chưa kết nối được kho Supabase. Nếu đã lâu không dùng, kho có thể đang tạm ngưng: vào supabase.com bấm Restore');
+          else if (/items_kind_check/.test(e.message)) status('Cần chạy lại đoạn cài đặt Supabase (supabase/cai-dat.sql) để đồng bộ thẻ Lý Thuyết XS. Sổ nạp rút và bảng kết quả vẫn đồng bộ bình thường.');
           else status('Chưa đồng bộ được: ' + e.message);
           break;
         }

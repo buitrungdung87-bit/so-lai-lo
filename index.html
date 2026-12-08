@@ -21,6 +21,7 @@
       <button class="tab" data-tab="so" aria-selected="true">Sổ Nạp Rút Tháng</button>
       <button class="tab" data-tab="nam" aria-selected="false">Sổ Cả Năm</button>
       <button class="tab" data-tab="anh" aria-selected="false">Bảng XS Ngày</button>
+      <button class="tab" data-tab="lt" aria-selected="false">Lý Thuyết XS</button>
       <button class="tab" data-tab="saoluu" aria-selected="false">Sao Lưu</button>
     </nav>
   </header>
@@ -169,6 +170,45 @@
       </details>
     </section>
 
+    <!-- ============ LÝ THUYẾT XS ============ -->
+    <section class="panel" id="tab-lt" hidden>
+      <div class="card">
+        <h2>File lý thuyết trên Google Drive</h2>
+        <div id="ltLinks"></div>
+        <form id="ltLinkForm" class="tools" autocomplete="off" style="margin-top:12px">
+          <div><label for="ltName">Tên gọi</label><input class="input" id="ltName" placeholder="Ví dụ: Lý thuyết lô"></div>
+          <div class="grow"><label for="ltUrl">Đường dẫn file (bấm Chia sẻ → Sao chép đường liên kết trên Google Drive)</label><input class="input" id="ltUrl" type="url" placeholder="https://docs.google.com/…" required></div>
+          <div style="flex:0 0 auto"><button class="btn primary" id="ltLinkSave" type="submit">Thêm liên kết</button></div>
+        </form>
+        <p class="hint">Bấm <b>Mở</b> là ra đúng bản mới nhất trên Google Drive (cần mạng, đăng nhập tài khoản Google của bạn). Không cần để file ở chế độ công khai.</p>
+      </div>
+
+      <div class="card">
+        <div class="cardhead"><h2>Ghi chú nhanh</h2><button class="btn" id="ltCopy">Sao chép tất cả ghi chú</button></div>
+        <form id="ltNoteForm">
+          <textarea class="input notein" id="ltNote" rows="3" placeholder="Gặp ý hay thì ghi nhanh vào đây; lúc rảnh chép gộp vào file lý thuyết trên Drive."></textarea>
+          <div class="btns"><button class="btn primary" id="ltNoteSave" type="submit">Thêm ghi chú</button></div>
+        </form>
+        <div id="ltNotes" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <h2>Bản sao để xem khi mất mạng</h2>
+        <div class="tools">
+          <div class="grow"><label for="ltFile">Chọn file Word (.docx), Excel (.xlsx) hoặc .txt</label><input class="input" type="file" id="ltFile" accept=".docx,.xlsx,.txt"></div>
+        </div>
+        <div id="ltMsg" class="hint" aria-live="polite"></div>
+        <p class="hint">Tải lại file cùng tên thì bản sao cũ được thay bằng bản mới. Bản sao cũng được đồng bộ sang các máy khác.</p>
+        <div id="ltDocs" style="margin-top:8px"></div>
+        <div id="ltView" class="ltview" hidden>
+          <div class="cardhead"><h3 id="ltViewName"></h3><button class="btn sm" id="ltClose">Đóng</button></div>
+          <div class="tools"><div class="grow"><label for="ltFind">Tìm trong bản sao (gõ không dấu cũng được)</label><input class="input" id="ltFind" type="search"></div></div>
+          <p id="ltFound" class="hint"></p>
+          <div id="ltBody" class="ltbody"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ SAO LƯU ============ -->
     <section class="panel" id="tab-saoluu" hidden>
       <div class="card">
@@ -258,6 +298,7 @@
   <script src="js/ocr.js"></script>
   <script src="js/app.js"></script>
   <script src="js/xs.js"></script>
+  <script src="js/lt.js"></script>
   <script src="js/sync.js"></script>
 </body>
 </html>

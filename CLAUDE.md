@@ -18,7 +18,8 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 - Đăng bằng **GitHub Pages** (kho Công khai) để iPhone mở được và "Thêm vào MH chính". Windows dùng địa chỉ web hoặc bản tải về (biểu tượng Desktop như dự án Văn bản).
 - **Đọc số trên ảnh miễn phí, ngay trên máy** (Tesseract, `vie+eng`). Không gửi ảnh lên AI.
 - Lãi/lỗ = tiền ra − tiền vào.
-- Thẻ (trái sang phải): Sổ Nạp Rút Tháng, Sổ Cả Năm, Bảng XS Ngày, Sao Lưu.
+- Thẻ (trái sang phải): Sổ Nạp Rút Tháng, Sổ Cả Năm, Bảng XS Ngày, Lý Thuyết XS, Sao Lưu.
+- Lý Thuyết XS (`js/lt.js`): liên kết Google Drive (bản gốc người dùng tự bổ sung), ghi chú nhanh, bản sao .docx/.xlsx/.txt xem khi mất mạng; đồng bộ loại `lt`. Người dùng muốn **áp dụng lý thuyết vào thống kê**: chờ người dùng gửi nội dung lý thuyết, đọc rồi biến quy tắc thành mục thống kê trong `js/xs.js` (phần mềm không tự hiểu lý thuyết).
 - Bảng XS Ngày (`js/xs.js`): bảng kết quả Miền Bắc 27 số (ĐB, G1, G2×2, G3×6 số 5 chữ số; G4×4, G5×6 số 4 chữ số; G6×3 số 3 chữ số; G7×4 số 2 chữ số). Đọc ảnh bằng cách gom số theo độ dài. **Luôn bỏ qua dòng Mã ĐB** (7MG 11MG…) cả khi đọc lẫn trong bảng; chỉ lấy các giải. Ngày: đọc từ dòng tiêu đề nếu được (cắt phần trên, đảo màu), không được thì dùng ngày người dùng chọn. Lô tô = 2 số cuối, bảng Đầu/Đuôi. Thống kê 60 ngày tính đến ngày chọn, đếm cả số trùng trong cùng ngày; mục "ra từ 05 lần trở lên" ghi số lượt trong ngoặc; mục số chưa ra (00–99). Số ĐB (2 số cuối giải Đặc biệt): mục ra từ 03 lần trở lên trong 60 ngày, kèm các ngày ra trong ngoặc; mục số ĐB chưa ra trong 60 ngày, kèm số ngày chưa ra trong ngoặc (tính đến ngày ra gần nhất trong dữ liệu; chưa từng có thì ghi "trên N").
 
 ## Quy ước làm việc

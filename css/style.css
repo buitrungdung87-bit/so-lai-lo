@@ -231,3 +231,21 @@ details.card > summary { cursor: pointer; list-style-position: inside; }
 .syncstate.ok { color: var(--gain); }
 .syncmini { font-size: 13px; color: var(--mute); margin-top: 2px; }
 .syncmini.ok { color: var(--gain); }
+
+/* ---------- Lý Thuyết XS ---------- */
+.ltrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ltu { overflow-wrap: anywhere; flex: 1 1 200px; }
+.ltact { display: flex; gap: 6px; margin-left: auto; }
+.ltnote { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.lttext { white-space: pre-wrap; overflow-wrap: anywhere; margin: 2px 0 6px; }
+.ltnote .ltact { justify-content: flex-end; }
+textarea.notein { font-family: inherit; font-size: 16px; }
+.ltview { margin-top: 14px; border-top: 2px solid var(--ink); padding-top: 12px; }
+.ltbody { max-height: 70vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--soft); overflow-wrap: anywhere; }
+.ltbody table { border-collapse: collapse; margin: 8px 0; }
+.ltbody td, .ltbody th { border: 1px solid var(--line); padding: 4px 6px; }
+.ltbody mark { background: #ffe066; color: #000; }
+@media (max-width: 600px) {
+  .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  .tab { font-size: 12.5px !important; padding: 8px 2px 10px !important; }
+}

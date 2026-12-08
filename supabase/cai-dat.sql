@@ -6,7 +6,7 @@
 
 create table if not exists public.items (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  kind    text not null check (kind in ('tx', 'xs')),   -- tx: giao dịch nạp/rút; xs: bảng kết quả theo ngày
+  kind    text not null,                               -- tx: giao dịch nạp/rút; xs: bảng kết quả theo ngày; lt: lý thuyết
   id      text not null,                               -- mã giao dịch, hoặc ngày (yyyy-mm-dd) với bảng kết quả
   data    jsonb not null,
   upd     bigint not null,                             -- thời điểm sửa trên máy (để biết bản nào mới hơn)
@@ -15,6 +15,10 @@ create table if not exists public.items (
   primary key (user_id, kind, id)
 );
 create index if not exists items_user_srv on public.items (user_id, srv);
+
+-- Các loại dữ liệu được phép (chạy lại file này khi phần mềm thêm loại mới)
+alter table public.items drop constraint if exists items_kind_check;
+alter table public.items add constraint items_kind_check check (kind in ('tx', 'xs', 'lt'));
 
 -- Máy chủ tự ghi thời điểm nhận mỗi lần thêm/sửa
 create or replace function public.items_touch() returns trigger

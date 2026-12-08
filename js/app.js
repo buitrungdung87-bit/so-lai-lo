@@ -1,5 +1,5 @@
 // Sổ Lãi Lỗ – phần điều khiển chính.
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.6.0';
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -42,7 +42,7 @@ function askP(text, yes = 'Đồng ý', no = 'Thôi') {
 const askYes = $('#askY').onclick, askNo = $('#askN').onclick;
 
 // ---------- Dữ liệu trong bộ nhớ ----------
-const S = { txs: [], imgs: [], xs: [], month: today().slice(0, 7), edit: null, tab: 'so' };
+const S = { txs: [], imgs: [], xs: [], lt: [], month: today().slice(0, 7), edit: null, tab: 'so' };
 const txOfMonth = (m) => S.txs.filter((t) => t.date.startsWith(m));
 
 // ---------- Tab ----------
@@ -51,7 +51,7 @@ function showTab(name) {
   S.tab = name;
   document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', x.dataset.tab === name));
   document.querySelectorAll('.panel').forEach((p) => { p.hidden = p.id !== 'tab-' + name; });
-  $('.monthbar').hidden = name === 'anh' || name === 'saoluu';
+  $('.monthbar').hidden = name === 'anh' || name === 'saoluu' || name === 'lt';
   if (name === 'anh') renderStats();
   if (name === 'so') drawChart();
   if (name === 'saoluu') showUsage();
@@ -98,6 +98,7 @@ function render() {
   const kd = $('#kDay'); kd.textContent = signed(v); kd.className = cls(v);
   drawChart(); renderList(); renderGallery(); renderYear(); renderBanner();
   if (typeof renderXS === 'function') renderXS();
+  if (typeof renderLT === 'function') renderLT();
 }
 
 // ---------- Biểu đồ ----------
@@ -426,7 +427,7 @@ const dataURLToBlob = async (u) => (await fetch(u)).blob();
 async function backup(withImages) {
   const msg = $('#bkmsg');
   const y = S.month.slice(0, 4);
-  const parts = [`{"app":"so-lai-lo","version":1,"exportedAt":${JSON.stringify(new Date().toISOString())},"tx":${JSON.stringify(S.txs)},"xs":${JSON.stringify(S.xs)},"images":[`];
+  const parts = [`{"app":"so-lai-lo","version":1,"exportedAt":${JSON.stringify(new Date().toISOString())},"tx":${JSON.stringify(S.txs)},"xs":${JSON.stringify(S.xs)},"lt":${JSON.stringify(S.lt)},"images":[`];
   if (withImages) {
     const list = S.imgs.filter((p) => p.date.startsWith(y));
     for (const [i, p] of list.entries()) {
@@ -455,6 +456,11 @@ $('#rf').addEventListener('change', async (e) => {
     const data = JSON.parse(await file.text());
     if (data.app !== 'so-lai-lo') throw new Error('File này không phải bản sao lưu của Sổ Lãi Lỗ.');
     let nt = 0, ni = 0, nx = 0;
+    for (const r of data.lt || []) {
+      if (!r || !r.id || !['link', 'note', 'doc'].includes(r.type)) continue;
+      if (r.type === 'link' && !/^https:\/\//i.test(r.url || '')) continue;
+      await DB.putSynced('lt', { id: String(r.id), type: r.type, name: String(r.name || '').slice(0, 80), url: String(r.url || ''), text: String(r.text || '').slice(0, 5000), fmt: String(r.fmt || ''), html: String(r.html || '').slice(0, 1500000), size: Number(r.size) || 0, at: Number(r.at) || Date.now() });
+    }
     for (const r of data.xs || []) {
       if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || typeof r.p !== 'object') continue;
       const p = {};
@@ -535,6 +541,7 @@ async function loadAll() {
   S.txs = ((await DB.getAll('tx')) || []).filter((r) => !r.del);
   S.imgs = (await DB.getAll('images')) || [];
   S.xs = ((await DB.getAll('xs')) || []).filter((r) => !r.del);
+  S.lt = ((await DB.getAll('lt')) || []).filter((r) => !r.del);
   render();
 }
 (async () => {

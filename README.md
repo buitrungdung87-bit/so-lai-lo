@@ -65,6 +65,12 @@ Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên thá
 
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
 
+### Lý Thuyết XS
+- **File lý thuyết trên Google Drive:** trên Drive bấm **Chia sẻ → Sao chép đường liên kết**, dán vào ô **Đường dẫn file**, đặt tên, bấm **Thêm liên kết**. Từ đó bấm **Mở** là ra đúng bản mới nhất (cần mạng). Không cần để file công khai.
+- **Ghi chú nhanh:** ghi ý hay bất cứ lúc nào; nút **Sao chép tất cả ghi chú** để dán gộp vào file trên Drive.
+- **Bản sao để xem khi mất mạng:** chọn file Word (.docx), Excel (.xlsx) hoặc .txt; phần mềm đọc và lưu nội dung, xem và tìm chữ được khi không có mạng. Tải lại file cùng tên thì bản sao được thay bằng bản mới.
+- Cả 3 phần đều đồng bộ giữa các máy. (Lần đầu cần chạy lại đoạn `supabase/cai-dat.sql` trong SQL Editor của Supabase.)
+
 ### Đồng bộ giữa các máy
 - Vào thẻ **Sao Lưu**, khung **Đồng bộ giữa các máy**, nhập email và mật khẩu Supabase của bạn, bấm **Đăng nhập và bật đồng bộ**. Mỗi máy (điện thoại, iPad, máy tính) làm **một lần**.
 - Từ đó **số liệu** (sổ nạp rút, bảng kết quả XS, thống kê) tự liên thông: nhập ở máy nào, máy khác mở lên đều thấy. Dưới tiêu đề có dòng nhỏ **● Đã đồng bộ lúc …**.
@@ -95,5 +101,5 @@ Trong thẻ **Bảng XS Ngày**, mở phần **Ảnh đã lưu & dọn ảnh cũ
 - HTML, CSS, JavaScript thuần, không cần máy chủ. Đăng lên mạng bằng GitHub Pages.
 - Đồng bộ: `js/sync.js` gọi thẳng Supabase (REST + đăng nhập email/mật khẩu), bảng `items` cài bằng `supabase/cai-dat.sql`. Địa chỉ và khóa công khai ở `js/config.js`. Mỗi bản ghi có `upd` (giờ sửa), `dirty` (chưa gửi), `del` (đã xóa); bản sửa sau cùng thắng.
 - Dữ liệu lưu trong IndexedDB của trình duyệt: `tx` (giao dịch), `xs` (bảng kết quả theo ngày), `images` (thông tin ảnh + ảnh thu nhỏ), `files` (ảnh gốc), `settings`.
-- Thư viện trong `lib/`: tesseract.js 5.1.1 (đọc chữ/số, bộ nhận dạng tải từ cdn.jsdelivr.net lần đầu), exceljs 4.4.0 (xuất Excel).
+- Thư viện trong `lib/`: tesseract.js 5.1.1 (đọc chữ/số, bộ nhận dạng tải từ cdn.jsdelivr.net lần đầu), exceljs 4.4.0 (xuất / đọc Excel), mammoth 1.8.0 (đọc Word).
 - `sw.js` giúp chạy khi không có mạng (khi mở qua địa chỉ web). Khi sửa file, tăng `CACHE` trong `sw.js` và `APP_VERSION` trong `js/app.js`.
