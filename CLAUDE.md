@@ -27,7 +27,7 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
   - Từ mục 4 trở xuống, mọi dãy số hiển thị dạng "00, 11, 22" (3 càng "373, 473") kèm nút Sao chép (`numLine()`), để người dùng dán sang trò chơi.
   - Công cụ Chạm × Tổng: chế độ Gộp (Chạm Tổng, mặc định) và Giao (ép dàn).
   - Dự báo tổng hợp tách Đề / Đề 3 càng / Lô 2 số / Lô 3 càng + công cụ giao Chạm × Tổng.
-  - Kiểm chứng (mục 6): tỷ lệ đúng thật so với ngẫu nhiên. Luôn nói rõ với người dùng: kỳ quay độc lập, dàn k số ~k% cơ hội.
+  - Kiểm chứng (mục 6): tính trên 365 ngày (`VERIFY_DAYS`), tỷ lệ đúng thật so với ngẫu nhiên. Luôn nói rõ với người dùng: kỳ quay độc lập, dàn k số ~k% cơ hội.
   - KHÔNG làm công cụ gấp thếp (Chương V); thay bằng "Giới hạn lỗ tháng" ở Sổ Nạp Rút (bản ghi `lt` loại `cfg`, id `cfg-gioi-han-lo`).
 - Bảng XS Ngày (`js/xs.js`): bảng kết quả Miền Bắc 27 số (ĐB, G1, G2×2, G3×6 số 5 chữ số; G4×4, G5×6 số 4 chữ số; G6×3 số 3 chữ số; G7×4 số 2 chữ số). Đọc ảnh bằng cách gom số theo độ dài. **Luôn bỏ qua dòng Mã ĐB** (7MG 11MG…) cả khi đọc lẫn trong bảng; chỉ lấy các giải. Ngày: đọc từ dòng tiêu đề nếu được (cắt phần trên, đảo màu), không được thì dùng ngày người dùng chọn. Lô tô = 2 số cuối, bảng Đầu/Đuôi. Thống kê 60 ngày tính đến ngày chọn, đếm cả số trùng trong cùng ngày; mục "ra từ 05 lần trở lên" ghi số lượt trong ngoặc; mục số chưa ra (00–99). Số ĐB (2 số cuối giải Đặc biệt): mục ra từ 03 lần trở lên trong 60 ngày, kèm các ngày ra trong ngoặc; mục số ĐB chưa ra trong 60 ngày, kèm số ngày chưa ra trong ngoặc (tính đến ngày ra gần nhất trong dữ liệu; chưa từng có thì ghi "trên N").
 

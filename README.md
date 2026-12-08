@@ -73,7 +73,7 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 - **Đề** (ép dàn 12 số: dòng Cối 4 số và dòng Lót 8 số), **Đề 3 càng**, **Lô 2 số** (bạch thủ, song thủ), **Lô 3 càng** (dàn 8 số), và **công cụ Chạm × Tổng** với 2 chế độ: **Gộp – Chạm Tổng** (gộp, bỏ số trùng; Chạm 1 + Tổng 1 = 27 số) và **Giao – ép dàn**.
 - Đây là tổng hợp theo lý thuyết, không làm tăng xác suất: dàn k số luôn có khoảng k% cơ hội.
 
-**6. Kiểm chứng:** bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên 60 ngày dữ liệu thật, so với chọn ngẫu nhiên cùng số lượng.
+**6. Kiểm chứng:** bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên 365 ngày dữ liệu thật, so với chọn ngẫu nhiên cùng số lượng.
 
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
 

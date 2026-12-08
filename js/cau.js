@@ -6,6 +6,7 @@
 // Lưu ý: các quy tắc là kinh nghiệm dân gian; mỗi kỳ quay độc lập. Phần Kiểm chứng cho biết tỷ lệ thật so với ngẫu nhiên.
 
 // ---------- Chương I: Từ điển số ----------
+const VERIFY_DAYS = 365; // mục 6. Kiểm chứng tính trên 365 ngày (người dùng yêu cầu)
 const NUMS = Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0'));
 const B5 = (d) => (d + 5) % 10;                       // Bóng dương
 const AM = [7, 4, 9, 6, 1, 8, 3, 0, 5, 2];            // Bóng âm: 0-7, 1-4, 2-9, 3-6, 5-8
@@ -266,7 +267,7 @@ function forecast(T, recs) {
 // ---------- Kiểm chứng: tín hiệu và dàn đã đúng bao nhiêu lần ----------
 function verify(end) {
   const recs = fullRecs(), byDate = new Map(recs.map((r) => [r.date, r]));
-  const start = addDays(end, -(XS_DAYS - 1));
+  const start = addDays(end, -(VERIFY_DAYS - 1));
   const rules = {}, dans = {};
   const sizes = { '8x': danSize('8x'), '7x': danSize('7x'), '6x': danSize('6x'), 'Đề 12 số': 12, 'Cối 4 số': 4 };
   for (const r of recs) {
