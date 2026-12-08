@@ -18,10 +18,10 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 - Đăng bằng **GitHub Pages** (kho Công khai) để iPhone mở được và "Thêm vào MH chính". Windows dùng địa chỉ web hoặc bản tải về (biểu tượng Desktop như dự án Văn bản).
 - **Đọc số trên ảnh miễn phí, ngay trên máy** (Tesseract, `vie+eng`). Không gửi ảnh lên AI.
 - Lãi/lỗ = tiền ra − tiền vào.
-- Thẻ (trái sang phải): Sổ Nạp Rút Tháng, Sổ Cả Năm, Bảng XS Ngày, Lý Thuyết XS, Sao Lưu.
+- Thẻ (trái sang phải): Sổ Nạp Rút (trên: tháng, dưới: năm — đã gộp 2 thẻ cũ), Bảng XS Ngày, Lý Thuyết XS, Sao Lưu.
 - Lý Thuyết XS (`js/lt.js`): liên kết Google Drive (bản gốc người dùng tự bổ sung), ghi chú nhanh, bản sao .docx/.xlsx/.txt xem khi mất mạng; đồng bộ loại `lt`. Lý thuyết gốc: file "Cẩm nang mới số học" (người dùng gửi 08/12/2026). Các quy tắc đã chuyển thành mã trong `js/cau.js`:
   - Chương I → từ điển số (Chạm, Tổng, Chạm Tổng, bóng dương/âm, 4 loại Kép, 15 Bộ) + "Tra cứu số" ở thẻ Lý Thuyết XS (đã kiểm chứng bảng số trong tài liệu đều đúng).
-  - Chương II, IV → `signalsOf()`: tín hiệu từ bảng một ngày (mục 4). Bỏ cầu Quả Trám (người dùng đồng ý). Chưa làm "Cầu G6 bắc nhịp G7" (ví dụ tài liệu chưa rõ).
+  - Chương II, IV → `signalsOf()`: tín hiệu từ bảng một ngày. Mục 4 và dự báo lấy tín hiệu của **cả 7 ngày gần nhất** (`activeSignals()`): còn khung ×1, hết khung ×0,5; ngày vừa ra ×1,5; tín hiệu từ ĐB Chủ Nhật gần nhất (`DB_RULES`) ×1,5 (người dùng yêu cầu). Bỏ cầu Quả Trám (người dùng đồng ý). Chưa làm "Cầu G6 bắc nhịp G7" (ví dụ tài liệu chưa rõ).
   - Chương III → `rankDe()`: loại Bộ nổ dày (≥5 lần/30 ngày), gan 150–250 ngày (khi đủ dữ liệu), xếp theo tín hiệu; 3 ô dàn Đề 8x/7x/6x (mặc định 89/79/69 số), ép dàn 12 số = dòng Cối 4 + dòng Lót 8 (mục 5).
   - Từ mục 4 trở xuống, mọi dãy số hiển thị dạng "00, 11, 22" (3 càng "373, 473") kèm nút Sao chép (`numLine()`), để người dùng dán sang trò chơi.
   - Công cụ Chạm × Tổng: chế độ Gộp (Chạm Tổng, mặc định) và Giao (ép dàn).

@@ -246,7 +246,7 @@ textarea.notein { font-family: inherit; font-size: 16px; }
 .ltbody td, .ltbody th { border: 1px solid var(--line); padding: 4px 6px; }
 .ltbody mark { background: #ffe066; color: #000; }
 @media (max-width: 600px) {
-  .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
   .tab { font-size: 12.5px !important; padding: 8px 2px 10px !important; }
 }
 
@@ -289,3 +289,10 @@ table.tc th { width: 150px; color: var(--mute); font-weight: 500; }
 .ntext { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 .nline .cp { min-height: 32px; padding: 0 10px; font-size: 13px; margin-left: 4px; vertical-align: 1px; }
 .gtmode { max-width: 460px; margin-top: 6px; }
+
+.yearcard { margin-top: 22px; border-top: 3px solid var(--ink); }
+.siggrp { margin: 14px 0 6px; padding: 6px 10px; background: var(--soft); border-radius: 8px; font-weight: 700; }
+.siggrp small { font-weight: 400; color: var(--mute); }
+details.sigday { margin: 6px 0; }
+details.sigday > summary { cursor: pointer; padding: 6px 0; }
+.wt { font-size: 12px; color: var(--mute); }

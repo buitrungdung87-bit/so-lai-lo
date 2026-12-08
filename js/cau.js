@@ -173,15 +173,28 @@ function signalsOf(r) {
 }
 
 // Tín hiệu còn hiệu lực cho ngày T (báo từ những ngày trước T, còn trong khung)
+// Tín hiệu dùng cho ngày T: lấy từ cả tuần gần nhất (7 ngày trước T), có trọng số:
+//   - còn trong khung nuôi: ×1; đã hết khung nhưng vẫn trong tuần: ×0,5
+//   - từ ngày vừa ra kết quả (ngày ngay trước T): ×1,5
+//   - từ giải ĐB của Chủ Nhật gần nhất (cầu khóa tuần): ×1,5
+const DB_RULES = new Set(['truc-bang', 'truc-lech', 'kep-sam', 'cong-tong', 'hieu', '4-goc', 'de-kep-bang', 'chu-nhat', 'cang-tong', 'cang-nghin', 'lo3-truc']);
 function activeSignals(T, byDate) {
   const out = [];
   for (let k = 1; k <= 7; k++) {
     const day = addDays(T, -k), r = byDate.get(day);
     if (!r) continue;
-    for (const s of signalsOf(r)) if (k <= s.khung) out.push({ ...s, day, age: k });
+    const sunday = weekday(day) === 0;
+    for (const s of signalsOf(r)) {
+      const inKhung = k <= s.khung, sunDB = sunday && DB_RULES.has(s.rule);
+      let w = inKhung ? 1 : 0.5;
+      if (k === 1) w *= 1.5;
+      if (sunDB) w *= 1.5;
+      out.push({ ...s, day, age: k, inKhung, sunDB, w });
+    }
   }
   return out;
 }
+const wTxt = (w) => (w === 1 ? '' : ` ×${String(w).replace('.', ',')}`);
 
 // ---------- Chương III: xếp hạng 100 số cho Đề ngày T ----------
 function rankDe(T, recs) {
@@ -189,8 +202,8 @@ function rankDe(T, recs) {
   const act = activeSignals(T, byDate).filter((s) => s.loai === 'de');
   const score = Object.fromEntries(NUMS.map((n) => [n, 0])), why = Object.fromEntries(NUMS.map((n) => [n, []]));
   for (const s of act) {
-    for (const n of s.nums) { score[n] += 3; why[n].push(s.title); }
-    for (const n of s.dan) if (!s.nums.includes(n)) score[n] += 1;
+    for (const n of s.nums) { score[n] += 3 * s.w; why[n].push(s.title + wTxt(s.w)); }
+    for (const n of s.dan) if (!s.nums.includes(n)) score[n] += 1 * s.w;
   }
   // Lớp 1: Bộ nổ dày (từ 5 lần trong 30 ngày) → loại cả bộ
   const last30 = recs.filter((r) => r.date < T && r.date >= addDays(T, -30));
@@ -223,22 +236,22 @@ function forecast(T, recs) {
   const de12 = R.ranked.slice(0, 12), coi = R.ranked.slice(0, 4);
   // Đề 3 càng
   const cv = Array(10).fill(0), cw = Array.from({ length: 10 }, () => []);
-  for (const s of act.filter((s) => s.loai === 'de3')) for (const c of s.cang) { cv[c]++; cw[c].push(s.title); }
+  for (const s of act.filter((s) => s.loai === 'de3')) for (const c of s.cang) { cv[c] += s.w; cw[c].push(s.title + wTxt(s.w)); }
   const wd = weekday(T), wn = wd === 0 ? 8 : wd + 1;
   for (const c of uniq([wn % 10, B5(wn % 10)])) { cv[c]++; cw[c].push(`Càng theo thứ (${WD[wd]} = ${wn})`); }
   const cangDe = [...Array(10).keys()].filter((c) => cv[c]).sort((a, b) => cv[b] - cv[a] || a - b);
   // Lô 2 số
   const ls = Object.fromEntries(NUMS.map((n) => [n, 0])), lw = Object.fromEntries(NUMS.map((n) => [n, []]));
   for (const s of act.filter((s) => s.loai === 'lo')) {
-    for (const n of s.nums) { ls[n] += 3; lw[n].push(s.title); }
-    for (const n of s.dan) if (!s.nums.includes(n)) ls[n] += 1;
+    for (const n of s.nums) { ls[n] += 3 * s.w; lw[n].push(s.title + wTxt(s.w)); }
+    for (const n of s.dan) if (!s.nums.includes(n)) ls[n] += 1 * s.w;
   }
   const loRank = NUMS.filter((n) => ls[n] > 0).sort((a, b) => ls[b] - ls[a] || a.localeCompare(b));
   const pairs = [];
   for (const n of loRank) { const p = uniq([n, rev(n)]).sort(); if (!pairs.some((q) => q[0] === p[0])) pairs.push(p); if (pairs.length >= 3) break; }
   // Lô 3 càng: cặp song thủ tâm đắc nhất × càng (Tổng của cặp + bóng, thêm càng từ tín hiệu)
   const l3v = Array(10).fill(0);
-  for (const s of act.filter((s) => s.loai === 'lo3')) for (const c of s.cang) l3v[c]++;
+  for (const s of act.filter((s) => s.loai === 'lo3')) for (const c of s.cang) l3v[c] += s.w;
   let lo3 = null;
   if (pairs.length) {
     const p = pairs[0], T1 = tongOf(p[0]);
@@ -246,7 +259,7 @@ function forecast(T, recs) {
     const cang = uniq([T1, B5(T1), ...(extra !== undefined ? [extra, B5(extra)] : [])]);
     lo3 = { pair: p, cang, nums: cang.flatMap((c) => p.map((n) => c + n)), tong: T1 };
   }
-  const lo3Sig = act.filter((s) => s.rule === 'lo3-2-nhay');
+  const lo3Sig = act.filter((s) => s.rule === 'lo3-2-nhay' && s.inKhung);
   return { T, R, de12, coi, cangDe, cw, loRank, ls, lw, pairs, lo3, lo3Sig, act };
 }
 
@@ -292,13 +305,42 @@ const numLine = (a, label = '') => a.length
   : '';
 const pct = (x) => (x * 100).toFixed(0) + '%';
 
+function sigRows(list) {
+  return '<table class="sig"><thead><tr><th>Nhóm</th><th>Tín hiệu</th><th>Dựa vào</th><th>Báo số</th><th>Loại</th><th class="n">Khung</th></tr></thead><tbody>' +
+    list.map((s) => `<tr><td>${esc(s.group)}</td><td><b>${esc(s.title)}</b></td><td class="hint">${esc(s.from)}</td><td>${numLine(s.nums, s.nums.length > 12 ? `${s.nums.length} số:` : '')}${s.dan.length && !s.nums.length ? numLine(s.dan, `${s.dan.length} số:`) : ''}${s.cang.length ? numLine(s.cang.map(String), 'Càng') : ''}${s.nums3 ? numLine(s.nums3) : ''}${s.note ? `<div class="hint">${esc(s.note)}</div>` : ''}</td><td>${LOAI[s.loai]}</td>` +
+      `<td class="n">${s.khung} ngày<div class="wt">${s.inKhung ? (s.khung - s.age > 0 ? `còn ${s.khung - s.age + 1} ngày` : 'ngày cuối') : 'hết khung'}${s.w !== 1 ? ' · trọng số ' + String(s.w).replace('.', ',') : ''}</div></td></tr>`).join('') + '</tbody></table>';
+}
 function renderSignals() {
-  const date = xsDate(), r = fullRecs().find((x) => x.date === date);
-  $('#sigDay').textContent = '· ngày ' + vnDate(date);
-  if (!r) { $('#sigList').innerHTML = '<p class="empty">Ngày này chưa có đủ bảng kết quả 27 số.</p>'; return; }
-  const sigs = signalsOf(r);
-  $('#sigList').innerHTML = '<table class="sig"><thead><tr><th>Nhóm</th><th>Tín hiệu</th><th>Dựa vào</th><th>Báo số</th><th>Loại</th><th class="n">Khung</th></tr></thead><tbody>' +
-    sigs.map((s) => `<tr><td>${esc(s.group)}</td><td><b>${esc(s.title)}</b></td><td class="hint">${esc(s.from)}</td><td>${numLine(s.nums, s.nums.length > 12 ? `${s.nums.length} số:` : '')}${s.dan.length && !s.nums.length ? numLine(s.dan, `${s.dan.length} số:`) : ''}${s.cang.length ? numLine(s.cang.map(String), 'Càng') : ''}${s.nums3 ? numLine(s.nums3) : ''}${s.note ? `<div class="hint">${esc(s.note)}</div>` : ''}</td><td>${LOAI[s.loai]}</td><td class="n">${s.khung} ngày</td></tr>`).join('') + '</tbody></table>';
+  const base = xsDate(), recs = fullRecs().filter((r) => r.date <= base);
+  const last = recs[recs.length - 1];
+  $('#sigDay').textContent = '· tuần gần nhất đến ' + vnDate(base);
+  if (!last) { $('#sigList').innerHTML = '<p class="empty">Chưa có bảng kết quả nào.</p>'; return; }
+  const T = addDays(base, 1), byDate = new Map(recs.map((r) => [r.date, r]));
+  const act = activeSignals(T, byDate);
+  const byDay = {};
+  for (const s of act) (byDay[s.day] = byDay[s.day] || []).push(s);
+  const days = Object.keys(byDay).sort().reverse();
+  const sun = days.find((d) => weekday(d) === 0);
+  let h = '';
+  // A. Ngày vừa ra
+  if (byDay[base]) h += `<div class="siggrp">Ngày vừa ra: ${vnDate(base)} (${WD[weekday(base)]}) <small>· trọng số ×1,5${weekday(base) === 0 ? '; là Chủ Nhật nên tín hiệu từ ĐB ×2,25' : ''}</small></div>` + sigRows(byDay[base]);
+  else h += `<p class="empty">Ngày ${vnDate(base)} chưa có đủ bảng kết quả 27 số.</p>`;
+  // B. Chủ Nhật gần nhất (khác ngày vừa ra): tín hiệu từ giải ĐB
+  if (sun && sun !== base) {
+    const sDB = byDay[sun].filter((s) => s.sunDB);
+    h += `<div class="siggrp">Chủ Nhật gần nhất: ${vnDate(sun)} — tín hiệu từ giải ĐB <small>· nuôi đến hết ${vnDate(addDays(sun, 7))}, trọng số ×1,5</small></div>` + sigRows(sDB);
+  } else if (!sun) h += '<p class="hint">Tuần này chưa có dữ liệu ngày Chủ Nhật.</p>';
+  // C. Các ngày còn lại trong tuần
+  const rest = days.filter((d) => d !== base);
+  if (rest.length) {
+    h += '<div class="siggrp">Các ngày khác trong tuần <small>· còn trong khung ×1, hết khung ×0,5</small></div>';
+    for (const d of rest) {
+      const list = byDay[d].filter((s) => !(d === sun && s.sunDB));
+      const live = list.filter((s) => s.inKhung).length;
+      if (list.length) h += `<details class="sigday"><summary><b>${vnDate(d)}</b> (${WD[weekday(d)]}) · ${list.length} tín hiệu, ${live} còn trong khung</summary>${sigRows(list)}</details>`;
+    }
+  }
+  $('#sigList').innerHTML = h;
 }
 
 function renderForecast() {
@@ -308,7 +350,7 @@ function renderForecast() {
   if (!recs.length) { $('#fcBody').hidden = true; $('#fcEmpty').hidden = false; return; }
   $('#fcBody').hidden = false; $('#fcEmpty').hidden = true;
   const F = forecast(T, recs), R = F.R;
-  $('#fcNote').textContent = `Dựa trên ${R.days30}/30 ngày dữ liệu gần nhất và ${R.act.length} tín hiệu Đề còn hiệu lực.` +
+  $('#fcNote').textContent = `Dựa trên ${R.days30}/30 ngày dữ liệu gần nhất và ${R.act.length} tín hiệu Đề trong tuần (ngày vừa ra ×1,5; ĐB Chủ Nhật gần nhất ×1,5; hết khung ×0,5).` +
     (R.out.size ? ` Loại cứng ${R.out.size} số (Lớp 1).` : ' Chưa có số nào bị loại cứng.') + (R.ganOk ? '' : ' Chưa đủ 250 ngày dữ liệu nên chưa áp dụng tiêu chí "gan 150–250 ngày".');
   // 3 ô dàn
   for (const k of ['8x', '7x', '6x']) {

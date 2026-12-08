@@ -1,5 +1,5 @@
 // Sổ Lãi Lỗ – phần điều khiển chính.
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.9.0';
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -372,7 +372,7 @@ function renderYear() {
     rows.map((r) => `<tr><td><button class="btn sm" data-m="${r.m}">Tháng ${r.i}</button></td><td class="n">${money(r.i)}</td><td class="n">${money(r.o)}</td><td class="n ${cls(r.n)}"><b>${signed(r.n)}</b></td><td><div class="bar"><i style="width:${(Math.abs(r.n) / mx) * 100}%;background:${r.n < 0 ? 'var(--loss)' : 'var(--gain)'}"></i></div></td><td class="n">${r.c}</td></tr>`).join('') +
     `<tr class="total"><td>Cả năm</td><td class="n">${money(tot.i)}</td><td class="n">${money(tot.o)}</td><td class="n ${cls(tn)}">${signed(tn)}</td><td></td><td class="n">${tot.c}</td></tr></tbody>`;
 }
-$('#ytab').addEventListener('click', (e) => { const m = e.target.dataset.m; if (m) { setMonth(m); showTab('so'); scrollTo({ top: 0 }); } });
+$('#ytab').addEventListener('click', (e) => { const m = e.target.dataset.m; if (m) { setMonth(m); scrollTo({ top: 0, behavior: 'smooth' }); } });
 
 // ---------- Lưu file ra máy (máy tính: tải về; iPhone/iPad: hiện bảng Chia sẻ để lưu vào Tệp) ----------
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
