@@ -1,0 +1,418 @@
+// Bộ máy cầu theo "Cẩm nang số học" của người dùng (thẻ Lý Thuyết XS):
+//   - Từ điển số: Chạm, Tổng, Chạm Tổng, Bóng dương/âm, 4 loại Kép, 15 Bộ (Chương I)
+//   - Tín hiệu từ bảng 27 giải của một ngày (Chương II, IV)
+//   - Dự báo tổng hợp cho ngày kế tiếp: dàn Đề 8x/7x/6x, Đề 12 số + cối, Đề 3 càng, Lô 2 số, Lô 3 càng (Chương III, IV)
+//   - Thống kê theo nhóm, Kiểm chứng (đếm tín hiệu/dàn đã đúng bao nhiêu lần trên dữ liệu thật)
+// Lưu ý: các quy tắc là kinh nghiệm dân gian; mỗi kỳ quay độc lập. Phần Kiểm chứng cho biết tỷ lệ thật so với ngẫu nhiên.
+
+// ---------- Chương I: Từ điển số ----------
+const NUMS = Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0'));
+const B5 = (d) => (d + 5) % 10;                       // Bóng dương
+const AM = [7, 4, 9, 6, 1, 8, 3, 0, 5, 2];            // Bóng âm: 0-7, 1-4, 2-9, 3-6, 5-8
+const uniq = (a) => [...new Set(a)];
+const rev = (n) => n[1] + n[0];
+const bongN = (n) => '' + B5(+n[0]) + B5(+n[1]);
+const tongOf = (n) => (+n[0] + +n[1]) % 10;
+const chamSet = (k) => NUMS.filter((n) => n.includes(String(k)));
+const tongSet = (k) => NUMS.filter((n) => tongOf(n) === k);
+const chamTongSet = (k) => uniq([...chamSet(k), ...tongSet(k)]).sort();
+const boName = (n) => [Math.min(+n[0], B5(+n[0])), Math.min(+n[1], B5(+n[1]))].sort().join('');
+const boSet = (n) => NUMS.filter((x) => boName(x) === boName(n));
+const BO_NAMES = uniq(NUMS.map(boName)).sort((a, b) => (a[0] === a[1]) === (b[0] === b[1]) ? a.localeCompare(b) : (a[0] === a[1] ? -1 : 1));
+const KEP = {
+  bang: { name: 'Kép bằng', test: (n) => n[0] === n[1] },
+  lech: { name: 'Kép lệch', test: (n) => B5(+n[0]) === +n[1] },
+  am: { name: 'Kép âm', test: (n) => AM[+n[0]] === +n[1] },
+  sat: { name: 'Sát kép', test: (n) => [1, 9].includes((+n[0] - +n[1] + 10) % 10) },
+};
+const kepSet = (k) => NUMS.filter(KEP[k].test);
+const WD = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+const weekday = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
+const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+
+function describeNum(n) {
+  const a = +n[0], b = +n[1];
+  const keps = Object.values(KEP).filter((k) => k.test(n)).map((k) => k.name);
+  const cts = NUMS.slice(0, 10).map((_, k) => k).filter((k) => chamTongSet(k).includes(n));
+  return [
+    ['Đầu / Đuôi', `Đầu ${a} · Đuôi ${b}`],
+    ['Thuộc Chạm', a === b ? `Chạm ${a}` : `Chạm ${a} và Chạm ${b}`],
+    ['Tổng', `Tổng ${tongOf(n)} (${a} + ${b} = ${a + b})`],
+    ['Thuộc Chạm Tổng', cts.map((k) => 'Chạm Tổng ' + k).join(', ')],
+    ['Bộ', `Bộ ${boName(n)}: ${boSet(n).join(', ')}`],
+    ['Loại Kép', keps.length ? keps.join(', ') : 'Không phải số kép'],
+    ['Số lộn', rev(n)],
+    ['Bóng dương', `${bongN(n)} (${a}→${B5(a)}, ${b}→${B5(b)})`],
+    ['Bóng âm', `${AM[a]}${AM[b]} (${a}→${AM[a]}, ${b}→${AM[b]})`],
+  ];
+}
+
+// ---------- Dữ liệu ----------
+const fullRecs = () => S.xs.filter((r) => lotos(r).length === XS_TOTAL).sort((a, b) => a.date.localeCompare(b.date));
+// Danh sách lô theo thứ tự giải (ĐB trước), kèm số gốc để lấy càng (chữ số hàng trăm)
+function lotoList(r) {
+  const out = [];
+  for (const [key] of PRIZES) (r.p[key] || []).forEach((v, i) => { if (/^\d{2,}$/.test(v)) out.push({ n: v.slice(-2), v, key, i }); });
+  return out;
+}
+const mark = (s, i) => s.slice(0, i) + '[' + s[i] + ']' + s.slice(i + 1);
+
+// ---------- Chương II & IV: tín hiệu từ bảng một ngày ----------
+// loai: 'de' (Đề 2 số), 'lo' (Lô 2 số), 'de3' (càng Đề), 'lo3' (Lô 3 càng). nums: số trọng tâm; dan: dàn mở rộng; cang: chữ số càng.
+const sigCache = new Map();
+function signalsOf(r) {
+  const key = r.date + ':' + (r.upd || r.at);
+  if (sigCache.has(key)) return sigCache.get(key);
+  const out = [], add = (o) => out.push({ dan: [], nums: [], cang: [], note: '', ...o });
+  const D = r.p.db[0], G = r.p.g1[0], d = [...D].map(Number), g = [...G].map(Number);
+  const E = D.slice(-2), G2 = r.p.g2, G7 = r.p.g7;
+
+  // 2.1 Trục ĐB – G1
+  for (const [col, label] of [[0, 'hàng vạn'], [2, 'trục giữa']]) {
+    if (d[col] !== g[col]) continue;
+    const x = d[col];
+    add({ rule: 'truc-bang', group: 'Trục ĐB – G1', title: 'Trùng trục báo Kép bằng', from: `ĐB ${mark(D, col)}, G1 ${mark(G, col)}: ${label} ${x} – ${x}`, loai: 'de', nums: uniq(['' + x + x, '' + B5(x) + B5(x)]), dan: kepSet('bang'), note: `Dàn 10 kép bằng, kèm Chạm ${x} – ${B5(x)}`, khung: 5 });
+  }
+  if (B5(d[2]) === g[2]) add({ rule: 'truc-lech', group: 'Trục ĐB – G1', title: 'Đối bóng dương trục giữa báo Kép lệch', from: `ĐB ${mark(D, 2)}, G1 ${mark(G, 2)}: ${d[2]} – ${g[2]}`, loai: 'de', nums: boSet('' + d[2] + g[2]), dan: kepSet('lech'), note: `Trọng tâm Bộ ${boName('' + d[2] + g[2])}, dàn 10 kép lệch`, khung: 5 });
+  for (let i = 0; i < 3; i++) {
+    if (d[i] === d[i + 2] && d[i + 1] !== d[i]) {
+      const p = '' + d[2] + g[2];
+      const nums = boSet(p), extra = d[0] === g[0] ? boSet('' + d[0] + d[0]) : [];
+      add({ rule: 'kep-sam', group: 'Trục ĐB – G1', title: 'Kẹp săm & ghép càng trục giữa', from: `ĐB ${D}: ${d[i]}-${d[i + 1]}-${d[i]}; trục giữa ĐB ${d[2]} ghép G1 ${g[2]}`, loai: 'de', nums: uniq([...nums, ...extra]), note: `Bộ ${boName(p)}` + (extra.length ? ` + Bộ kép ${boName('' + d[0] + d[0])} (cột đầu trùng ${d[0]} – ${d[0]})` : ''), khung: 5 });
+      break;
+    }
+  }
+  const t = (+E + +G.slice(-2)) % 10;
+  add({ rule: 'cong-tong', group: 'Trục ĐB – G1', title: 'Cộng 2 số cuối ĐB & G1 → Tổng', from: `${E} + ${G.slice(-2)} = ${+E + +G.slice(-2)} → Tổng ${t}`, loai: 'de', nums: tongSet(t), khung: 3 });
+  const h = String(Math.abs(+E - +G.slice(-2))).padStart(2, '0');
+  add({ rule: 'hieu', group: 'Trục ĐB – G1', title: 'Hiệu 2 số cuối ĐB & G1 → song thủ', from: `|${E} − ${G.slice(-2)}| = ${h}`, loai: 'lo', nums: uniq([h, rev(h)]), khung: 3 });
+
+  // 2.2 Hình học & vị trí
+  const x1 = G2[0].slice(-1) + G2[1][0];
+  add({ rule: 'g2-vat', group: 'Giải Nhì', title: 'Nhị hợp vắt chéo', from: `cuối G2.1 (${G2[0]}) ghép đầu G2.2 (${G2[1]})`, loai: 'lo', nums: uniq([x1, rev(x1)]), khung: 2 });
+  const e1 = G2[0].slice(-2), e2 = G2[1].slice(-2);
+  if (e1 !== e2 && (bongN(e1) === e2 || rev(e1) === e2)) add({ rule: 'g2-bo', group: 'Giải Nhì', title: 'Hai đuôi Giải Nhì bóng / lộn → Bộ', from: `${e1} và ${e2}`, loai: 'de', nums: boSet(e1), note: `Bộ ${boName(e1)}`, khung: 4 });
+  for (const v of r.p.g4) {
+    if (/^(\d)\1{3}$/.test(v)) {
+      const x = +v[0], ds = [String(x), String(B5(x))];
+      const keps = NUMS.filter((n) => Object.values(KEP).some((k) => k.test(n)) && ds.some((c) => n.includes(c)));
+      add({ rule: 'g4-tu-quy', group: 'Giải Tư', title: 'Tứ quý báo kép', from: `G4 ${v}`, loai: 'de', nums: keps.filter(KEP.bang.test), dan: keps, note: 'Ưu tiên: Kép bằng → Sát kép → Kép lệch → Kép âm', khung: 5 });
+    } else if (uniq([...v]).length === 2 && [...v].filter((c) => c === v[0]).length === 2) {
+      const p = uniq([...v])[0] + uniq([...v])[1];
+      add({ rule: 'g4-lap', group: 'Giải Tư', title: 'Giải Tư lặp 2 số → Bộ', from: `G4 ${v}`, loai: 'de', nums: boSet(p), note: `Bộ ${boName(p)}`, khung: 5 });
+    }
+  }
+  for (const [key, arr] of [['G4', r.p.g4], ['G5', r.p.g5]]) for (const v of arr) {
+    if (v[0] === v[3] && v[1] !== v[2] && v[1] !== v[0] && v[2] !== v[0]) add({ rule: 'loc-boc', group: 'Giải Tư, Năm', title: 'Lộc trong bọc', from: `${key} ${v}`, loai: 'lo', nums: [v.slice(1, 3), rev(v.slice(1, 3))], khung: 3 });
+  }
+  for (const v of r.p.g6) if (v[0] === '0') add({ rule: 'g6-dau-0', group: 'Giải Sáu', title: 'Giải Sáu đầu không → cặp lộn', from: `G6 ${v}`, loai: 'lo', nums: uniq([v.slice(1), rev(v.slice(1))]), khung: 1 });
+  {
+    const [A, B] = G7[1], [C, Dd] = G7[2], same = (x, y) => x === y || B5(+x) === +y;
+    const X = same(B, C) ? A + Dd : same(A, Dd) ? B + C : null;
+    if (X) add({ rule: 'g7-doi-xung', group: 'Giải Bảy', title: 'G7.2 – G7.3 đối xứng', from: `G7.2 ${G7[1]}, G7.3 ${G7[2]}`, loai: 'lo', nums: [X], dan: boSet(X), note: `Bạch thủ ${X}, mở rộng Bộ ${boName(X)}`, khung: 5 });
+  }
+  const K = G[0] + G7[3][1];
+  add({ rule: 'khoa-bang-de', group: 'Toàn bảng', title: 'Khóa bảng (Đề) → 2 Chạm', from: `đầu G1 ${G[0]} ghép đuôi G7.4 ${G7[3][1]} = ${K}`, loai: 'de', dan: uniq([...chamSet(K[0]), ...chamSet(K[1])]).sort(), note: K[0] === K[1] ? `Chạm ${K[0]}` : `Chạm ${K[0]} và Chạm ${K[1]}`, chams: uniq([+K[0], +K[1]]), khung: 5 });
+  add({ rule: 'khoa-bang-lo', group: 'Toàn bảng', title: 'Khóa bảng (Lô) → cặp lộn', from: `${K}`, loai: 'lo', nums: uniq([K, rev(K)]), khung: 3 });
+  const t4 = (d[0] + d[4] + +G7[0][0] + +G7[3][1]) % 10;
+  add({ rule: '4-goc', group: 'Toàn bảng', title: 'Ma trận 4 góc → Tổng', from: `${d[0]} + ${d[4]} + ${G7[0][0]} + ${G7[3][1]} → Tổng ${t4}`, loai: 'de', nums: tongSet(t4), tongs: [t4], khung: 5 });
+
+  // 2.3 Bạc nhớ
+  const ls = lotoList(r), cnt = {};
+  for (const x of ls) cnt[x.n] = (cnt[x.n] || 0) + 1;
+  const heads = new Set(ls.map((x) => x.n[0])), tails = new Set(ls.map((x) => x.n[1]));
+  const deadH = [...'0123456789'].filter((c) => !heads.has(c)), deadT = [...'0123456789'].filter((c) => !tails.has(c));
+  for (const c of deadH) add({ rule: 'dau-cam', group: 'Bạc nhớ', title: `Đầu ${c} câm`, from: 'Lô tô không có số đầu ' + c, loai: 'lo', nums: uniq([c + '0', c + c]), khung: 3 });
+  for (const c of deadT) add({ rule: 'duoi-cam', group: 'Bạc nhớ', title: `Đuôi ${c} câm`, from: 'Lô tô không có số đuôi ' + c, loai: 'lo', nums: uniq(['0' + c, c + c]), khung: 3 });
+  for (let i = 0; i < deadH.length; i++) for (let j = i + 1; j < deadH.length; j++) {
+    const p = deadH[i] + deadH[j];
+    add({ rule: 'hai-dau-cam', group: 'Bạc nhớ', title: 'Hai đầu cùng câm', from: `Câm đầu ${deadH[i]} và đầu ${deadH[j]}`, loai: 'lo', nums: [p, rev(p)], dan: [deadH[i] + deadH[i], deadH[j] + deadH[j]], note: `Lót kép ${deadH[i] + deadH[i]}, ${deadH[j] + deadH[j]}`, khung: 3 });
+  }
+  if (E[0] === E[1]) {
+    const x = +E[0];
+    add({ rule: 'de-kep-bang', group: 'Bạc nhớ', title: 'Đề về Kép bằng', from: `ĐB về ${E}`, loai: 'de', nums: ['' + x + (x + 9) % 10, '' + x + (x + 1) % 10], dan: chamSet(x), note: `Hôm sau giữ Chạm ${x} hoặc trượt Sát kép; ưu tiên Tổng chẵn`, khung: 1 });
+  }
+  const kb = ls.filter((x) => x.n[0] === x.n[1]);
+  if (kb.length >= 3) {
+    const big = kb.map((x) => x.n).sort().pop();
+    add({ rule: 'lo-kep-no', group: 'Bạc nhớ', title: 'Lô kép nổ rộ', from: `${kb.length} lô kép bằng: ${kb.map((x) => x.n).join(', ')}`, loai: 'lo', nums: [big], dan: kepSet('lech'), note: `Rơi lại kép lớn nhất ${big} hoặc chuyển sang Kép lệch`, khung: 1 });
+  }
+  const seenPair = new Set();
+  for (const x of ls) {
+    const y = rev(x.n);
+    if (x.n === y || !cnt[y] || seenPair.has(x.n) || seenPair.has(y)) continue;
+    seenPair.add(x.n); seenPair.add(y);
+    add({ rule: 'lo-ca-cap', group: 'Bạc nhớ', title: 'Lô về cả cặp', from: `${x.n} và ${y} cùng về`, loai: 'lo', nums: uniq([x.n, bongN(x.n), bongN(y)]), note: `${x.n} ở giải cao hơn; hoặc cặp bóng ${bongN(x.n)} – ${bongN(y)}`, khung: 1 });
+  }
+  for (const [n, c] of Object.entries(cnt)) if (c >= 3) add({ rule: 'lo-nhieu-nhay', group: 'Bạc nhớ', title: 'Lô nhiều nháy', from: `${n} về ${c} nháy`, loai: 'lo', nums: uniq([rev(n), bongN(n)].filter((v) => v !== n)), khung: 2 });
+  if (weekday(r.date) === 0) {
+    const k = (d[0] + d[4]) % 10;
+    add({ rule: 'chu-nhat', group: 'Cầu tuần', title: 'Đầu – Đuôi ĐB Chủ Nhật → Chạm Tổng nuôi tuần', from: `${d[0]} + ${d[4]} → ${k}`, loai: 'de', nums: chamTongSet(k), dan: uniq([...chamTongSet(k), ...chamTongSet(B5(k))]), note: `Chạm Tổng ${k} (27–28 số), lót Chạm Tổng ${B5(k)}`, khung: 7 });
+  }
+
+  // 4.1 Càng Đề
+  const te = tongOf(E);
+  add({ rule: 'cang-tong', group: 'Càng Đề', title: 'Càng theo Tổng Đề hôm trước', from: `Đề ${E} → Tổng ${te}`, loai: 'de3', cang: uniq([te, B5(te)]), khung: 1 });
+  add({ rule: 'cang-nghin', group: 'Càng Đề', title: 'Càng từ hàng nghìn ĐB', from: `ĐB ${mark(D, 1)}`, loai: 'de3', cang: uniq([d[1], B5(d[1])]), khung: 3 });
+  // 4.2 Lô 3 càng (từ ĐB đến Giải Sáu)
+  const l3 = ls.filter((x) => x.v.length >= 3), c3 = {};
+  for (const x of l3) (c3[x.n] = c3[x.n] || []).push(x);
+  for (const [n, arr] of Object.entries(c3)) if (arr.length >= 2) {
+    const cs = uniq(arr.map((x) => +x.v[x.v.length - 3]));
+    const cang = uniq([...cs, ...cs.map(B5)]);
+    add({ rule: 'lo3-2-nhay', group: 'Lô 3 càng', title: 'Lô 2 nháy gánh càng', from: arr.map((x) => mark(x.v, x.v.length - 3)).join(', '), loai: 'lo3', cang, nums3: uniq(cang.flatMap((c) => [c + n, c + rev(n)])), pair: n, khung: 1 });
+  }
+  for (const v of [...r.p.g4, ...r.p.g5]) {
+    const m = v.match(/^(\d)(?!\1)(\d)\2\2$/) || v.match(/^(\d)\1\1(?!\1)(\d)$/);
+    if (m) { const x = /^(\d)\1\1/.test(v) ? +v[3] : +v[0]; add({ rule: 'lo3-tam-hoa', group: 'Lô 3 càng', title: 'Tam hoa lẻ bóng', from: v, loai: 'lo3', cang: uniq([x, B5(x)]), khung: 1 }); }
+  }
+  if (d[2] === g[2] || B5(d[2]) === g[2]) add({ rule: 'lo3-truc', group: 'Lô 3 càng', title: 'Trùng trục càng ĐB – G1', from: `ĐB ${mark(D, 2)}, G1 ${mark(G, 2)}`, loai: 'lo3', cang: uniq([d[2], g[2]]), khung: 3 });
+
+  sigCache.set(key, out);
+  return out;
+}
+
+// Tín hiệu còn hiệu lực cho ngày T (báo từ những ngày trước T, còn trong khung)
+function activeSignals(T, byDate) {
+  const out = [];
+  for (let k = 1; k <= 7; k++) {
+    const day = addDays(T, -k), r = byDate.get(day);
+    if (!r) continue;
+    for (const s of signalsOf(r)) if (k <= s.khung) out.push({ ...s, day, age: k });
+  }
+  return out;
+}
+
+// ---------- Chương III: xếp hạng 100 số cho Đề ngày T ----------
+function rankDe(T, recs) {
+  const byDate = new Map(recs.map((r) => [r.date, r]));
+  const act = activeSignals(T, byDate).filter((s) => s.loai === 'de');
+  const score = Object.fromEntries(NUMS.map((n) => [n, 0])), why = Object.fromEntries(NUMS.map((n) => [n, []]));
+  for (const s of act) {
+    for (const n of s.nums) { score[n] += 3; why[n].push(s.title); }
+    for (const n of s.dan) if (!s.nums.includes(n)) score[n] += 1;
+  }
+  // Lớp 1: Bộ nổ dày (từ 5 lần trong 30 ngày) → loại cả bộ
+  const last30 = recs.filter((r) => r.date < T && r.date >= addDays(T, -30));
+  const boCnt = {};
+  for (const r of last30) { const b = boName(r.p.db[0].slice(-2)); boCnt[b] = (boCnt[b] || 0) + 1; }
+  const out = new Set();
+  for (const [b, c] of Object.entries(boCnt)) if (c >= 5) for (const n of boSet(b)) { score[n] -= 100; out.add(n); why[n].push(`Bộ ${b} nổ dày ${c} lần/30 ngày`); }
+  // Lớp 1: Đề gan 150 – 250 ngày (chỉ khi đã có đủ dữ liệu)
+  const first = recs[0] && recs[0].date;
+  let ganOk = false;
+  if (first && dayDiff(first, T) > 250) {
+    ganOk = true;
+    const lastSeen = {};
+    for (const r of recs) if (r.date < T) lastSeen[r.p.db[0].slice(-2)] = r.date;
+    for (const n of NUMS) { const g = lastSeen[n] ? dayDiff(lastSeen[n], T) : dayDiff(first, T); if (g >= 150 && g <= 250) { score[n] -= 50; out.add(n); why[n].push(`gan ${g} ngày`); } }
+  }
+  // Lớp 4: lô về 2 nháy hôm trước được ưu tiên
+  const y = byDate.get(addDays(T, -1)), loF = {};
+  if (y) { const c = {}; for (const x of lotoList(y)) c[x.n] = (c[x.n] || 0) + 1; for (const [n, v] of Object.entries(c)) if (v >= 2) { score[n] += 0.5; why[n].push('lô rơi 2 nháy hôm trước'); } }
+  for (const r of last30) for (const n of lotos(r)) loF[n] = (loF[n] || 0) + 1;
+  const ranked = [...NUMS].sort((a, b) => score[b] - score[a] || (loF[b] || 0) - (loF[a] || 0) || a.localeCompare(b));
+  return { ranked, score, why, out, act, days30: last30.length, ganOk, boCnt };
+}
+
+// ---------- Dự báo tổng hợp cho ngày T ----------
+function forecast(T, recs) {
+  const byDate = new Map(recs.map((r) => [r.date, r]));
+  const R = rankDe(T, recs);
+  const act = activeSignals(T, byDate);
+  const de12 = R.ranked.slice(0, 12), coi = R.ranked.slice(0, 4);
+  // Đề 3 càng
+  const cv = Array(10).fill(0), cw = Array.from({ length: 10 }, () => []);
+  for (const s of act.filter((s) => s.loai === 'de3')) for (const c of s.cang) { cv[c]++; cw[c].push(s.title); }
+  const wd = weekday(T), wn = wd === 0 ? 8 : wd + 1;
+  for (const c of uniq([wn % 10, B5(wn % 10)])) { cv[c]++; cw[c].push(`Càng theo thứ (${WD[wd]} = ${wn})`); }
+  const cangDe = [...Array(10).keys()].filter((c) => cv[c]).sort((a, b) => cv[b] - cv[a] || a - b);
+  // Lô 2 số
+  const ls = Object.fromEntries(NUMS.map((n) => [n, 0])), lw = Object.fromEntries(NUMS.map((n) => [n, []]));
+  for (const s of act.filter((s) => s.loai === 'lo')) {
+    for (const n of s.nums) { ls[n] += 3; lw[n].push(s.title); }
+    for (const n of s.dan) if (!s.nums.includes(n)) ls[n] += 1;
+  }
+  const loRank = NUMS.filter((n) => ls[n] > 0).sort((a, b) => ls[b] - ls[a] || a.localeCompare(b));
+  const pairs = [];
+  for (const n of loRank) { const p = uniq([n, rev(n)]).sort(); if (!pairs.some((q) => q[0] === p[0])) pairs.push(p); if (pairs.length >= 3) break; }
+  // Lô 3 càng: cặp song thủ tâm đắc nhất × càng (Tổng của cặp + bóng, thêm càng từ tín hiệu)
+  const l3v = Array(10).fill(0);
+  for (const s of act.filter((s) => s.loai === 'lo3')) for (const c of s.cang) l3v[c]++;
+  let lo3 = null;
+  if (pairs.length) {
+    const p = pairs[0], T1 = tongOf(p[0]);
+    const extra = [...Array(10).keys()].filter((c) => l3v[c] && c !== T1 && c !== B5(T1)).sort((a, b) => l3v[b] - l3v[a])[0];
+    const cang = uniq([T1, B5(T1), ...(extra !== undefined ? [extra, B5(extra)] : [])]);
+    lo3 = { pair: p, cang, nums: cang.flatMap((c) => p.map((n) => c + n)), tong: T1 };
+  }
+  const lo3Sig = act.filter((s) => s.rule === 'lo3-2-nhay');
+  return { T, R, de12, coi, cangDe, cw, loRank, ls, lw, pairs, lo3, lo3Sig, act };
+}
+
+// ---------- Kiểm chứng: tín hiệu và dàn đã đúng bao nhiêu lần ----------
+function verify(end) {
+  const recs = fullRecs(), byDate = new Map(recs.map((r) => [r.date, r]));
+  const start = addDays(end, -(XS_DAYS - 1));
+  const rules = {}, dans = {};
+  const sizes = { '8x': danSize('8x'), '7x': danSize('7x'), '6x': danSize('6x'), 'Đề 12 số': 12, 'Cối 4 số': 4 };
+  for (const r of recs) {
+    if (r.date < start || r.date > end) continue;
+    for (const s of signalsOf(r)) {
+      const days = [];
+      for (let k = 1; k <= s.khung; k++) { const x = byDate.get(addDays(r.date, k)); if (x && x.date <= end) days.push(x); }
+      if (!days.length) continue;
+      let hit = false, k = 0, p1 = 0;
+      if (s.loai === 'de') { const set = s.nums.length ? s.nums : s.dan; k = set.length; p1 = k / 100; hit = days.some((x) => set.includes(x.p.db[0].slice(-2))); }
+      else if (s.loai === 'lo') { k = s.nums.length; p1 = 1 - Math.pow((100 - k) / 100, 27); hit = days.some((x) => lotos(x).some((n) => s.nums.includes(n))); }
+      else if (s.loai === 'de3') { k = s.cang.length; p1 = k / 10; hit = days.some((x) => s.cang.includes(+x.p.db[0][2])); }
+      else { const set = s.nums3 || []; if (!set.length) continue; k = set.length; p1 = 1 - Math.pow((1000 - k) / 1000, 23); hit = days.some((x) => lotoList(x).some((o) => o.v.length >= 3 && set.includes(o.v.slice(-3)))); }
+      const a = rules[s.title] || (rules[s.title] = { title: s.title, loai: s.loai, n: 0, hit: 0, base: 0 });
+      a.n++; if (hit) a.hit++; a.base += 1 - Math.pow(1 - p1, days.length);
+    }
+    const nx = byDate.get(addDays(r.date, 1));
+    if (!nx || nx.date > end) continue;
+    const R = rankDe(nx.date, recs.filter((x) => x.date < nx.date)), e = nx.p.db[0].slice(-2);
+    for (const [name, k] of Object.entries(sizes)) {
+      const a = dans[name] || (dans[name] = { name, k, n: 0, hit: 0 });
+      a.n++; if (R.ranked.slice(0, k).includes(e)) a.hit++;
+    }
+  }
+  return { rules: Object.values(rules).sort((a, b) => b.n - a.n), dans: Object.values(dans) };
+}
+
+// ---------- Hiển thị ----------
+const DAN_SIZES = { '8x': [80, 89, 88], '7x': [70, 79, 76], '6x': [60, 69, 64] };
+const danSize = (k) => +(($('#dz' + k) || {}).value || DAN_SIZES[k][2]);
+const LOAI = { de: 'Đề', lo: 'Lô', de3: 'Càng Đề', lo3: 'Lô 3 càng' };
+const numList = (a, cls = '') => a.map((n) => `<span class="num ${cls}">${esc(n)}</span>`).join('');
+const pct = (x) => (x * 100).toFixed(0) + '%';
+
+function renderSignals() {
+  const date = xsDate(), r = fullRecs().find((x) => x.date === date);
+  $('#sigDay').textContent = '· ngày ' + vnDate(date);
+  if (!r) { $('#sigList').innerHTML = '<p class="empty">Ngày này chưa có đủ bảng kết quả 27 số.</p>'; return; }
+  const sigs = signalsOf(r);
+  $('#sigList').innerHTML = '<table class="sig"><thead><tr><th>Nhóm</th><th>Tín hiệu</th><th>Dựa vào</th><th>Báo số</th><th>Loại</th><th class="n">Khung</th></tr></thead><tbody>' +
+    sigs.map((s) => `<tr><td>${esc(s.group)}</td><td><b>${esc(s.title)}</b></td><td class="hint">${esc(s.from)}</td><td>${s.nums.length ? numList(s.nums.length > 12 ? s.nums.slice(0, 12) : s.nums) + (s.nums.length > 12 ? ` <span class="hint">(${s.nums.length} số)</span>` : '') : ''}${s.cang.length ? `Càng <b>${s.cang.join(', ')}</b>` : ''}${s.nums3 ? '<br>' + numList(s.nums3) : ''}${s.note ? `<div class="hint">${esc(s.note)}</div>` : ''}</td><td>${LOAI[s.loai]}</td><td class="n">${s.khung} ngày</td></tr>`).join('') + '</tbody></table>';
+}
+
+function renderForecast() {
+  const base = xsDate(), recs = fullRecs().filter((r) => r.date <= base);
+  const T = addDays(base, 1);
+  $('#fcDay').textContent = `· cho ngày ${vnDate(T)} (${WD[weekday(T)]})`;
+  if (!recs.length) { $('#fcBody').hidden = true; $('#fcEmpty').hidden = false; return; }
+  $('#fcBody').hidden = false; $('#fcEmpty').hidden = true;
+  const F = forecast(T, recs), R = F.R;
+  $('#fcNote').textContent = `Dựa trên ${R.days30}/30 ngày dữ liệu gần nhất và ${R.act.length} tín hiệu Đề còn hiệu lực.` +
+    (R.out.size ? ` Loại cứng ${R.out.size} số (Lớp 1).` : ' Chưa có số nào bị loại cứng.') + (R.ganOk ? '' : ' Chưa đủ 250 ngày dữ liệu nên chưa áp dụng tiêu chí "gan 150–250 ngày".');
+  // 3 ô dàn
+  for (const k of ['8x', '7x', '6x']) {
+    const n = danSize(k), dan = R.ranked.slice(0, n).sort(), cut = R.ranked.slice(n).sort();
+    $('#dn' + k).innerHTML = `<div class="dangrid">${numList(dan)}</div><p class="hint">Bỏ ${cut.length} số: ${cut.join(', ')}</p>`;
+    $('#dn' + k).dataset.copy = dan.join(' ');
+  }
+  // Đề 12 số + cối
+  $('#fcDe').innerHTML = `<p><b>Dàn 12 số:</b></p><div class="nums">${F.de12.map((n) => `<span class="num ${F.coi.includes(n) ? 'coi' : ''}" title="${esc(R.why[n].join('; '))}">${n}</span>`).join('')}</div>
+    <p class="hint">Tô đậm: <b>4 số cối</b> (hội tụ nhiều tín hiệu nhất).</p>` +
+    (F.coi.some((n) => R.why[n].length) ? '<ul class="why">' + F.coi.map((n) => `<li><b>${n}</b>: ${esc(uniq(R.why[n]).join('; ') || 'xếp theo tần suất lô 30 ngày')}</li>`).join('') + '</ul>' : '<p class="hint">Chưa có tín hiệu Đề nào; dàn đang xếp theo tần suất lô 30 ngày.</p>');
+  // Đề 3 càng
+  const cang = F.cangDe.slice(0, 2);
+  $('#fcDe3').innerHTML = F.cangDe.length
+    ? `<p><b>Càng gợi ý:</b> ${F.cangDe.slice(0, 4).map((c) => `<span class="num ${cang.includes(c) ? 'coi' : ''}">${c}</span>`).join(' ')}</p><ul class="why">${F.cangDe.slice(0, 4).map((c) => `<li><b>${c}</b>: ${esc(uniq(F.cw[c]).join('; '))}</li>`).join('')}</ul>
+       <p><b>Ghép 2 càng chính × 4 số cối:</b></p><div class="nums">${numList(cang.flatMap((c) => F.coi.map((n) => c + n)))}</div>`
+    : '<p class="empty">Chưa đủ dữ liệu.</p>';
+  // Lô 2 số
+  $('#fcLo').innerHTML = F.loRank.length
+    ? `<p><b>Bạch thủ:</b> <span class="num coi">${F.loRank[0]}</span> <span class="hint">${esc(uniq(F.lw[F.loRank[0]]).join('; '))}</span></p>
+       <p><b>Song thủ:</b></p><ul class="why">${F.pairs.map((p) => `<li><b>${p.join(' – ')}</b>: ${esc(uniq(p.flatMap((n) => F.lw[n])).join('; '))}</li>`).join('')}</ul>
+       <p class="hint">Các số khác đang có tín hiệu: ${F.loRank.slice(1, 13).join(', ')}</p>`
+    : '<p class="empty">Chưa có tín hiệu Lô nào còn hiệu lực.</p>';
+  // Lô 3 càng
+  $('#fcLo3').innerHTML = (F.lo3 ? `<p><b>Dàn ${F.lo3.nums.length} số</b> (song thủ ${F.lo3.pair.join(' – ')} × càng ${F.lo3.cang.join(', ')}):</p><div class="nums">${numList(F.lo3.nums)}</div>
+      <p class="hint">Càng chính = Tổng của cặp (${F.lo3.tong}) và bóng ${B5(F.lo3.tong)}${F.lo3.cang.length > 2 ? '; thêm càng từ tín hiệu Lô 3 càng và bóng' : ''}.</p>` : '<p class="empty">Chưa có song thủ Lô để ghép càng.</p>') +
+    (F.lo3Sig.length ? `<p><b>Lô 2 nháy gánh càng:</b></p>${F.lo3Sig.map((s) => `<div class="nums">${numList(s.nums3)}</div><p class="hint">${esc(s.from)}</p>`).join('')}` : '');
+  // Gợi ý cho công cụ Chạm × Tổng
+  const ch = uniq(F.act.filter((s) => s.chams).flatMap((s) => s.chams)), tg = uniq(F.act.filter((s) => s.tongs).flatMap((s) => s.tongs));
+  $('#gtHint').textContent = ch.length || tg.length ? `Gợi ý từ tín hiệu: ${ch.length ? 'Chạm ' + ch.join(', ') : ''}${ch.length && tg.length ? ' · ' : ''}${tg.length ? 'Tổng ' + tg.join(', ') : ''}.` : '';
+}
+
+function renderGT() {
+  const ch = [...document.querySelectorAll('#gtCham input:checked')].map((i) => +i.value);
+  const tg = [...document.querySelectorAll('#gtTong input:checked')].map((i) => +i.value);
+  let set = NUMS;
+  if (ch.length) set = set.filter((n) => ch.some((c) => n.includes(String(c))));
+  if (tg.length) set = set.filter((n) => tg.includes(tongOf(n)));
+  $('#gtOut').innerHTML = ch.length || tg.length ? `<p><b>${set.length} số:</b></p><div class="nums">${numList(set)}</div>` : '<p class="hint">Chọn Chạm và / hoặc Tổng.</p>';
+}
+
+function renderVerify() {
+  const V = verify($('#sd').value || today());
+  $('#kcDan').innerHTML = V.dans.length
+    ? '<table><thead><tr><th>Dàn</th><th class="n">Số ngày thử</th><th class="n">Trúng</th><th class="n">Tỷ lệ thật</th><th class="n">Ngẫu nhiên</th></tr></thead><tbody>' +
+      V.dans.map((a) => `<tr><td>${esc(a.name)} (${a.k} số)</td><td class="n">${a.n}</td><td class="n">${a.hit}</td><td class="n ${a.hit / a.n > a.k / 100 ? 'pos' : 'neg'}"><b>${pct(a.hit / a.n)}</b></td><td class="n">${a.k}%</td></tr>`).join('') + '</tbody></table>'
+    : '<p class="empty">Cần ít nhất 2 ngày liên tiếp có bảng kết quả.</p>';
+  $('#kcSig').innerHTML = V.rules.length
+    ? '<table><thead><tr><th>Tín hiệu</th><th>Loại</th><th class="n">Số lần báo</th><th class="n">Đúng</th><th class="n">Tỷ lệ thật</th><th class="n">Ngẫu nhiên</th></tr></thead><tbody>' +
+      V.rules.map((a) => `<tr><td>${esc(a.title)}</td><td>${LOAI[a.loai]}</td><td class="n">${a.n}</td><td class="n">${a.hit}</td><td class="n ${a.hit / a.n > a.base / a.n ? 'pos' : 'neg'}"><b>${pct(a.hit / a.n)}</b></td><td class="n">${pct(a.base / a.n)}</td></tr>`).join('') + '</tbody></table>'
+    : '<p class="empty">Chưa đủ dữ liệu để kiểm chứng.</p>';
+}
+
+// Thống kê theo nhóm (mục 3)
+function renderGroupStats(w) {
+  const recs = fullRecs().filter((r) => r.date >= w.start && r.date <= w.end);
+  const s30 = addDays(w.end, -29), bo = {};
+  for (const r of recs) if (r.date >= s30) { const b = boName(r.p.db[0].slice(-2)); bo[b] = (bo[b] || 0) + 1; }
+  $('#gBo').innerHTML = Object.keys(bo).length
+    ? BO_NAMES.map((b) => [b, bo[b] || 0]).sort((a, b) => b[1] - a[1]).map(([b, c]) => `<span class="num ${c >= 5 ? 'hot' : ''}">Bộ ${b} <small>(${c})</small></span>`).join('') + '<p class="hint" style="width:100%;margin:6px 0 0">Đỏ: nổ dày từ 5 lần (theo Lớp 1 thì bộ này bước vào nhịp nguội).</p>'
+    : '<span class="hint">Chưa có dữ liệu.</span>';
+  const ch = Array(10).fill(0), tg = Array(10).fill(0), chL = Array(10).fill(null), tgL = Array(10).fill(null);
+  for (const r of recs) { const e = r.p.db[0].slice(-2); for (const c of uniq([+e[0], +e[1]])) { ch[c]++; chL[c] = r.date; } tg[tongOf(e)]++; tgL[tongOf(e)] = r.date; }
+  const gap = (x) => (x ? dayDiff(x, w.end) : '—');
+  $('#gCT').innerHTML = recs.length
+    ? '<table class="mini"><thead><tr><th></th><th class="n">Chạm: lần</th><th class="n">chưa ra</th><th class="n">Tổng: lần</th><th class="n">chưa ra</th></tr></thead><tbody>' +
+      [...Array(10).keys()].map((k) => `<tr><th>${k}</th><td class="n">${ch[k]}</td><td class="n">${gap(chL[k])}</td><td class="n">${tg[k]}</td><td class="n">${gap(tgL[k])}</td></tr>`).join('') + '</tbody></table><p class="hint">"chưa ra" tính bằng ngày.</p>'
+    : '<span class="hint">Chưa có dữ liệu.</span>';
+  const wdN = Array(7).fill(0), wdK = Array(7).fill(0), wdE = Array(7).fill(0);
+  for (const r of recs) { const x = weekday(r.date); wdN[x]++; wdK[x] += lotos(r).filter((n) => n[0] === n[1]).length; if (KEP.bang.test(r.p.db[0].slice(-2))) wdE[x]++; }
+  $('#gWd').innerHTML = recs.length
+    ? '<table class="mini"><thead><tr><th>Thứ</th><th class="n">Số ngày</th><th class="n">Lô kép bằng TB/ngày</th><th class="n">ĐB kép bằng</th></tr></thead><tbody>' +
+      [1, 2, 3, 4, 5, 6, 0].map((x) => `<tr><th>${WD[x]}</th><td class="n">${wdN[x]}</td><td class="n">${wdN[x] ? (wdK[x] / wdN[x]).toFixed(1) : '—'}</td><td class="n">${wdE[x]}</td></tr>`).join('') + '</tbody></table><p class="hint">Để kiểm tra nhận định "Thứ Tư, Thứ Sáu nhiều lô kép bằng" trên dữ liệu thật.</p>'
+    : '<span class="hint">Chưa có dữ liệu.</span>';
+}
+
+function renderCau() {
+  renderSignals(); renderForecast();
+  if (!$('#kcBox').hidden) renderVerify();
+}
+
+// ---------- Sự kiện ----------
+for (const k of ['8x', '7x', '6x']) {
+  const sel = $('#dz' + k), [a, b, def] = DAN_SIZES[k];
+  sel.innerHTML = Array.from({ length: b - a + 1 }, (_, i) => a + i).map((n) => `<option value="${n}"${n === def ? ' selected' : ''}>${n} số</option>`).join('');
+  sel.addEventListener('change', renderForecast);
+  $('#dc' + k).onclick = async () => {
+    try { await navigator.clipboard.writeText($('#dn' + k).dataset.copy || ''); toast('Đã sao chép dàn ' + k + '.'); } catch (e) { toast('Máy không cho sao chép tự động.'); }
+  };
+}
+$('#gtCham').innerHTML = [...Array(10).keys()].map((k) => `<label class="ck"><input type="checkbox" value="${k}">${k}</label>`).join('');
+$('#gtTong').innerHTML = [...Array(10).keys()].map((k) => `<label class="ck"><input type="checkbox" value="${k}">${k}</label>`).join('');
+$('#gtCham').addEventListener('change', renderGT); $('#gtTong').addEventListener('change', renderGT);
+renderGT();
+$('#kcOpen').onclick = () => { $('#kcBox').hidden = false; $('#kcOpen').hidden = true; renderVerify(); };
+
+// Tra cứu số (thẻ Lý Thuyết XS)
+function renderLookup() {
+  const q = $('#tcNum').value.replace(/\D/g, '').slice(0, 2);
+  $('#tcNum').value = q;
+  $('#tcOut').innerHTML = q.length === 2
+    ? '<table class="mini tc"><tbody>' + describeNum(q).map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('') + '</tbody></table>'
+    : '<p class="hint">Gõ một số gồm 2 chữ số (00 – 99).</p>';
+}
+$('#tcNum').addEventListener('input', renderLookup);
+renderLookup();
+$('#tcTables').innerHTML =
+  '<h3>Chạm Tổng 0 – 9</h3><table class="mini"><tbody>' + [...Array(10).keys()].map((k) => `<tr><th>Chạm Tổng ${k}<br><span class="hint">${chamTongSet(k).length} số</span></th><td>${chamTongSet(k).join(', ')}</td></tr>`).join('') + '</tbody></table>' +
+  '<h3>4 loại Kép</h3><table class="mini"><tbody>' + Object.keys(KEP).map((k) => `<tr><th>${KEP[k].name}<br><span class="hint">${kepSet(k).length} số</span></th><td>${kepSet(k).join(', ')}</td></tr>`).join('') + '</tbody></table>' +
+  '<h3>15 Bộ</h3><table class="mini"><tbody>' + BO_NAMES.map((b) => `<tr><th>Bộ ${b}<br><span class="hint">${boSet(b).length} số</span></th><td>${boSet(b).join(', ')}</td></tr>`).join('') + '</tbody></table>' +
+  '<p class="hint">Bóng dương: 0–5, 1–6, 2–7, 3–8, 4–9. Bóng âm: 0–7, 1–4, 2–9, 3–6, 5–8.</p>';

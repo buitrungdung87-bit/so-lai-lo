@@ -37,6 +37,7 @@ Dữ liệu lưu trên máy bạn. Nếu bật **đồng bộ** (tùy chọn), *
 ## 3. Cách dùng
 
 ### Sổ Nạp Rút Tháng
+- **Giới hạn lỗ tháng:** gõ mức lỗ tối đa bạn chấp nhận trong tháng. Khi lỗ đạt 80% phần mềm nhắc, chạm mức thì khung chuyển đỏ. Mức này đồng bộ giữa các máy.
 - Chọn **Tiền vào (nạp)** hoặc **Tiền ra (rút)**, chọn ngày, gõ số tiền, bấm **Lưu**. Ô số tiền tự thêm dấu chấm.
 - **Lãi / lỗ = tiền ra − tiền vào.**
 - Dùng nút **‹ ›** để chuyển tháng. Biểu đồ hiện lãi (xanh) và lỗ (đỏ) từng ngày, đường đen là cộng dồn trong tháng.
@@ -63,9 +64,21 @@ Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên thá
 - **Các số ĐB chưa ra**, trong ngoặc là số ngày đã chưa ra, ví dụ `45 (75)`; số chưa ra lâu nhất xếp trước. Số chưa từng có trong dữ liệu đã nhập ghi `(trên N)`.
 - Một số ra 2 lần trong cùng một ngày thì tính 2 lần. Nếu chưa đủ 60 ngày dữ liệu, phần mềm ghi rõ đang có bao nhiêu ngày.
 
+**Thống kê theo nhóm** (cuối mục 3): số ĐB theo 15 Bộ trong 30 ngày (đỏ = nổ dày từ 5 lần), Chạm & Tổng của số ĐB (số lần, số ngày chưa ra), và thống kê theo thứ trong tuần.
+
+**4. Tín hiệu từ bảng ngày:** phần mềm tự quét bảng 27 giải theo Chương II, IV của Cẩm nang (trục ĐB – G1, kẹp săm, Giải Nhì vắt chéo, tứ quý, lộc trong bọc, Giải Sáu đầu 0, G7 đối xứng, khóa bảng, 4 góc, đầu/đuôi câm, bạc nhớ, cầu Chủ Nhật, càng Đề, Lô 3 càng), ghi rõ dựa vào giải nào, báo số nào, khung mấy ngày.
+
+**5. Dự báo tổng hợp** (cho ngày hôm sau của ngày đang xem):
+- **3 ô dàn Đề 8x / 7x / 6x** (chọn đúng số lượng trong ô), lập từ 30 ngày theo dõi + lý thuyết: loại cứng Bộ nổ dày và số gan 150–250 ngày, rồi xếp theo tín hiệu còn hiệu lực. Có nút **Sao chép dàn**.
+- **Đề** (ép dàn 12 số, tô đậm 4 số cối), **Đề 3 càng**, **Lô 2 số** (bạch thủ, song thủ), **Lô 3 càng** (dàn 8 số), và **công cụ giao Chạm × Tổng**.
+- Đây là tổng hợp theo lý thuyết, không làm tăng xác suất: dàn k số luôn có khoảng k% cơ hội.
+
+**6. Kiểm chứng:** bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên 60 ngày dữ liệu thật, so với chọn ngẫu nhiên cùng số lượng.
+
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
 
 ### Lý Thuyết XS
+- **Tra cứu số:** gõ một số để biết số đó thuộc Chạm, Tổng, Chạm Tổng, Bộ, loại Kép nào, số lộn, bóng dương, bóng âm; kèm bảng tra Chạm Tổng, Kép, 15 Bộ.
 - **File lý thuyết trên Google Drive:** trên Drive bấm **Chia sẻ → Sao chép đường liên kết**, dán vào ô **Đường dẫn file**, đặt tên, bấm **Thêm liên kết**. Từ đó bấm **Mở** là ra đúng bản mới nhất (cần mạng). Không cần để file công khai.
 - **Ghi chú nhanh:** ghi ý hay bất cứ lúc nào; nút **Sao chép tất cả ghi chú** để dán gộp vào file trên Drive.
 - **Bản sao để xem khi mất mạng:** chọn file Word (.docx), Excel (.xlsx) hoặc .txt; phần mềm đọc và lưu nội dung, xem và tìm chữ được khi không có mạng. Tải lại file cùng tên thì bản sao được thay bằng bản mới.

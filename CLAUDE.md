@@ -19,7 +19,13 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 - **Đọc số trên ảnh miễn phí, ngay trên máy** (Tesseract, `vie+eng`). Không gửi ảnh lên AI.
 - Lãi/lỗ = tiền ra − tiền vào.
 - Thẻ (trái sang phải): Sổ Nạp Rút Tháng, Sổ Cả Năm, Bảng XS Ngày, Lý Thuyết XS, Sao Lưu.
-- Lý Thuyết XS (`js/lt.js`): liên kết Google Drive (bản gốc người dùng tự bổ sung), ghi chú nhanh, bản sao .docx/.xlsx/.txt xem khi mất mạng; đồng bộ loại `lt`. Người dùng muốn **áp dụng lý thuyết vào thống kê**: chờ người dùng gửi nội dung lý thuyết, đọc rồi biến quy tắc thành mục thống kê trong `js/xs.js` (phần mềm không tự hiểu lý thuyết).
+- Lý Thuyết XS (`js/lt.js`): liên kết Google Drive (bản gốc người dùng tự bổ sung), ghi chú nhanh, bản sao .docx/.xlsx/.txt xem khi mất mạng; đồng bộ loại `lt`. Lý thuyết gốc: file "Cẩm nang mới số học" (người dùng gửi 08/12/2026). Các quy tắc đã chuyển thành mã trong `js/cau.js`:
+  - Chương I → từ điển số (Chạm, Tổng, Chạm Tổng, bóng dương/âm, 4 loại Kép, 15 Bộ) + "Tra cứu số" ở thẻ Lý Thuyết XS (đã kiểm chứng bảng số trong tài liệu đều đúng).
+  - Chương II, IV → `signalsOf()`: tín hiệu từ bảng một ngày (mục 4). Bỏ cầu Quả Trám (người dùng đồng ý). Chưa làm "Cầu G6 bắc nhịp G7" (ví dụ tài liệu chưa rõ).
+  - Chương III → `rankDe()`: loại Bộ nổ dày (≥5 lần/30 ngày), gan 150–250 ngày (khi đủ dữ liệu), xếp theo tín hiệu; 3 ô dàn Đề 8x/7x/6x, ép dàn 12 số + 4 cối (mục 5).
+  - Dự báo tổng hợp tách Đề / Đề 3 càng / Lô 2 số / Lô 3 càng + công cụ giao Chạm × Tổng.
+  - Kiểm chứng (mục 6): tỷ lệ đúng thật so với ngẫu nhiên. Luôn nói rõ với người dùng: kỳ quay độc lập, dàn k số ~k% cơ hội.
+  - KHÔNG làm công cụ gấp thếp (Chương V); thay bằng "Giới hạn lỗ tháng" ở Sổ Nạp Rút (bản ghi `lt` loại `cfg`, id `cfg-gioi-han-lo`).
 - Bảng XS Ngày (`js/xs.js`): bảng kết quả Miền Bắc 27 số (ĐB, G1, G2×2, G3×6 số 5 chữ số; G4×4, G5×6 số 4 chữ số; G6×3 số 3 chữ số; G7×4 số 2 chữ số). Đọc ảnh bằng cách gom số theo độ dài. **Luôn bỏ qua dòng Mã ĐB** (7MG 11MG…) cả khi đọc lẫn trong bảng; chỉ lấy các giải. Ngày: đọc từ dòng tiêu đề nếu được (cắt phần trên, đảo màu), không được thì dùng ngày người dùng chọn. Lô tô = 2 số cuối, bảng Đầu/Đuôi. Thống kê 60 ngày tính đến ngày chọn, đếm cả số trùng trong cùng ngày; mục "ra từ 05 lần trở lên" ghi số lượt trong ngoặc; mục số chưa ra (00–99). Số ĐB (2 số cuối giải Đặc biệt): mục ra từ 03 lần trở lên trong 60 ngày, kèm các ngày ra trong ngoặc; mục số ĐB chưa ra trong 60 ngày, kèm số ngày chưa ra trong ngoặc (tính đến ngày ra gần nhất trong dữ liệu; chưa từng có thì ghi "trên N").
 
 ## Quy ước làm việc

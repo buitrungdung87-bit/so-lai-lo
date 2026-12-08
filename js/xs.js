@@ -172,6 +172,7 @@ function renderStats() {
   $('#sCold').innerHTML = !w.days ? '<span class="hint">Chưa có dữ liệu.</span>'
     : cold.length ? cold.map((v) => `<span class="num">${v}</span>`).join('') + `<p class="hint" style="width:100%;margin:6px 0 0">Tổng cộng ${cold.length} số.</p>` : '<span class="hint">Số nào cũng đã ra ít nhất 1 lần.</span>';
   renderDbStats(w);
+  if (typeof renderGroupStats === 'function') { renderGroupStats(w); renderCau(); }
 }
 
 // Số ĐB = 2 số cuối của giải Đặc biệt

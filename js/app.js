@@ -1,5 +1,5 @@
 // Sổ Lãi Lỗ – phần điều khiển chính.
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -96,7 +96,7 @@ function render() {
   else { const act = d.filter((x) => x.i || x.o); v = act.length ? s.n / act.length : 0; lbl = 'Trung bình mỗi ngày có chơi'; }
   $('#kDayL').textContent = lbl;
   const kd = $('#kDay'); kd.textContent = signed(v); kd.className = cls(v);
-  drawChart(); renderList(); renderGallery(); renderYear(); renderBanner();
+  drawChart(); renderList(); renderGallery(); renderYear(); renderBanner(); renderLimit(s.n);
   if (typeof renderXS === 'function') renderXS();
   if (typeof renderLT === 'function') renderLT();
 }
@@ -457,7 +457,7 @@ $('#rf').addEventListener('change', async (e) => {
     if (data.app !== 'so-lai-lo') throw new Error('File này không phải bản sao lưu của Sổ Lãi Lỗ.');
     let nt = 0, ni = 0, nx = 0;
     for (const r of data.lt || []) {
-      if (!r || !r.id || !['link', 'note', 'doc'].includes(r.type)) continue;
+      if (!r || !r.id || !['link', 'note', 'doc', 'cfg'].includes(r.type)) continue;
       if (r.type === 'link' && !/^https:\/\//i.test(r.url || '')) continue;
       await DB.putSynced('lt', { id: String(r.id), type: r.type, name: String(r.name || '').slice(0, 80), url: String(r.url || ''), text: String(r.text || '').slice(0, 5000), fmt: String(r.fmt || ''), html: String(r.html || '').slice(0, 1500000), size: Number(r.size) || 0, at: Number(r.at) || Date.now() });
     }
@@ -494,6 +494,28 @@ async function showUsage() {
   t += last ? ` Lần sao lưu gần nhất: ${vnDate(last)}.` : ' Chưa sao lưu lần nào.';
   $('#usage').textContent = t;
 }
+
+// ---------- Giới hạn lỗ tháng (đồng bộ giữa các máy) ----------
+const LIM_ID = 'cfg-gioi-han-lo';
+const limitVal = () => { const r = S.lt.find((x) => x.id === LIM_ID); return r ? parseAmt(r.text) : 0; };
+function renderLimit(net) {
+  const lim = limitVal(), box = $('#limBox'), msg = $('#limMsg');
+  if (document.activeElement !== $('#lim')) $('#lim').value = lim ? lim.toLocaleString('vi-VN') : '';
+  box.classList.remove('over'); msg.className = ''; msg.textContent = '';
+  if (!lim) return;
+  const loss = Math.max(0, -net);
+  if (loss >= lim) { box.classList.add('over'); msg.className = 'neg'; msg.textContent = `Đã chạm giới hạn: lỗ ${money(loss)} / ${money(lim)}. Nên dừng tháng này.`; }
+  else if (loss >= lim * 0.8) { msg.className = 'neg'; msg.textContent = `Sắp chạm giới hạn: lỗ ${money(loss)} / ${money(lim)}.`; }
+  else msg.textContent = loss ? `Đã lỗ ${money(loss)} / ${money(lim)}.` : 'Tháng này chưa lỗ.';
+}
+$('#lim').addEventListener('input', (e) => { const n = parseAmt(e.target.value); e.target.value = n ? n.toLocaleString('vi-VN') : ''; });
+$('#lim').addEventListener('change', async (e) => {
+  const old = S.lt.find((x) => x.id === LIM_ID);
+  const rec = { ...(old || { id: LIM_ID, type: 'cfg', at: Date.now() }), text: String(parseAmt(e.target.value)) };
+  await DB.putSynced('lt', rec);
+  S.lt = S.lt.filter((x) => x.id !== LIM_ID).concat(rec);
+  render(); toast('Đã lưu giới hạn lỗ tháng.');
+});
 
 // ---------- Thời gian giữ ảnh ----------
 $('#keep').addEventListener('change', async (e) => {

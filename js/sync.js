@@ -117,7 +117,7 @@ const Sync = (() => {
     const d = row.data || {};
     const base = { upd: Number(row.upd) || 0, del: !!row.del, dirty: 0 };
     if (row.kind === 'lt') {
-      const type = ['link', 'note', 'doc'].includes(d.type) ? d.type : 'note';
+      const type = ['link', 'note', 'doc', 'cfg'].includes(d.type) ? d.type : 'note';
       const url = /^https:\/\/[^\s<>"']+$/i.test(d.url || '') ? String(d.url) : '';
       return { ...base, id: String(row.id), type, name: String(d.name || '').slice(0, 80), url, text: String(d.text || '').slice(0, 5000), fmt: String(d.fmt || '').slice(0, 10), html: String(d.html || '').slice(0, 1500000), size: Number(d.size) || 0, at: Number(d.at) || Date.now() };
     }

@@ -249,3 +249,37 @@ textarea.notein { font-family: inherit; font-size: 16px; }
   .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
   .tab { font-size: 12.5px !important; padding: 8px 2px 10px !important; }
 }
+
+/* ---------- Cầu, dự báo, kiểm chứng ---------- */
+table.sig td, table.sig th { vertical-align: top; }
+table.sig .num, .dangrid .num { font-size: 14px; padding: 2px 6px; margin: 1px; display: inline-block; }
+.dangrid { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0; }
+.num.coi { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.num.hot { border-color: var(--loss); color: var(--loss); }
+.warnline { background: rgba(200, 55, 30, .08); border-left: 4px solid var(--loss); padding: 8px 12px; border-radius: 6px; margin: 0 0 8px; }
+.why { margin: 4px 0; padding-left: 18px; font-size: 14px; }
+.input.sm { min-height: 36px; width: auto; padding: 4px 8px; font-size: 15px; }
+.gtrow { display: flex; gap: 10px; align-items: center; margin: 6px 0; }
+.cks { display: flex; flex-wrap: wrap; gap: 4px; }
+.ck { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer; margin: 0; }
+.ck input { position: absolute; opacity: 0; pointer-events: none; }
+.ck:has(input:checked) { background: var(--ink); color: var(--bg); }
+table.mini { font-size: 14px; }
+table.mini th, table.mini td { padding: 4px 6px; }
+table.tc th { width: 150px; color: var(--mute); font-weight: 500; }
+.limit { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; }
+.limit label { margin: 0; font-size: 14px; color: var(--ink); }
+.limit .input { width: 180px; }
+.limit.over { border-color: var(--loss); background: rgba(200, 55, 30, .08); }
+#limMsg { font-weight: 600; }
+@media (max-width: 600px) {
+  table.sig thead { display: none; }
+  table.sig tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  table.sig td { border: 0; padding: 0; }
+  table.sig td:nth-child(1) { grid-column: 1 / -1; order: 0; font-size: 12px; color: var(--mute); }
+  table.sig td:nth-child(2) { order: 1; }
+  table.sig td:nth-child(5) { order: 2; font-size: 13px; color: var(--mute); }
+  table.sig td:nth-child(6) { order: 3; font-size: 13px; color: var(--mute); }
+  table.sig td:nth-child(3) { grid-column: 1 / -1; order: 4; }
+  table.sig td:nth-child(4) { grid-column: 1 / -1; order: 5; }
+}

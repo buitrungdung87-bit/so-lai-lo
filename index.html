@@ -46,6 +46,11 @@
         <div class="kpi"><span id="kDayL">Hôm nay</span><b id="kDay">0 đ</b></div>
       </div>
 
+      <div class="limit" id="limBox">
+        <label for="lim">Giới hạn lỗ tháng (đ)</label>
+        <input class="input" id="lim" inputmode="numeric" placeholder="Ví dụ 5.000.000" autocomplete="off">
+        <span id="limMsg"></span>
+      </div>
       <div class="card">
         <div class="fig"><svg id="chart" role="img" aria-label="Biểu đồ lãi lỗ từng ngày"></svg></div>
         <div class="legend"><span><i class="lg-gain"></i>Ngày lãi</span><span><i class="lg-loss"></i>Ngày lỗ</span><span><i class="lg-line"></i>Cộng dồn trong tháng</span></div>
@@ -150,6 +155,59 @@
             <div id="sDbCold" class="nums"></div>
           </div>
         </div>
+        <div class="boxes" style="margin-top:12px">
+          <div class="box"><h3>Số ĐB theo 15 Bộ (30 ngày gần nhất)</h3><div id="gBo" class="nums"></div></div>
+          <div class="box"><h3>Chạm & Tổng của số ĐB</h3><div id="gCT"></div></div>
+          <div class="box"><h3>Theo thứ trong tuần</h3><div id="gWd"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Tín hiệu từ bảng ngày <span id="sigDay" class="hint"></span></h2>
+        <p class="hint">Phần mềm tự quét bảng 27 giải theo Chương II và IV của Cẩm nang. "Khung" là số ngày nuôi theo bảng 5.1.</p>
+        <div id="sigList" class="scroll"></div>
+      </div>
+
+      <div class="card">
+        <h2>5. Dự báo tổng hợp <span id="fcDay" class="hint"></span></h2>
+        <p class="warnline">Đây là tổng hợp theo lý thuyết của Cẩm nang, <b>không làm tăng xác suất trúng</b>: mỗi kỳ quay độc lập, dàn k số luôn có khoảng k% cơ hội chứa số Đề. Xem mục 6 để biết các cầu đã đúng bao nhiêu lần trên dữ liệu thật.</p>
+        <p class="hint" id="fcNote"></p>
+        <p class="empty" id="fcEmpty" hidden>Chưa có bảng kết quả nào để tổng hợp.</p>
+        <div id="fcBody">
+          <h3>Dàn Đề từ theo dõi 30 ngày + lý thuyết</h3>
+          <div class="boxes">
+            <div class="box"><div class="cardhead"><h3>Ô 1 · Dàn 8x</h3><select class="input sm" id="dz8x" aria-label="Số lượng số dàn 8x"></select></div><div id="dn8x"></div><button class="btn sm" id="dc8x">Sao chép dàn</button></div>
+            <div class="box"><div class="cardhead"><h3>Ô 2 · Dàn 7x</h3><select class="input sm" id="dz7x" aria-label="Số lượng số dàn 7x"></select></div><div id="dn7x"></div><button class="btn sm" id="dc7x">Sao chép dàn</button></div>
+            <div class="box"><div class="cardhead"><h3>Ô 3 · Dàn 6x</h3><select class="input sm" id="dz6x" aria-label="Số lượng số dàn 6x"></select></div><div id="dn6x"></div><button class="btn sm" id="dc6x">Sao chép dàn</button></div>
+          </div>
+          <p class="hint">Cách lập dàn: loại cứng các Bộ nổ dày (từ 5 lần/30 ngày) và số gan 150–250 ngày (khi đủ dữ liệu), rồi xếp 100 số theo số tín hiệu Đề còn hiệu lực, ưu tiên lô rơi 2 nháy hôm trước, cuối cùng theo tần suất lô 30 ngày; lấy từ trên xuống đủ số lượng đã chọn.</p>
+          <h3 style="margin-top:16px">Dự báo tổng hợp theo loại</h3>
+          <div class="boxes two">
+            <div class="box"><h3>Đề (2 số cuối ĐB) · ép dàn 12 số</h3><div id="fcDe"></div></div>
+            <div class="box"><h3>Đề 3 càng</h3><div id="fcDe3"></div></div>
+            <div class="box"><h3>Lô 2 số</h3><div id="fcLo"></div></div>
+            <div class="box"><h3>Lô 3 càng</h3><div id="fcLo3"></div></div>
+          </div>
+          <div class="box" style="margin-top:12px">
+            <h3>Công cụ giao Chạm × Tổng</h3>
+            <p class="hint" id="gtHint"></p>
+            <div class="gtrow"><b>Chạm</b><div id="gtCham" class="cks"></div></div>
+            <div class="gtrow"><b>Tổng</b><div id="gtTong" class="cks"></div></div>
+            <div id="gtOut"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>6. Kiểm chứng</h2>
+        <p class="hint">Trên dữ liệu 60 ngày (đến ngày ở ô "Tính đến ngày" mục 3): mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần, so với tỷ lệ nếu chọn số <b>ngẫu nhiên</b> cùng số lượng. Tỷ lệ thật không cao hơn ngẫu nhiên nghĩa là cầu đó chưa có tác dụng.</p>
+        <button class="btn" id="kcOpen">Tính kiểm chứng</button>
+        <div id="kcBox" hidden>
+          <h3>Các dàn (trúng nếu số Đề ngày hôm sau nằm trong dàn)</h3>
+          <div id="kcDan" class="scroll"></div>
+          <h3 style="margin-top:14px">Các tín hiệu (đúng nếu có số báo về trong khung ngày)</h3>
+          <div id="kcSig" class="scroll"></div>
+        </div>
       </div>
 
       <details class="card" id="imgBox">
@@ -172,6 +230,12 @@
 
     <!-- ============ LÝ THUYẾT XS ============ -->
     <section class="panel" id="tab-lt" hidden>
+      <div class="card">
+        <h2>Tra cứu số</h2>
+        <input class="input big" id="tcNum" inputmode="numeric" maxlength="2" placeholder="Ví dụ 38" autocomplete="off" aria-label="Số cần tra">
+        <div id="tcOut" style="margin-top:10px"></div>
+        <details style="margin-top:10px"><summary>Bảng tra: Chạm Tổng, Kép, 15 Bộ</summary><div id="tcTables"></div></details>
+      </div>
       <div class="card">
         <h2>File lý thuyết trên Google Drive</h2>
         <div id="ltLinks"></div>
@@ -299,6 +363,7 @@
   <script src="js/app.js"></script>
   <script src="js/xs.js"></script>
   <script src="js/lt.js"></script>
+  <script src="js/cau.js"></script>
   <script src="js/sync.js"></script>
 </body>
 </html>
