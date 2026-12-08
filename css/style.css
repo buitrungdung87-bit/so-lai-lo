@@ -296,3 +296,6 @@ table.tc th { width: 150px; color: var(--mute); font-weight: 500; }
 details.sigday { margin: 6px 0; }
 details.sigday > summary { cursor: pointer; padding: 6px 0; }
 .wt { font-size: 12px; color: var(--mute); }
+
+details.nhap { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+details.nhap > summary { cursor: pointer; min-height: 32px; }

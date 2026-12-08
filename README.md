@@ -50,6 +50,8 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 - Phần mềm cố đọc ngày ở dòng tiêu đề ảnh. Nếu ngày đó khác ngày bạn chọn, phần mềm hỏi lưu theo ngày nào. Không đọc được ngày thì lấy ngày bạn chọn.
 - Ngày đã có kết quả mà tải thêm ảnh, phần mềm hỏi có thay không.
 
+**Nhập nhanh nhiều ngày** (trong mục 1, bấm để mở): trên máy tính mở trang sổ kết quả, ví dụ `ketqua16.net/so-ket-qua-truyen-thong/60`, bấm Ctrl + A, Ctrl + C, dán vào ô, bấm **Đọc dữ liệu**. Phần mềm tách từng ngày, đọc 8 giải (số dính liền cũng tách được, bỏ qua Mã ĐB), kiểm tra chéo với bảng Lô tô của trang, báo ngày nào mới / đã có / lỗi, rồi bấm **Lưu**.
+
 **2. Diễn giải nội dung ảnh:** gồm 2 bảng, chọn ngày bằng nút **‹ ›**:
 - **Bảng kết quả:** Đặc biệt, Giải nhất đến Giải bảy (27 số). Dòng **Mã ĐB** trên ảnh luôn được bỏ qua. Ô nào đọc sai hoặc còn trống, bấm vào ô đó để sửa hoặc tự gõ; sửa xong tự lưu. Không có ảnh thì gõ tay cả bảng cũng được.
 - **Lô tô (2 số cuối):** tự tính từ bảng kết quả, xếp theo **Đầu** và **Đuôi**.

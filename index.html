@@ -94,6 +94,19 @@
         </div>
         <div id="upmsg" class="hint" aria-live="polite"></div>
         <div class="progress" id="prog" hidden><i></i></div>
+        <details class="nhap" id="nhapBox">
+          <summary><b>Nhập nhanh nhiều ngày</b> (dán chữ từ trang Sổ kết quả)</summary>
+          <ol class="steps hint">
+            <li>Trên máy tính, mở trang sổ kết quả, ví dụ <b>ketqua16.net/so-ket-qua-truyen-thong/60</b> (60 ngày).</li>
+            <li>Bấm <b>Ctrl + A</b> (chọn tất cả), <b>Ctrl + C</b> (sao chép), rồi dán vào ô dưới.</li>
+            <li>Bấm <b>Đọc dữ liệu</b>, xem bảng kiểm tra, rồi bấm <b>Lưu</b>.</li>
+          </ol>
+          <textarea class="input notein" id="nhapText" rows="6" placeholder="Dán chữ từ trang kết quả vào đây…"></textarea>
+          <div class="btns"><button class="btn primary" id="nhapRead" type="button">Đọc dữ liệu</button><button class="btn" id="nhapClear" type="button">Xóa ô</button></div>
+          <label class="check" id="nhapOverRow" hidden><input type="checkbox" id="nhapOver"> Ghi đè các ngày đã có nhưng khác</label>
+          <div id="nhapOut" style="margin-top:10px"></div>
+          <div class="btns"><button class="btn primary" id="nhapSave" type="button" hidden>Lưu</button></div>
+        </details>
       </div>
 
       <div class="card">
@@ -366,6 +379,7 @@
   <script src="js/xs.js"></script>
   <script src="js/lt.js"></script>
   <script src="js/cau.js"></script>
+  <script src="js/nhap.js"></script>
   <script src="js/sync.js"></script>
 </body>
 </html>

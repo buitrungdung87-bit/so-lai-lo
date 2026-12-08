@@ -13,6 +13,7 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 ## Định hướng đã chốt
 - Chạy trên **Windows** và **iPhone / iPad (iOS)**. HTML/CSS/JS thuần, không máy chủ, không bước build.
 - Lưu trong máy trước (IndexedDB), chạy được khi mất mạng. **Đồng bộ SỐ LIỆU qua Supabase** (gói miễn phí, tài khoản email/mật khẩu do người dùng tạo, tắt đăng ký mới). **Ảnh không đồng bộ.** File sao lưu vẫn giữ làm dự phòng.
+- Nhập nhanh nhiều ngày (`js/nhap.js`): dán chữ từ ketqua16.net/so-ket-qua-truyen-thong/N (số mỗi giải dính liền, tách theo độ dài cố định), kiểm tra chéo bảng Lô tô, xem trước rồi mới lưu. Dùng để bổ sung dữ liệu cũ (người dùng muốn từ tháng 6/2026).
 - Ảnh: chọn thời gian giữ 15 ngày / 30 ngày / 3 tháng / 12 tháng (mặc định 15 ngày), tự xóa ảnh quá hạn khi mở phần mềm. Xóa ảnh không ảnh hưởng bảng kết quả, thống kê.
 - GitHub Actions `giu-ket-noi-supabase.yml` gọi `ping()` khoảng 3 ngày một lần để kho miễn phí không bị tạm ngưng.
 - Đăng bằng **GitHub Pages** (kho Công khai) để iPhone mở được và "Thêm vào MH chính". Windows dùng địa chỉ web hoặc bản tải về (biểu tượng Desktop như dự án Văn bản).
