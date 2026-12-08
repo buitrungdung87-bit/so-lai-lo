@@ -299,3 +299,14 @@ details.sigday > summary { cursor: pointer; padding: 6px 0; }
 
 details.nhap { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
 details.nhap > summary { cursor: pointer; min-height: 32px; }
+
+/* Mục 4: nhóm A/B/C */
+.siggrp { display: flex; gap: 10px; align-items: center; margin: 18px 0 8px; padding: 10px 12px; background: var(--ink); color: var(--bg); border-radius: 10px; font-size: 16px; }
+.siggrp small { display: block; font-weight: 400; color: inherit; opacity: .8; font-size: 13px; margin-top: 2px; }
+.siggrp .gl { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--bg); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
+details.sigday > summary { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-top: 6px; }
+/* Bảng Chạm, Tổng */
+.ctwrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+table.ct th:first-child { white-space: nowrap; }
+table.ct thead th { font-size: 12px; }
+@media (max-width: 600px) { .ctwrap { grid-template-columns: minmax(0, 1fr); } }

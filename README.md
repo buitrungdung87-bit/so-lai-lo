@@ -66,7 +66,7 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 
 **Thống kê theo nhóm** (cuối mục 3): số ĐB theo 15 Bộ trong 30 ngày (đỏ = nổ dày từ 5 lần), Chạm & Tổng của số ĐB (số lần, số ngày chưa ra), và thống kê theo thứ trong tuần.
 
-**4. Tín hiệu từ bảng ngày:** lấy từ **cả tuần gần nhất**, chia 3 phần: ngày vừa ra (trọng số ×1,5), giải ĐB Chủ Nhật gần nhất (×1,5, nuôi hết tuần sau), các ngày khác (còn khung ×1, hết khung ×0,5). Phần mềm tự quét bảng 27 giải theo Chương II, IV của Cẩm nang (trục ĐB – G1, kẹp săm, Giải Nhì vắt chéo, tứ quý, lộc trong bọc, Giải Sáu đầu 0, G7 đối xứng, khóa bảng, 4 góc, đầu/đuôi câm, bạc nhớ, cầu Chủ Nhật, càng Đề, Lô 3 càng), ghi rõ dựa vào giải nào, báo số nào, khung mấy ngày.
+**4. Tín hiệu từ bảng số:** lấy từ **cả tuần gần nhất**, chia 3 phần A/ B/ C/: ngày vừa ra (trọng số ×1,5), giải ĐB Chủ Nhật gần nhất (×1,5, nuôi hết tuần sau), các ngày khác (còn khung ×1, hết khung ×0,5). Phần mềm tự quét bảng 27 giải theo Chương II, IV của Cẩm nang (trục ĐB – G1, kẹp săm, Giải Nhì vắt chéo, tứ quý, lộc trong bọc, Giải Sáu đầu 0, G7 đối xứng, khóa bảng, 4 góc, đầu/đuôi câm, bạc nhớ, cầu Chủ Nhật, càng Đề, Lô 3 càng), ghi rõ dựa vào giải nào, báo số nào, khung mấy ngày.
 
 **5. Dự báo tổng hợp** (cho ngày hôm sau của ngày đang xem):
 - **3 ô dàn Đề 8x / 7x / 6x** (mặc định 89 / 79 / 69 số, đổi được trong ô), lập từ 30 ngày theo dõi + lý thuyết: loại cứng Bộ nổ dày và số gan 150–250 ngày, rồi xếp theo tín hiệu còn hiệu lực. Mọi dãy số từ mục 4 trở xuống viết theo cú pháp `00, 11, 22, …` (3 càng: `373, 473, …`) và có nút **Sao chép** riêng.

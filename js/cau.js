@@ -305,10 +305,10 @@ const numLine = (a, label = '') => a.length
   : '';
 const pct = (x) => (x * 100).toFixed(0) + '%';
 
-function sigRows(list) {
-  return '<table class="sig"><thead><tr><th>Nhóm</th><th>Tín hiệu</th><th>Dựa vào</th><th>Báo số</th><th>Loại</th><th class="n">Khung</th></tr></thead><tbody>' +
-    list.map((s) => `<tr><td>${esc(s.group)}</td><td><b>${esc(s.title)}</b></td><td class="hint">${esc(s.from)}</td><td>${numLine(s.nums, s.nums.length > 12 ? `${s.nums.length} số:` : '')}${s.dan.length && !s.nums.length ? numLine(s.dan, `${s.dan.length} số:`) : ''}${s.cang.length ? numLine(s.cang.map(String), 'Càng') : ''}${s.nums3 ? numLine(s.nums3) : ''}${s.note ? `<div class="hint">${esc(s.note)}</div>` : ''}</td><td>${LOAI[s.loai]}</td>` +
-      `<td class="n">${s.khung} ngày<div class="wt">${s.inKhung ? (s.khung - s.age > 0 ? `còn ${s.khung - s.age + 1} ngày` : 'ngày cuối') : 'hết khung'}${s.w !== 1 ? ' · trọng số ' + String(s.w).replace('.', ',') : ''}</div></td></tr>`).join('') + '</tbody></table>';
+function sigRows(list, prefix = '') {
+  return '<table class="sig"><thead><tr><th>Nhóm</th><th>Tín hiệu</th><th>Dựa vào</th><th>Báo số</th><th>Loại</th><th class="n">Theo dõi</th></tr></thead><tbody>' +
+    list.map((s, i) => `<tr><td>${esc(s.group)}</td><td><b>${prefix}${i + 1}. ${esc(s.title)}</b></td><td class="hint">${esc(s.from)}</td><td>${numLine(s.nums, s.nums.length > 12 ? `${s.nums.length} số:` : '')}${s.dan.length && !s.nums.length ? numLine(s.dan, `${s.dan.length} số:`) : ''}${s.cang.length ? numLine(s.cang.map(String), 'Càng') : ''}${s.nums3 ? numLine(s.nums3) : ''}${s.note ? `<div class="hint">${esc(s.note)}</div>` : ''}</td><td>${LOAI[s.loai]}</td>` +
+      `<td class="n">Theo dõi ${s.khung} ngày<div class="wt">${s.inKhung ? (s.khung - s.age > 0 ? `còn ${s.khung - s.age + 1} ngày` : 'ngày cuối') : 'đã quá hạn'}${s.w !== 1 ? ' · tính ×' + String(s.w).replace('.', ',') : ''}</div></td></tr>`).join('') + '</tbody></table>';
 }
 function renderSignals() {
   const base = xsDate(), recs = fullRecs().filter((r) => r.date <= base);
@@ -323,21 +323,22 @@ function renderSignals() {
   const sun = days.find((d) => weekday(d) === 0);
   let h = '';
   // A. Ngày vừa ra
-  if (byDay[base]) h += `<div class="siggrp">Ngày vừa ra: ${vnDate(base)} (${WD[weekday(base)]}) <small>· trọng số ×1,5${weekday(base) === 0 ? '; là Chủ Nhật nên tín hiệu từ ĐB ×2,25' : ''}</small></div>` + sigRows(byDay[base]);
+  if (byDay[base]) h += `<div class="siggrp"><span class="gl">A</span><div>Ngày vừa ra: ${vnDate(base)} (${WD[weekday(base)]})<small>${byDay[base].length} tín hiệu · tính mạnh gấp 1,5 lần${weekday(base) === 0 ? '; hôm nay là Chủ Nhật nên tín hiệu từ giải ĐB tính gấp 2,25 lần' : ''}</small></div></div>` + sigRows(byDay[base], 'A');
   else h += `<p class="empty">Ngày ${vnDate(base)} chưa có đủ bảng kết quả 27 số.</p>`;
   // B. Chủ Nhật gần nhất (khác ngày vừa ra): tín hiệu từ giải ĐB
   if (sun && sun !== base) {
     const sDB = byDay[sun].filter((s) => s.sunDB);
-    h += `<div class="siggrp">Chủ Nhật gần nhất: ${vnDate(sun)} — tín hiệu từ giải ĐB <small>· nuôi đến hết ${vnDate(addDays(sun, 7))}, trọng số ×1,5</small></div>` + sigRows(sDB);
-  } else if (!sun) h += '<p class="hint">Tuần này chưa có dữ liệu ngày Chủ Nhật.</p>';
+    h += `<div class="siggrp"><span class="gl">B</span><div>Chủ Nhật gần nhất: ${vnDate(sun)} — tín hiệu từ giải ĐB<small>${sDB.length} tín hiệu · theo dõi đến hết Chủ Nhật ${vnDate(addDays(sun, 7))} · tính mạnh gấp 1,5 lần</small></div></div>` + sigRows(sDB, 'B');
+  } else if (!sun) h += '<div class="siggrp"><span class="gl">B</span><div>Chủ Nhật gần nhất<small>Chưa có dữ liệu ngày Chủ Nhật trong tuần qua.</small></div></div>';
+  else h += `<div class="siggrp"><span class="gl">B</span><div>Chủ Nhật gần nhất<small>Chính là ngày vừa ra (phần A).</small></div></div>`;
   // C. Các ngày còn lại trong tuần
   const rest = days.filter((d) => d !== base);
   if (rest.length) {
-    h += '<div class="siggrp">Các ngày khác trong tuần <small>· còn trong khung ×1, hết khung ×0,5</small></div>';
+    h += '<div class="siggrp"><span class="gl">C</span><div>Các ngày khác trong tuần trước<small>Bấm từng ngày để xem · tín hiệu còn trong số ngày theo dõi tính bình thường, đã quá số ngày thì tính một nửa</small></div></div>';
     for (const d of rest) {
       const list = byDay[d].filter((s) => !(d === sun && s.sunDB));
       const live = list.filter((s) => s.inKhung).length;
-      if (list.length) h += `<details class="sigday"><summary><b>${vnDate(d)}</b> (${WD[weekday(d)]}) · ${list.length} tín hiệu, ${live} còn trong khung</summary>${sigRows(list)}</details>`;
+      if (list.length) h += `<details class="sigday"><summary><b>C${rest.indexOf(d) + 1}. ${vnDate(d)}</b> (${WD[weekday(d)]}) · ${list.length} tín hiệu, ${live} còn trong số ngày theo dõi</summary>${sigRows(list, 'C' + (rest.indexOf(d) + 1) + '.')}</details>`;
     }
   }
   $('#sigList').innerHTML = h;
@@ -417,11 +418,22 @@ function renderGroupStats(w) {
     : '<span class="hint">Chưa có dữ liệu.</span>';
   const ch = Array(10).fill(0), tg = Array(10).fill(0), chL = Array(10).fill(null), tgL = Array(10).fill(null);
   for (const r of recs) { const e = r.p.db[0].slice(-2); for (const c of uniq([+e[0], +e[1]])) { ch[c]++; chL[c] = r.date; } tg[tongOf(e)]++; tgL[tongOf(e)] = r.date; }
-  const gap = (x) => (x ? dayDiff(x, w.end) : '—');
-  $('#gCT').innerHTML = recs.length
-    ? '<table class="mini"><thead><tr><th></th><th class="n">Chạm: lần</th><th class="n">chưa ra</th><th class="n">Tổng: lần</th><th class="n">chưa ra</th></tr></thead><tbody>' +
-      [...Array(10).keys()].map((k) => `<tr><th>${k}</th><td class="n">${ch[k]}</td><td class="n">${gap(chL[k])}</td><td class="n">${tg[k]}</td><td class="n">${gap(tgL[k])}</td></tr>`).join('') + '</tbody></table><p class="hint">"chưa ra" tính bằng ngày.</p>'
-    : '<span class="hint">Chưa có dữ liệu.</span>';
+  const gapN = (x) => (x ? dayDiff(x, w.end) : null);
+  const gapT = (g) => (g === null ? 'chưa ra lần nào' : g === 0 ? 'ra hôm nay' : g + ' ngày');
+  const tbl = (name, cnt, last) => {
+    const gaps = cnt.map((_, k) => gapN(last[k]));
+    const mx = Math.max(...gaps.map((g) => (g === null ? 999 : g)));
+    return `<table class="mini ct"><thead><tr><th>${name}</th><th class="n">Số lần ra</th><th class="n">Lâu chưa ra</th></tr></thead><tbody>` +
+      cnt.map((c, k) => `<tr><th>${name} ${k}</th><td class="n">${c}</td><td class="n${(gaps[k] === null ? 999 : gaps[k]) === mx ? ' neg' : ''}">${gapT(gaps[k])}</td></tr>`).join('') + '</tbody></table>';
+  };
+  if (recs.length) {
+    // Câu ví dụ lấy dòng đã từng ra và lâu chưa ra nhất (dễ hình dung hơn dòng "chưa ra lần nào")
+    const pick = (last) => { const ks = [...Array(10).keys()].filter((k) => last[k]); return (ks.length ? ks : [...Array(10).keys()]).sort((a, b) => (gapN(last[b]) ?? -1) - (gapN(last[a]) ?? -1))[0]; };
+    const kC = pick(chL), kT = pick(tgL);
+    $('#gCT').innerHTML = `<div class="ctwrap">${tbl('Chạm', ch, chL)}${tbl('Tổng', tg, tgL)}</div>
+      <p class="hint"><b>Chạm X</b>: 2 số cuối giải ĐB có chứa chữ số X (ví dụ ĐB về 72 là có Chạm 7 và Chạm 2). <b>Tổng X</b>: cộng 2 số cuối ĐB, lấy hàng đơn vị (ví dụ 79: 7 + 9 = 16 → Tổng 6).</p>
+      <p class="hint">Đọc ví dụ: <b>Chạm ${kC}</b> ra ${ch[kC]} lần trong ${XS_DAYS} ngày, ${gapN(chL[kC]) === null ? 'chưa ra lần nào' : `lần gần nhất cách đây ${gapN(chL[kC])} ngày`}; <b>Tổng ${kT}</b> ra ${tg[kT]} lần, ${gapN(tgL[kT]) === null ? 'chưa ra lần nào' : `lần gần nhất cách đây ${gapN(tgL[kT])} ngày`}. Chữ <span class="neg">đỏ</span> là Chạm / Tổng lâu chưa ra nhất.</p>`;
+  } else $('#gCT').innerHTML = '<span class="hint">Chưa có dữ liệu.</span>';
   const wdN = Array(7).fill(0), wdK = Array(7).fill(0), wdE = Array(7).fill(0);
   for (const r of recs) { const x = weekday(r.date); wdN[x]++; wdK[x] += lotos(r).filter((n) => n[0] === n[1]).length; if (KEP.bang.test(r.p.db[0].slice(-2))) wdE[x]++; }
   $('#gWd').innerHTML = recs.length
