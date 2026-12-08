@@ -69,8 +69,8 @@ Bảng 12 tháng: tiền vào, tiền ra, lãi lỗ, số ảnh. Bấm tên thá
 **4. Tín hiệu từ bảng ngày:** phần mềm tự quét bảng 27 giải theo Chương II, IV của Cẩm nang (trục ĐB – G1, kẹp săm, Giải Nhì vắt chéo, tứ quý, lộc trong bọc, Giải Sáu đầu 0, G7 đối xứng, khóa bảng, 4 góc, đầu/đuôi câm, bạc nhớ, cầu Chủ Nhật, càng Đề, Lô 3 càng), ghi rõ dựa vào giải nào, báo số nào, khung mấy ngày.
 
 **5. Dự báo tổng hợp** (cho ngày hôm sau của ngày đang xem):
-- **3 ô dàn Đề 8x / 7x / 6x** (chọn đúng số lượng trong ô), lập từ 30 ngày theo dõi + lý thuyết: loại cứng Bộ nổ dày và số gan 150–250 ngày, rồi xếp theo tín hiệu còn hiệu lực. Có nút **Sao chép dàn**.
-- **Đề** (ép dàn 12 số, tô đậm 4 số cối), **Đề 3 càng**, **Lô 2 số** (bạch thủ, song thủ), **Lô 3 càng** (dàn 8 số), và **công cụ giao Chạm × Tổng**.
+- **3 ô dàn Đề 8x / 7x / 6x** (mặc định 89 / 79 / 69 số, đổi được trong ô), lập từ 30 ngày theo dõi + lý thuyết: loại cứng Bộ nổ dày và số gan 150–250 ngày, rồi xếp theo tín hiệu còn hiệu lực. Mọi dãy số từ mục 4 trở xuống viết theo cú pháp `00, 11, 22, …` (3 càng: `373, 473, …`) và có nút **Sao chép** riêng.
+- **Đề** (ép dàn 12 số: dòng Cối 4 số và dòng Lót 8 số), **Đề 3 càng**, **Lô 2 số** (bạch thủ, song thủ), **Lô 3 càng** (dàn 8 số), và **công cụ Chạm × Tổng** với 2 chế độ: **Gộp – Chạm Tổng** (gộp, bỏ số trùng; Chạm 1 + Tổng 1 = 27 số) và **Giao – ép dàn**.
 - Đây là tổng hợp theo lý thuyết, không làm tăng xác suất: dàn k số luôn có khoảng k% cơ hội.
 
 **6. Kiểm chứng:** bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên 60 ngày dữ liệu thật, so với chọn ngẫu nhiên cùng số lượng.

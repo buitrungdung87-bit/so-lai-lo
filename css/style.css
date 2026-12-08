@@ -283,3 +283,9 @@ table.tc th { width: 150px; color: var(--mute); font-weight: 500; }
   table.sig td:nth-child(3) { grid-column: 1 / -1; order: 4; }
   table.sig td:nth-child(4) { grid-column: 1 / -1; order: 5; }
 }
+
+/* Dãy số dạng "00, 11, 22" + nút Sao chép */
+.nline { margin: 4px 0; line-height: 1.6; }
+.ntext { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.nline .cp { min-height: 32px; padding: 0 10px; font-size: 13px; margin-left: 4px; vertical-align: 1px; }
+.gtmode { max-width: 460px; margin-top: 6px; }

@@ -282,10 +282,14 @@ function verify(end) {
 }
 
 // ---------- Hiển thị ----------
-const DAN_SIZES = { '8x': [80, 89, 88], '7x': [70, 79, 76], '6x': [60, 69, 64] };
+const DAN_SIZES = { '8x': [80, 89, 89], '7x': [70, 79, 79], '6x': [60, 69, 69] };
 const danSize = (k) => +(($('#dz' + k) || {}).value || DAN_SIZES[k][2]);
 const LOAI = { de: 'Đề', lo: 'Lô', de3: 'Càng Đề', lo3: 'Lô 3 càng' };
-const numList = (a, cls = '') => a.map((n) => `<span class="num ${cls}">${esc(n)}</span>`).join('');
+// Dãy số viết theo cú pháp "00, 11, 22" kèm nút Sao chép (để dán sang trò chơi)
+const joinNums = (a) => a.join(', ');
+const numLine = (a, label = '') => a.length
+  ? `<div class="nline">${label ? `<b>${label}</b> ` : ''}<span class="ntext">${esc(joinNums(a))}</span> <button class="btn sm cp" type="button" data-cp="${esc(joinNums(a))}">Sao chép</button></div>`
+  : '';
 const pct = (x) => (x * 100).toFixed(0) + '%';
 
 function renderSignals() {
@@ -294,7 +298,7 @@ function renderSignals() {
   if (!r) { $('#sigList').innerHTML = '<p class="empty">Ngày này chưa có đủ bảng kết quả 27 số.</p>'; return; }
   const sigs = signalsOf(r);
   $('#sigList').innerHTML = '<table class="sig"><thead><tr><th>Nhóm</th><th>Tín hiệu</th><th>Dựa vào</th><th>Báo số</th><th>Loại</th><th class="n">Khung</th></tr></thead><tbody>' +
-    sigs.map((s) => `<tr><td>${esc(s.group)}</td><td><b>${esc(s.title)}</b></td><td class="hint">${esc(s.from)}</td><td>${s.nums.length ? numList(s.nums.length > 12 ? s.nums.slice(0, 12) : s.nums) + (s.nums.length > 12 ? ` <span class="hint">(${s.nums.length} số)</span>` : '') : ''}${s.cang.length ? `Càng <b>${s.cang.join(', ')}</b>` : ''}${s.nums3 ? '<br>' + numList(s.nums3) : ''}${s.note ? `<div class="hint">${esc(s.note)}</div>` : ''}</td><td>${LOAI[s.loai]}</td><td class="n">${s.khung} ngày</td></tr>`).join('') + '</tbody></table>';
+    sigs.map((s) => `<tr><td>${esc(s.group)}</td><td><b>${esc(s.title)}</b></td><td class="hint">${esc(s.from)}</td><td>${numLine(s.nums, s.nums.length > 12 ? `${s.nums.length} số:` : '')}${s.dan.length && !s.nums.length ? numLine(s.dan, `${s.dan.length} số:`) : ''}${s.cang.length ? numLine(s.cang.map(String), 'Càng') : ''}${s.nums3 ? numLine(s.nums3) : ''}${s.note ? `<div class="hint">${esc(s.note)}</div>` : ''}</td><td>${LOAI[s.loai]}</td><td class="n">${s.khung} ngày</td></tr>`).join('') + '</tbody></table>';
 }
 
 function renderForecast() {
@@ -309,29 +313,28 @@ function renderForecast() {
   // 3 ô dàn
   for (const k of ['8x', '7x', '6x']) {
     const n = danSize(k), dan = R.ranked.slice(0, n).sort(), cut = R.ranked.slice(n).sort();
-    $('#dn' + k).innerHTML = `<div class="dangrid">${numList(dan)}</div><p class="hint">Bỏ ${cut.length} số: ${cut.join(', ')}</p>`;
-    $('#dn' + k).dataset.copy = dan.join(' ');
+    $('#dn' + k).innerHTML = numLine(dan, `${dan.length} số:`) + `<p class="hint">Bỏ ${cut.length} số: ${esc(joinNums(cut))}</p>`;
   }
   // Đề 12 số + cối
-  $('#fcDe').innerHTML = `<p><b>Dàn 12 số:</b></p><div class="nums">${F.de12.map((n) => `<span class="num ${F.coi.includes(n) ? 'coi' : ''}" title="${esc(R.why[n].join('; '))}">${n}</span>`).join('')}</div>
-    <p class="hint">Tô đậm: <b>4 số cối</b> (hội tụ nhiều tín hiệu nhất).</p>` +
+  $('#fcDe').innerHTML = numLine(F.coi, 'Cối (4 số):') + numLine(F.de12.filter((n) => !F.coi.includes(n)), 'Lót (8 số):') +
+    '<p class="hint">Cối: 4 số hội tụ nhiều tín hiệu nhất; Lót: 8 số tiếp theo (cộng lại là dàn 12 số).</p>' +
     (F.coi.some((n) => R.why[n].length) ? '<ul class="why">' + F.coi.map((n) => `<li><b>${n}</b>: ${esc(uniq(R.why[n]).join('; ') || 'xếp theo tần suất lô 30 ngày')}</li>`).join('') + '</ul>' : '<p class="hint">Chưa có tín hiệu Đề nào; dàn đang xếp theo tần suất lô 30 ngày.</p>');
   // Đề 3 càng
   const cang = F.cangDe.slice(0, 2);
   $('#fcDe3').innerHTML = F.cangDe.length
-    ? `<p><b>Càng gợi ý:</b> ${F.cangDe.slice(0, 4).map((c) => `<span class="num ${cang.includes(c) ? 'coi' : ''}">${c}</span>`).join(' ')}</p><ul class="why">${F.cangDe.slice(0, 4).map((c) => `<li><b>${c}</b>: ${esc(uniq(F.cw[c]).join('; '))}</li>`).join('')}</ul>
-       <p><b>Ghép 2 càng chính × 4 số cối:</b></p><div class="nums">${numList(cang.flatMap((c) => F.coi.map((n) => c + n)))}</div>`
+    ? numLine(F.cangDe.slice(0, 4).map(String), 'Càng gợi ý:') + `<ul class="why">${F.cangDe.slice(0, 4).map((c) => `<li><b>${c}</b>: ${esc(uniq(F.cw[c]).join('; '))}</li>`).join('')}</ul>
+       <p><b>Ghép 2 càng chính (${cang.join(', ')}) × 4 số cối:</b></p>${numLine(cang.flatMap((c) => F.coi.map((n) => c + n)))}`
     : '<p class="empty">Chưa đủ dữ liệu.</p>';
   // Lô 2 số
   $('#fcLo').innerHTML = F.loRank.length
-    ? `<p><b>Bạch thủ:</b> <span class="num coi">${F.loRank[0]}</span> <span class="hint">${esc(uniq(F.lw[F.loRank[0]]).join('; '))}</span></p>
-       <p><b>Song thủ:</b></p><ul class="why">${F.pairs.map((p) => `<li><b>${p.join(' – ')}</b>: ${esc(uniq(p.flatMap((n) => F.lw[n])).join('; '))}</li>`).join('')}</ul>
-       <p class="hint">Các số khác đang có tín hiệu: ${F.loRank.slice(1, 13).join(', ')}</p>`
+    ? numLine([F.loRank[0]], 'Bạch thủ:') + `<p class="hint">${esc(uniq(F.lw[F.loRank[0]]).join('; '))}</p>
+       <p><b>Song thủ:</b></p>${F.pairs.map((p) => numLine(p) + `<p class="hint">${esc(uniq(p.flatMap((n) => F.lw[n])).join('; '))}</p>`).join('')}
+       ${numLine(F.pairs.flat(), 'Gộp các song thủ:')}${numLine(F.loRank.slice(1, 13), 'Các số khác đang có tín hiệu:')}`
     : '<p class="empty">Chưa có tín hiệu Lô nào còn hiệu lực.</p>';
   // Lô 3 càng
-  $('#fcLo3').innerHTML = (F.lo3 ? `<p><b>Dàn ${F.lo3.nums.length} số</b> (song thủ ${F.lo3.pair.join(' – ')} × càng ${F.lo3.cang.join(', ')}):</p><div class="nums">${numList(F.lo3.nums)}</div>
+  $('#fcLo3').innerHTML = (F.lo3 ? `<p><b>Dàn ${F.lo3.nums.length} số</b> (song thủ ${F.lo3.pair.join(' – ')} × càng ${F.lo3.cang.join(', ')}):</p>${numLine(F.lo3.nums)}
       <p class="hint">Càng chính = Tổng của cặp (${F.lo3.tong}) và bóng ${B5(F.lo3.tong)}${F.lo3.cang.length > 2 ? '; thêm càng từ tín hiệu Lô 3 càng và bóng' : ''}.</p>` : '<p class="empty">Chưa có song thủ Lô để ghép càng.</p>') +
-    (F.lo3Sig.length ? `<p><b>Lô 2 nháy gánh càng:</b></p>${F.lo3Sig.map((s) => `<div class="nums">${numList(s.nums3)}</div><p class="hint">${esc(s.from)}</p>`).join('')}` : '');
+    (F.lo3Sig.length ? `<p><b>Lô 2 nháy gánh càng:</b></p>${F.lo3Sig.map((s) => numLine(s.nums3) + `<p class="hint">${esc(s.from)}</p>`).join('')}` : '');
   // Gợi ý cho công cụ Chạm × Tổng
   const ch = uniq(F.act.filter((s) => s.chams).flatMap((s) => s.chams)), tg = uniq(F.act.filter((s) => s.tongs).flatMap((s) => s.tongs));
   $('#gtHint').textContent = ch.length || tg.length ? `Gợi ý từ tín hiệu: ${ch.length ? 'Chạm ' + ch.join(', ') : ''}${ch.length && tg.length ? ' · ' : ''}${tg.length ? 'Tổng ' + tg.join(', ') : ''}.` : '';
@@ -340,10 +343,11 @@ function renderForecast() {
 function renderGT() {
   const ch = [...document.querySelectorAll('#gtCham input:checked')].map((i) => +i.value);
   const tg = [...document.querySelectorAll('#gtTong input:checked')].map((i) => +i.value);
-  let set = NUMS;
-  if (ch.length) set = set.filter((n) => ch.some((c) => n.includes(String(c))));
-  if (tg.length) set = set.filter((n) => tg.includes(tongOf(n)));
-  $('#gtOut').innerHTML = ch.length || tg.length ? `<p><b>${set.length} số:</b></p><div class="nums">${numList(set)}</div>` : '<p class="hint">Chọn Chạm và / hoặc Tổng.</p>';
+  const giao = $('#gtGiao').checked;
+  const inCham = (n) => ch.some((c) => n.includes(String(c))), inTong = (n) => tg.includes(tongOf(n));
+  const set = giao ? NUMS.filter((n) => (!ch.length || inCham(n)) && (!tg.length || inTong(n))) : NUMS.filter((n) => inCham(n) || inTong(n));
+  const lbl = [ch.length ? 'Chạm ' + ch.join(', ') : '', tg.length ? 'Tổng ' + tg.join(', ') : ''].filter(Boolean).join(giao ? ' giao ' : ' gộp ');
+  $('#gtOut').innerHTML = ch.length || tg.length ? `<p class="hint">${lbl}</p>` + numLine(set, `${set.length} số:`) : '<p class="hint">Chọn Chạm và / hoặc Tổng.</p>';
 }
 
 function renderVerify() {
@@ -391,13 +395,17 @@ for (const k of ['8x', '7x', '6x']) {
   const sel = $('#dz' + k), [a, b, def] = DAN_SIZES[k];
   sel.innerHTML = Array.from({ length: b - a + 1 }, (_, i) => a + i).map((n) => `<option value="${n}"${n === def ? ' selected' : ''}>${n} số</option>`).join('');
   sel.addEventListener('change', renderForecast);
-  $('#dc' + k).onclick = async () => {
-    try { await navigator.clipboard.writeText($('#dn' + k).dataset.copy || ''); toast('Đã sao chép dàn ' + k + '.'); } catch (e) { toast('Máy không cho sao chép tự động.'); }
-  };
 }
 $('#gtCham').innerHTML = [...Array(10).keys()].map((k) => `<label class="ck"><input type="checkbox" value="${k}">${k}</label>`).join('');
 $('#gtTong').innerHTML = [...Array(10).keys()].map((k) => `<label class="ck"><input type="checkbox" value="${k}">${k}</label>`).join('');
 $('#gtCham').addEventListener('change', renderGT); $('#gtTong').addEventListener('change', renderGT);
+document.querySelectorAll('[name=gtMode]').forEach((r) => r.addEventListener('change', renderGT));
+// Nút Sao chép cho mọi dãy số
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('.cp'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.cp); toast('Đã sao chép: ' + (b.dataset.cp.length > 40 ? b.dataset.cp.slice(0, 40) + '…' : b.dataset.cp)); }
+  catch (err) { toast('Máy không cho sao chép tự động, hãy bôi đen dòng số để chép.'); }
+});
 renderGT();
 $('#kcOpen').onclick = () => { $('#kcBox').hidden = false; $('#kcOpen').hidden = true; renderVerify(); };
 

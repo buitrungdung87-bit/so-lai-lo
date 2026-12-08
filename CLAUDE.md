@@ -22,7 +22,9 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 - Lý Thuyết XS (`js/lt.js`): liên kết Google Drive (bản gốc người dùng tự bổ sung), ghi chú nhanh, bản sao .docx/.xlsx/.txt xem khi mất mạng; đồng bộ loại `lt`. Lý thuyết gốc: file "Cẩm nang mới số học" (người dùng gửi 08/12/2026). Các quy tắc đã chuyển thành mã trong `js/cau.js`:
   - Chương I → từ điển số (Chạm, Tổng, Chạm Tổng, bóng dương/âm, 4 loại Kép, 15 Bộ) + "Tra cứu số" ở thẻ Lý Thuyết XS (đã kiểm chứng bảng số trong tài liệu đều đúng).
   - Chương II, IV → `signalsOf()`: tín hiệu từ bảng một ngày (mục 4). Bỏ cầu Quả Trám (người dùng đồng ý). Chưa làm "Cầu G6 bắc nhịp G7" (ví dụ tài liệu chưa rõ).
-  - Chương III → `rankDe()`: loại Bộ nổ dày (≥5 lần/30 ngày), gan 150–250 ngày (khi đủ dữ liệu), xếp theo tín hiệu; 3 ô dàn Đề 8x/7x/6x, ép dàn 12 số + 4 cối (mục 5).
+  - Chương III → `rankDe()`: loại Bộ nổ dày (≥5 lần/30 ngày), gan 150–250 ngày (khi đủ dữ liệu), xếp theo tín hiệu; 3 ô dàn Đề 8x/7x/6x (mặc định 89/79/69 số), ép dàn 12 số = dòng Cối 4 + dòng Lót 8 (mục 5).
+  - Từ mục 4 trở xuống, mọi dãy số hiển thị dạng "00, 11, 22" (3 càng "373, 473") kèm nút Sao chép (`numLine()`), để người dùng dán sang trò chơi.
+  - Công cụ Chạm × Tổng: chế độ Gộp (Chạm Tổng, mặc định) và Giao (ép dàn).
   - Dự báo tổng hợp tách Đề / Đề 3 càng / Lô 2 số / Lô 3 càng + công cụ giao Chạm × Tổng.
   - Kiểm chứng (mục 6): tỷ lệ đúng thật so với ngẫu nhiên. Luôn nói rõ với người dùng: kỳ quay độc lập, dàn k số ~k% cơ hội.
   - KHÔNG làm công cụ gấp thếp (Chương V); thay bằng "Giới hạn lỗ tháng" ở Sổ Nạp Rút (bản ghi `lt` loại `cfg`, id `cfg-gioi-han-lo`).

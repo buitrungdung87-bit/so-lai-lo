@@ -176,9 +176,9 @@
         <div id="fcBody">
           <h3>Dàn Đề từ theo dõi 30 ngày + lý thuyết</h3>
           <div class="boxes">
-            <div class="box"><div class="cardhead"><h3>Ô 1 · Dàn 8x</h3><select class="input sm" id="dz8x" aria-label="Số lượng số dàn 8x"></select></div><div id="dn8x"></div><button class="btn sm" id="dc8x">Sao chép dàn</button></div>
-            <div class="box"><div class="cardhead"><h3>Ô 2 · Dàn 7x</h3><select class="input sm" id="dz7x" aria-label="Số lượng số dàn 7x"></select></div><div id="dn7x"></div><button class="btn sm" id="dc7x">Sao chép dàn</button></div>
-            <div class="box"><div class="cardhead"><h3>Ô 3 · Dàn 6x</h3><select class="input sm" id="dz6x" aria-label="Số lượng số dàn 6x"></select></div><div id="dn6x"></div><button class="btn sm" id="dc6x">Sao chép dàn</button></div>
+            <div class="box"><div class="cardhead"><h3>Ô 1 · Dàn 8x</h3><select class="input sm" id="dz8x" aria-label="Số lượng số dàn 8x"></select></div><div id="dn8x"></div></div>
+            <div class="box"><div class="cardhead"><h3>Ô 2 · Dàn 7x</h3><select class="input sm" id="dz7x" aria-label="Số lượng số dàn 7x"></select></div><div id="dn7x"></div></div>
+            <div class="box"><div class="cardhead"><h3>Ô 3 · Dàn 6x</h3><select class="input sm" id="dz6x" aria-label="Số lượng số dàn 6x"></select></div><div id="dn6x"></div></div>
           </div>
           <p class="hint">Cách lập dàn: loại cứng các Bộ nổ dày (từ 5 lần/30 ngày) và số gan 150–250 ngày (khi đủ dữ liệu), rồi xếp 100 số theo số tín hiệu Đề còn hiệu lực, ưu tiên lô rơi 2 nháy hôm trước, cuối cùng theo tần suất lô 30 ngày; lấy từ trên xuống đủ số lượng đã chọn.</p>
           <h3 style="margin-top:16px">Dự báo tổng hợp theo loại</h3>
@@ -191,6 +191,11 @@
           <div class="box" style="margin-top:12px">
             <h3>Công cụ giao Chạm × Tổng</h3>
             <p class="hint" id="gtHint"></p>
+            <div class="seg gtmode">
+              <input type="radio" name="gtMode" id="gtGop" value="gop" checked><label for="gtGop">Gộp – Chạm Tổng</label>
+              <input type="radio" name="gtMode" id="gtGiao" value="giao"><label for="gtGiao">Giao – ép dàn</label>
+            </div>
+            <p class="hint">Gộp: lấy tất cả số thuộc Chạm hoặc Tổng đã chọn, bỏ số trùng (Chạm 1 + Tổng 1 = Chạm Tổng 1, 27 số). Giao: chỉ lấy số vừa thuộc Chạm vừa thuộc Tổng (Chạm 2, 7 giao Tổng 1, 4, 6, 9 = 12 số).</p>
             <div class="gtrow"><b>Chạm</b><div id="gtCham" class="cks"></div></div>
             <div class="gtrow"><b>Tổng</b><div id="gtTong" class="cks"></div></div>
             <div id="gtOut"></div>
