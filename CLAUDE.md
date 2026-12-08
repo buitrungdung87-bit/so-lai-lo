@@ -32,6 +32,7 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 - Bảng XS Ngày (`js/xs.js`): bảng kết quả Miền Bắc 27 số (ĐB, G1, G2×2, G3×6 số 5 chữ số; G4×4, G5×6 số 4 chữ số; G6×3 số 3 chữ số; G7×4 số 2 chữ số). Đọc ảnh bằng cách gom số theo độ dài. **Luôn bỏ qua dòng Mã ĐB** (7MG 11MG…) cả khi đọc lẫn trong bảng; chỉ lấy các giải. Ngày: đọc từ dòng tiêu đề nếu được (cắt phần trên, đảo màu), không được thì dùng ngày người dùng chọn. Lô tô = 2 số cuối, bảng Đầu/Đuôi. Thống kê 60 ngày tính đến ngày chọn, đếm cả số trùng trong cùng ngày; mục "ra từ 05 lần trở lên" ghi số lượt trong ngoặc; mục số chưa ra (00–99). Số ĐB (2 số cuối giải Đặc biệt): mục ra từ 03 lần trở lên trong 60 ngày, kèm các ngày ra trong ngoặc; mục số ĐB chưa ra trong 60 ngày, kèm số ngày chưa ra trong ngoặc (tính đến ngày ra gần nhất trong dữ liệu; chưa từng có thì ghi "trên N").
 
 ## Quy ước làm việc
+- Chữ hiển thị trong phần mềm: KHÔNG chỉ ghi tên mục Cẩm nang ("Lớp 1", "Chương II"…) — người dùng không nhớ hết lý thuyết; luôn giải thích bằng lời thường, có thể kèm số mục để đối chiếu.
 - Ưu tiên giải pháp đơn giản, dễ dùng cho người không chuyên; ô nhập 16px trở lên (iPhone không tự phóng to), nút bấm cao ≥ 44px.
 - Không đưa dữ liệu của người dùng lên mạng.
 - Mỗi lần sửa file: tăng `CACHE` trong `sw.js` và `APP_VERSION` trong `js/app.js`, để iPhone nhận bản mới.

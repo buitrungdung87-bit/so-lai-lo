@@ -351,7 +351,10 @@ function renderForecast() {
   $('#fcBody').hidden = false; $('#fcEmpty').hidden = true;
   const F = forecast(T, recs), R = F.R;
   $('#fcNote').textContent = `Dựa trên ${R.days30}/30 ngày dữ liệu gần nhất và ${R.act.length} tín hiệu Đề trong tuần (ngày vừa ra ×1,5; ĐB Chủ Nhật gần nhất ×1,5; hết khung ×0,5).` +
-    (R.out.size ? ` Loại cứng ${R.out.size} số (Lớp 1).` : ' Chưa có số nào bị loại cứng.') + (R.ganOk ? '' : ' Chưa đủ 250 ngày dữ liệu nên chưa áp dụng tiêu chí "gan 150–250 ngày".');
+    (() => {
+      const hot = Object.entries(R.boCnt).filter(([, c]) => c >= 5).map(([b, c]) => `Bộ ${b} (${c} lần)`);
+      return hot.length ? ` Đã tạm loại ${R.out.size} số thuộc các Bộ đang "nguội" (ra từ 5 lần/30 ngày): ${hot.join(', ')}.` : R.out.size ? ` Đã tạm loại ${R.out.size} số.` : ' Chưa có Bộ nào "nguội" nên chưa loại số nào.';
+    })() + (R.ganOk ? '' : ' Chưa đủ 250 ngày dữ liệu nên chưa áp dụng tiêu chí "gan 150–250 ngày".');
   // 3 ô dàn
   for (const k of ['8x', '7x', '6x']) {
     const n = danSize(k), dan = R.ranked.slice(0, n).sort(), cut = R.ranked.slice(n).sort();
@@ -410,7 +413,7 @@ function renderGroupStats(w) {
   const s30 = addDays(w.end, -29), bo = {};
   for (const r of recs) if (r.date >= s30) { const b = boName(r.p.db[0].slice(-2)); bo[b] = (bo[b] || 0) + 1; }
   $('#gBo').innerHTML = Object.keys(bo).length
-    ? BO_NAMES.map((b) => [b, bo[b] || 0]).sort((a, b) => b[1] - a[1]).map(([b, c]) => `<span class="num ${c >= 5 ? 'hot' : ''}">Bộ ${b} <small>(${c})</small></span>`).join('') + '<p class="hint" style="width:100%;margin:6px 0 0">Đỏ: nổ dày từ 5 lần (theo Lớp 1 thì bộ này bước vào nhịp nguội).</p>'
+    ? BO_NAMES.map((b) => [b, bo[b] || 0]).sort((a, b) => b[1] - a[1]).map(([b, c]) => `<span class="num ${c >= 5 ? 'hot' : ''}">Bộ ${b} <small>(${c})</small></span>`).join('') + '<p class="hint" style="width:100%;margin:6px 0 0"><b class="neg">Đỏ</b>: Bộ ra từ 5 lần trong 30 ngày. Theo Cẩm nang (mục 3.1), bộ này đang "nguội", nên tạm không chơi; phần mềm đã loại các số của bộ này khỏi dàn ở mục 5.</p>'
     : '<span class="hint">Chưa có dữ liệu.</span>';
   const ch = Array(10).fill(0), tg = Array(10).fill(0), chL = Array(10).fill(null), tgL = Array(10).fill(null);
   for (const r of recs) { const e = r.p.db[0].slice(-2); for (const c of uniq([+e[0], +e[1]])) { ch[c]++; chL[c] = r.date; } tg[tongOf(e)]++; tgL[tongOf(e)] = r.date; }
