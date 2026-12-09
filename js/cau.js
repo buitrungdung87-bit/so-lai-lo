@@ -468,23 +468,34 @@ function renderGroupStats(w) {
     : '<span class="hint">Chưa có dữ liệu.</span>';
 }
 
-// Kỳ quay sắp tới: kết quả có lúc 18h30; trước 18h30 là kỳ hôm nay, từ 18h30 trở đi là kỳ ngày mai
-const DRAW_H = 18, DRAW_M = 30;
+// Kỳ quay sắp tới (người dùng chọn độ chênh): trước 18h00 là kỳ hôm nay;
+// 18h00 – 18h40 là giờ đang quay (vẫn tính kỳ hôm nay); từ 18h40 trở đi là kỳ ngày mai.
+const DRAW_START = 18 * 60, DRAW_END = 18 * 60 + 40; // phút trong ngày
+const minutesOf = (now) => now.getHours() * 60 + now.getMinutes();
 function nextDraw(now = new Date()) {
-  const after = now.getHours() > DRAW_H || (now.getHours() === DRAW_H && now.getMinutes() >= DRAW_M);
-  return after ? addDays(localDate(now), 1) : localDate(now);
+  return minutesOf(now) >= DRAW_END ? addDays(localDate(now), 1) : localDate(now);
 }
+const inDrawTime = (now = new Date()) => minutesOf(now) >= DRAW_START && minutesOf(now) < DRAW_END;
 // Nhắc khi dự báo đang dành cho một kỳ đã quay (chưa nhập kết quả mới), hoặc còn thiếu ngày
 function renderFcWarn() {
   const box = $('#fcWarn');
   const target = nextDraw(), base = fcBase(), T = addDays(base, 1);
   // Chỉ nhắc khi đang xem ngày hiện tại (không nhắc khi người dùng cố ý chọn một ngày cũ để xem lại)
-  if (xsDate() < today() || !fullRecs().length || T >= target) { box.hidden = true; return; }
+  if (xsDate() < today() || !fullRecs().length) { box.hidden = true; return; }
+  if (T >= target) {
+    // Đang trong giờ quay mà chưa có kết quả hôm nay: chỉ báo nhẹ, không báo lỗi
+    if (inDrawTime() && T === today()) {
+      box.hidden = false; box.className = 'fcwarn info';
+      box.innerHTML = `<b>Đang trong giờ quay thưởng (18h00 – 18h40).</b> Kết quả ngày ${vnDate(today())} sắp có; dự báo bên dưới vẫn dành cho kỳ ${vnDate(today())}. Từ 18h40, nhập kết quả hôm nay để có dự báo cho ngày mai.`;
+    } else box.hidden = true;
+    return;
+  }
+  box.className = 'fcwarn';
   const missing = [];
   for (let d = T; d < target; d = addDays(d, 1)) missing.push(d);
   box.hidden = false;
   box.innerHTML = `<b>Dự báo bên dưới đang dành cho ngày ${vnDate(T)}, nhưng kỳ đó đã quay xong.</b> ` +
-    `Kỳ quay sắp tới là <b>${vnDate(target)}</b> (kết quả có lúc 18h30). Hãy nhập kết quả ${missing.length > 1 ? `các ngày ${missing.map((d) => vnDate(d).slice(0, 5)).join(',')}` : `ngày ${vnDate(missing[0])}`} (mục 1 – chụp ảnh hoặc Nhập nhanh nhiều ngày) để dự báo tính đúng cho ngày ${vnDate(target)}.`;
+    `Kỳ quay sắp tới là <b>${vnDate(target)}</b> (sau 18h40 phần mềm tính sang kỳ ngày mai). Hãy nhập kết quả ${missing.length > 1 ? `các ngày ${missing.map((d) => vnDate(d).slice(0, 5)).join(',')}` : `ngày ${vnDate(missing[0])}`} (mục 1 – chụp ảnh hoặc Nhập nhanh nhiều ngày) để dự báo tính đúng cho ngày ${vnDate(target)}.`;
 }
 setInterval(() => { if (typeof renderFcWarn === 'function' && S.tab === 'anh') renderFcWarn(); }, 60 * 1000);
 function renderCau() {

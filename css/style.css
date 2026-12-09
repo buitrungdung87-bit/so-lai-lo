@@ -339,3 +339,4 @@ pre.ptfmt { background: var(--soft); padding: 8px 10px; border-radius: 8px; font
 #bsF .dtl { max-height: 360px; overflow: auto; }
 
 .fcwarn { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: rgba(200, 55, 30, .12); border: 2px solid var(--loss); color: var(--ink); font-size: 15px; }
+.fcwarn.info { background: var(--soft); border-color: var(--line); }
