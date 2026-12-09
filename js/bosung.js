@@ -140,22 +140,24 @@ function renderExtra() {
   $('#bsDay').textContent = fcLabel(base);
   renderGrow(last, recs);
   if (!last || last.date !== base) { $('#bsBody').innerHTML = `<p class="empty">Ngày ${vnDate(base)} chưa có đủ bảng kết quả 27 số.</p>`; return; }
+  const CT = LR.cang, CTwhy = 'Càng chọn lọc: chữ số hàng trăm về nhiều nhất trên 23 giải trong 365 ngày.';
   const pa = pascalOf(last);
   const ro = uniq([last.p.db[0].slice(-2), rev(last.p.db[0].slice(-2))]);
   const pp = posPass(recs).get(T);
   const posHtml = pp && pp.nums.length
     ? numLine(pp.nums, `Cầu dài nhất chạy ${pp.best} ngày liền, báo:`) +
+      cang3Block(pp.nums, CT, CTwhy) +
       `<p class="hint">Có ${pp.pairs.length}${pp.pairs.length >= 50 ? '+' : ''} cầu cùng chạy ${pp.best} ngày. Ví dụ:</p><ul class="why">` +
       pp.pairs.slice(0, 4).map((x) => `<li><b>${x.n}</b>: ${esc(POS_LABEL[x.i])} ghép ${esc(POS_LABEL[x.j])}</li>`).join('') + '</ul>'
     : '<p class="hint">Chưa có cầu vị trí nào chạy từ 2 ngày liền trở lên (cần dữ liệu các ngày liên tiếp).</p>';
   $('#bsBody').innerHTML = `
     <div class="boxes two">
-      <div class="box"><h3>A. Cầu Pascal <span class="hint">· Lô</span></h3>${numLine(pa.pair, 'Song thủ lô:')}<p class="hint">ĐB ${esc(last.p.db[0])} ghép G1 ${esc(last.p.g1[0])}: ${pa.steps.map(esc).join(' → ')}</p></div>
+      <div class="box"><h3>A. Cầu Pascal <span class="hint">· Lô</span></h3>${numLine(pa.pair, 'Song thủ lô:')}<p class="hint">ĐB ${esc(last.p.db[0])} ghép G1 ${esc(last.p.g1[0])}: ${pa.steps.map(esc).join(' → ')}</p>${cang3Block(pa.pair, CT, CTwhy)}</div>
       <div class="box"><h3>B. Cầu vị trí tự dò <span class="hint">· Lô</span></h3>${posHtml}</div>
-      <div class="box"><h3>C. Lô rơi từ Đề <span class="hint">· Lô</span></h3>${numLine(ro, 'Song thủ lô:')}<p class="hint">Đề hôm nay ${esc(last.p.db[0].slice(-2))} → theo dõi về lô ngày mai.</p></div>
+      <div class="box"><h3>C. Lô rơi từ Đề <span class="hint">· Lô</span></h3>${numLine(ro, 'Song thủ lô:')}<p class="hint">Đề hôm nay ${esc(last.p.db[0].slice(-2))} → theo dõi về lô ngày mai.</p>${cang3Block(ro, CT, CTwhy)}</div>
       <div class="box"><h3>D. Tần suất dài hạn <span class="hint">· mọi hệ</span></h3>
         ${numLine(LR.ranked.slice(0, 12), 'Đề – 12 số về nhiều nhất:')}
-        ${numLine([LR.ranked[0]], 'Lô – bạch thủ:')}
+        ${numLine([LR.ranked[0]], 'Lô – bạch thủ:')}${cang3Block([LR.ranked[0]], LR.cang, CTwhy)}
         ${numLine(LR.cang.slice(0, 2).map(String), 'Đề 3 càng – 2 càng:')}
         ${numLine(LR.cang.slice(0, 2).flatMap((c) => LR.ranked.slice(0, 4).map((n) => c + n)), 'Đề 3 càng – ghép 8 số:')}
         <p class="hint">Dàn Đề 8x / 7x / 6x của phương pháp này ở mục 6. Lô 3 càng: xem "8 số nóng" ở mục 6 (cũng tính 365 ngày).</p></div>

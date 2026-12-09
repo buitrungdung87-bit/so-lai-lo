@@ -179,12 +179,21 @@ function renderSelf() {
     numLine(P.cangGan.map(String), '2 càng gan:') +
     numLine(P.de3Hot, 'Ghép 2 càng nóng × 4 số Đề nóng nhất:');
   // Lô 2 số
+  const CT = cangThongKe(T, recs);
   $('#sfLo').innerHTML =
     numLine([P.btHot], 'Bạch thủ nóng:') + `<p class="hint">Về ${P.loF[P.btHot] || 0} lần trong ${SF.LO_DAYS} ngày.</p>` +
+    cang3Block([P.btHot], CT, 'Càng chọn lọc: chữ số hàng trăm về nhiều nhất trên 23 giải trong 365 ngày.') +
     numLine(P.stHot, 'Song thủ nóng:') + `<p class="hint">Cặp về nhiều nhất trong ${SF.LO_DAYS} ngày (cộng cả 2 số).</p>` +
+    cang3Block(P.stHot, CT) +
     numLine(P.loGan, '10 lô gan:') + `<p class="hint">Lâu chưa về nhất: ${P.loGan.slice(0, 5).map((n) => `${n} (${gapTxt(P.loLast[n])})`).join(',')}…</p>`;
   // Lô 3 càng
-  $('#sfLo3').innerHTML = P.lo3Hot.length
-    ? numLine(P.lo3Hot, '8 số nóng:') + `<p class="hint">3 số cuối của 23 giải (ĐB đến Giải Sáu) về nhiều nhất trong ${SF.LO3_DAYS} ngày: ${P.lo3Hot.slice(0, 4).map((n) => `${n} (${P.l3F[n]} lần)`).join(',')}…</p>`
-    : '<p class="empty">Chưa đủ dữ liệu.</p>';
+  $('#sfLo3').innerHTML =
+    `<p><b>Từ bạch thủ ${P.btHot} và song thủ ${P.stHot.join(',')} (khung Lô 2 số):</b></p>` +
+    numLine(CT.slice(0, 4).map((c) => c + P.btHot), `Bạch thủ ${P.btHot} × 4 càng ${CT.slice(0, 4).join(',')}:`) +
+    numLine(CT.slice(0, 4).flatMap((c) => P.stHot.map((n) => c + n)), `Song thủ ${P.stHot.join(',')} × 4 càng:`) +
+    numLine([...Array(10).keys()].map((c) => c + P.btHot), `Bạch thủ ${P.btHot} đủ 10 càng:`) +
+    '<p class="hint">Càng: chữ số hàng trăm về nhiều nhất trên 23 giải trong 365 ngày.</p>' +
+    (P.lo3Hot.length
+      ? numLine(P.lo3Hot, '8 số 3 càng nóng:') + `<p class="hint">3 số cuối của 23 giải (ĐB đến Giải Sáu) về nhiều nhất trong ${SF.LO3_DAYS} ngày: ${P.lo3Hot.slice(0, 4).map((n) => `${n} (${P.l3F[n]} lần)`).join(',')}…</p>`
+      : '');
 }

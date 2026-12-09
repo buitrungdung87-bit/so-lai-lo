@@ -38,6 +38,8 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 - Thứ tự mục thẻ Bảng XS Ngày: 1 Tải ảnh, 2 Diễn giải, 3 Thống kê, 4 Tín hiệu, 5 Dự Báo Tổng Hợp Theo Cẩm Nang, 6 Dự Báo Tổng Hợp Theo Phần Mềm, 7 Dự Báo Tổng Hợp Theo Lý Thuyết Bổ Sung, 8 Kiểm chứng (cuối). Mục 4–7 dùng `fcBase()` = ngày gần nhất đã có kết quả ≤ ngày đang chọn; dự báo cho ngày liền sau. Mốc giờ (người dùng chọn): trước 18h00 kỳ sắp tới = hôm nay; 18h00–18h40 đang quay (vẫn hôm nay, báo nhẹ); từ 18h40 = ngày mai — `nextDraw()`, `inDrawTime()`; nếu dự báo đang cho kỳ đã quay thì hiện nhắc nhập kết quả (`renderFcWarn`).
 - Mục 7 "lớn dần" (người dùng yêu cầu): mỗi lần có bổ sung từ Lý thuyết bổ sung / Phân tích dàn người khác / Ghi chú nhanh / nguồn người dùng thêm → thêm khung mới vào mục 7 và dòng kiểm chứng ở mục 8. Đang có A–D (lý thuyết bổ sung), E (tự áp dụng quy luật đủ tin cậy từ dàn người khác: lặp ≥3 ngày và ≥60%), F (Dàn tự tạo: người dùng tự chọn lý do loại, lưu `lt` cfg `cfg-dan-tu-tao`), G (liệt kê ghi chú nhanh chờ Claude chuyển thành cầu).
 
+- Mọi bạch thủ / song thủ ở mục 5–7 đều kèm "Dàn 3 càng" (`cang3Block`): đủ 10 càng + chọn lọc 4 càng (mục 5: Tổng của con lô + bóng, thêm càng tín hiệu — `cangCamNang`; mục 6, 7: hàng trăm về nhiều nhất 23 giải 365 ngày — `cangThongKe` / `LR.cang`).
+
 ## Quy ước làm việc
 - Chữ hiển thị trong phần mềm: KHÔNG chỉ ghi tên mục Cẩm nang ("Lớp 1", "Chương II"…) — người dùng không nhớ hết lý thuyết; luôn giải thích bằng lời thường, có thể kèm số mục để đối chiếu.
 - Ưu tiên giải pháp đơn giản, dễ dùng cho người không chuyên; ô nhập 16px trở lên (iPhone không tự phóng to), nút bấm cao ≥ 44px.

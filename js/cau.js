@@ -270,7 +270,7 @@ function forecast(T, recs) {
     lo3 = { pair: p, cang, nums: cang.flatMap((c) => p.map((n) => c + n)), tong: T1 };
   }
   const lo3Sig = act.filter((s) => s.rule === 'lo3-2-nhay' && s.inKhung);
-  return { T, R, de12, coi, cangDe, cw, loRank, ls, lw, pairs, lo3, lo3Sig, act };
+  return { T, R, de12, coi, cangDe, cw, loRank, ls, lw, pairs, lo3, lo3Sig, act, l3v };
 }
 
 // ---------- Kiểm chứng: tín hiệu và dàn đã đúng bao nhiêu lần ----------
@@ -310,6 +310,29 @@ function verify(end) {
 const DAN_SIZES = { '8x': [80, 89, 89], '7x': [70, 79, 79], '6x': [60, 69, 69] };
 const danSize = (k) => +(($('#dz' + k) || {}).value || DAN_SIZES[k][2]);
 const LOAI = { de: 'Đề', lo: 'Lô', de3: 'Càng Đề', lo3: 'Lô 3 càng' };
+// Triển khai bạch thủ / song thủ (2 số) thành dàn 3 càng:
+//   - đủ 10 càng (000–900 + số)
+//   - chọn lọc 4 càng (theo thứ tự càng truyền vào)
+function cang3Block(nums, cangs, why) {
+  nums = uniq(nums);
+  const full = nums.flatMap((n) => [...Array(10).keys()].map((c) => c + n));
+  const top = uniq(cangs).slice(0, 4);
+  return `<div class="c3"><p class="c3t">↳ Dàn 3 càng từ ${esc(nums.join(','))}:</p>` +
+    numLine(full, `Đủ 10 càng (${full.length} số):`) +
+    (top.length ? numLine(top.flatMap((c) => nums.map((n) => c + n)), `Chọn lọc ${top.length} càng ${top.join(',')} (${top.length * nums.length} số):`) + (why ? `<p class="hint">${why}</p>` : '') : '') + '</div>';
+}
+// Càng cho Lô 3 càng theo Cẩm nang (mục 4.2.5): Tổng của con lô và bóng dương, thêm càng từ tín hiệu Lô 3 càng
+function cangCamNang(n, votes) {
+  const t = tongOf(n), extra = [...Array(10).keys()].filter((c) => votes[c] > 0 && c !== t && c !== B5(t)).sort((a, b) => votes[b] - votes[a] || a - b);
+  return uniq([t, B5(t), ...extra.slice(0, 1), ...extra.slice(0, 1).map(B5), ...extra.slice(1)]).slice(0, 4);
+}
+// Càng theo thống kê: chữ số hàng trăm về nhiều nhất trên 23 giải (ĐB → Giải Sáu) trong 365 ngày
+function cangThongKe(T, recs) {
+  const c3 = Array(10).fill(0);
+  for (const r of recs) if (r.date < T && r.date >= addDays(T, -365)) for (const o of lotoList(r)) if (o.v.length >= 3) c3[+o.v[o.v.length - 3]]++;
+  return [...Array(10).keys()].sort((a, b) => c3[b] - c3[a] || a - b);
+}
+
 // Dãy số viết theo cú pháp "00, 11, 22" kèm nút Sao chép (để dán sang trò chơi)
 const joinNums = (a) => a.join(',');
 const numLine = (a, label = '') => a.length
@@ -392,12 +415,14 @@ function renderForecast() {
     : '<p class="empty">Chưa đủ dữ liệu.</p>';
   // Lô 2 số
   $('#fcLo').innerHTML = F.loRank.length
-    ? numLine([F.loRank[0]], 'Bạch thủ:') + `<p class="hint">${esc(uniq(F.lw[F.loRank[0]]).join('; '))}</p>
-       <p><b>Song thủ:</b></p>${F.pairs.map((p) => numLine(p) + `<p class="hint">${esc(uniq(p.flatMap((n) => F.lw[n])).join('; '))}</p>`).join('')}
+    ? numLine([F.loRank[0]], 'Bạch thủ:') + `<p class="hint">${esc(uniq(F.lw[F.loRank[0]]).join('; '))}</p>` +
+       cang3Block([F.loRank[0]], cangCamNang(F.loRank[0], F.l3v), 'Càng chọn lọc theo Cẩm nang: Tổng của con lô và bóng dương, thêm càng từ tín hiệu Lô 3 càng.') +
+       `<p><b>Song thủ:</b></p>${F.pairs.map((p) => numLine(p) + `<p class="hint">${esc(uniq(p.flatMap((n) => F.lw[n])).join('; '))}</p>` + cang3Block(p, cangCamNang(p[0], F.l3v))).join('')}
        ${numLine(F.pairs.flat(), 'Gộp các song thủ:')}${numLine(F.loRank.slice(1, 13), 'Các số khác đang có tín hiệu:')}`
     : '<p class="empty">Chưa có tín hiệu Lô nào còn hiệu lực.</p>';
   // Lô 3 càng
-  $('#fcLo3').innerHTML = (F.lo3 ? `<p><b>Dàn ${F.lo3.nums.length} số</b> (song thủ ${F.lo3.pair.join(' – ')} × càng ${F.lo3.cang.join(',')}):</p>${numLine(F.lo3.nums)}
+  const bt = F.loRank[0], btC = bt ? cangCamNang(bt, F.l3v) : [];
+  $('#fcLo3').innerHTML = (bt ? `<p><b>Từ bạch thủ Lô ${bt} (khung Lô 2 số):</b></p>` + numLine(btC.map((c) => c + bt), `${bt} × 4 càng ${btC.join(',')}:`) + numLine([...Array(10).keys()].map((c) => c + bt), `${bt} đủ 10 càng:`) : '') + (F.lo3 ? `<p><b>Dàn ${F.lo3.nums.length} số</b> (song thủ ${F.lo3.pair.join(' – ')} × càng ${F.lo3.cang.join(',')}):</p>${numLine(F.lo3.nums)}
       <p class="hint">Càng chính = Tổng của cặp (${F.lo3.tong}) và bóng ${B5(F.lo3.tong)}${F.lo3.cang.length > 2 ? '; thêm càng từ tín hiệu Lô 3 càng và bóng' : ''}.</p>` : '<p class="empty">Chưa có song thủ Lô để ghép càng.</p>') +
     (F.lo3Sig.length ? `<p><b>Lô 2 nháy gánh càng:</b></p>${F.lo3Sig.map((s) => numLine(s.nums3) + `<p class="hint">${esc(s.from)}</p>`).join('')}` : '');
   // Gợi ý cho công cụ Chạm × Tổng
