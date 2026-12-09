@@ -14,8 +14,9 @@ function parseDans(text) {
   const days = [];
   marks.forEach((mk, k) => {
     const block = src.slice(mk.end, k + 1 < marks.length ? marks[k + 1].i : src.length)
-      .replace(/\(\s*\d+\s*so\s*\)/g, ' ').replace(/\b\d+\s*so\b/g, ' '); // bỏ "(95 số)", "95 số"
-    const lab = /(?:^|[^\d])(\d)\s*x\b/g, labs = [];
+      .replace(/\(\s*\d+\s*so\s*\)/g, ' ').replace(/\b\d+\s*so\b/g, ' ') // bỏ "(95 số)", "95 số"
+      .replace(/ngay\s*\d{1,2}\s*:\s*(\d{2}\s*=\s*\d\s*[x×])?/g, ' '); // bỏ ghi chú kiểu "Ngày 01:39=5x"
+    const lab = /(?:^|[^\d])(\d)\s*[x×](?![a-z])/g, labs = [];
     let x;
     while ((x = lab.exec(block))) labs.push({ name: x[1] + 'x', start: x.index, end: x.index + x[0].length });
     const levels = [];
@@ -151,6 +152,36 @@ function explainKeep(keep, lib) {
     .sort((a, b) => b.h / keep.length - a.h / keep.length || a.size - b.size).slice(0, 5);
 }
 
+// So thứ hạng 100 số của họ (giữ đến mức nào) với các thước đo của phần mềm — tương quan thứ hạng Spearman
+function spearman(a, b) {
+  const rk = (v) => { const idx = v.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0]), r = Array(v.length); let i = 0; while (i < v.length) { let j = i; while (j + 1 < v.length && idx[j + 1][0] === idx[i][0]) j++; for (let k = i; k <= j; k++) r[idx[k][1]] = (i + j) / 2; i = j + 1; } return r; };
+  const ra = rk(a), rb = rk(b), m = (a.length - 1) / 2;
+  let s1 = 0, s2 = 0, s3 = 0;
+  for (let i = 0; i < a.length; i++) { s1 += (ra[i] - m) * (rb[i] - m); s2 += (ra[i] - m) ** 2; s3 += (rb[i] - m) ** 2; }
+  return s2 && s3 ? s1 / Math.sqrt(s2 * s3) : 0;
+}
+function rankCorr(days) {
+  const recs = fullRecs(), res = {};
+  for (const d of days) {
+    const T = d.date, past = recs.filter((r) => r.date < T);
+    if (!past.length) continue;
+    const keep = NUMS.map((n) => d.levels.filter((l) => l.nums.includes(n)).length);
+    const meas = {};
+    for (const w of [1, 7, 30]) { const c = Object.fromEntries(NUMS.map((n) => [n, 0])); for (const r of past) if (r.date >= addDays(T, -w)) for (const n of lotos(r)) c[n]++; meas[`Lô về nhiều trong ${w} ngày`] = NUMS.map((n) => c[n]); }
+    const lastLo = {}, lastDe = {};
+    for (const r of past) { for (const n of lotos(r)) lastLo[n] = r.date; lastDe[r.p.db[0].slice(-2)] = r.date; }
+    meas['Lô gan (lâu chưa về)'] = NUMS.map((n) => (lastLo[n] ? dayDiff(lastLo[n], T) : 999));
+    meas['Đề gan (lâu chưa ra)'] = NUMS.map((n) => (lastDe[n] ? dayDiff(lastDe[n], T) : 999));
+    meas['Điểm Cẩm nang (dàn mục 5)'] = (() => { const R = rankDe(T, recs); return NUMS.map((n) => R.score[n]); })();
+    meas['Tần suất dài hạn (cách D)'] = (() => { const L = longRank(T, recs); return NUMS.map((n) => L.cnt[n]); })();
+    meas['Số kép bằng'] = NUMS.map((n) => (n[0] === n[1] ? 1 : 0));
+    meas['Giá trị số (00 → 99)'] = NUMS.map((n) => +n);
+    for (const [k, v] of Object.entries(meas)) (res[k] = res[k] || []).push(spearman(keep, v));
+  }
+  return Object.entries(res).map(([name, v]) => ({ name, v, avg: v.reduce((a, b) => a + b, 0) / v.length }))
+    .sort((a, b) => Math.abs(b.avg) - Math.abs(a.avg));
+}
+
 // ---------- Giao diện ----------
 let ptDays = [];
 function renderPT() {
@@ -162,9 +193,29 @@ function renderPT() {
   h += '<div class="scroll"><table class="mini"><thead><tr><th>Ngày đánh</th><th>Các mức dàn</th><th>Đề ngày đó</th><th>Trúng ở mức</th></tr></thead><tbody>' +
     A.rows.map((r) => `<tr><td>${vnDate(r.playDate)}${r.hasR ? '' : '<div class="neg hint">thiếu bảng kết quả ngày ' + vnDate(r.refDate) + '</div>'}</td><td>${r.d.levels.map((l) => `${l.name} (${l.nums.length})`).join(' · ')}</td><td><b>${r.e || '—'}</b></td><td>${r.e ? (r.inLv.length ? `<span class="pos">${r.inLv.join(', ')}</span>` : '<span class="neg">trượt cả</span>') : 'chưa có kết quả'}</td></tr>`).join('') + '</tbody></table></div>';
   // Quy luật lặp lại
-  h += '<h3 style="margin-top:14px">Quy luật lặp lại qua nhiều ngày</h3>' + (A.repeat.length
+  h += '<h3 style="margin-top:14px">Quy luật loại theo nhóm lặp lại qua nhiều ngày</h3>' + (A.repeat.length
     ? '<ul class="why">' + A.repeat.filter((a, i, arr) => arr.findIndex((b) => b.step === a.step && b.days.size === a.days.size) === i || a.days.size < arr.find((b) => b.step === a.step).days.size).slice(0, 15).map((a) => `<li><b>${esc(a.step)}</b>: loại <b>${esc(a.name)}</b> — gặp <b>${a.days.size}/${A.nDays}</b> ngày${a.rel ? '' : ' <span class="hint">(lý do cố định, không phụ thuộc kết quả hôm trước)</span>'}</li>`).join('') + '</ul>'
-    : '<p class="hint">Chưa thấy lý do nào lặp lại từ 2 ngày trở lên.</p>');
+    : '<p class="hint">Chưa thấy lý do nào lặp lại từ 2 ngày trở lên: người này không loại số theo kiểu bỏ cả một nhóm (Chạm, Tổng, Bộ, Kép…). Xem phần so cách xếp hạng bên dưới.</p>');
+  // Hiệu suất của dàn họ so với ngẫu nhiên
+  const played = A.rows.filter((r) => r.e);
+  if (played.length) {
+    const names = A.rows[0].d.levels.map((l) => l.name);
+    h += '<h3 style="margin-top:14px">Hiệu suất dàn của họ</h3><div class="scroll"><table class="mini kc"><thead><tr><th>Mức</th><th class="n">Số lượng</th><th class="n">Trúng</th><th class="n">Tỷ lệ thật</th><th class="n">Ngẫu nhiên</th></tr></thead><tbody>' +
+      names.map((nm) => {
+        const ls = played.map((r) => r.d.levels.find((l) => l.name === nm)).filter(Boolean);
+        const k = Math.round(ls.reduce((s, l) => s + l.nums.length, 0) / ls.length), hit = played.filter((r) => r.inLv.includes(nm)).length;
+        return `<tr class="${hit / played.length > k / 100 ? 'win' : ''}"><td>${nm}</td><td class="n">${k}</td><td class="n">${hit}/${played.length}</td><td class="n">${pct(hit / played.length)}</td><td class="n">${k}%</td></tr>`;
+      }).join('') + `</tbody></table></div><p class="hint">Với ${played.length} ngày, chênh lệch so với ngẫu nhiên phần lớn là may rủi; cần vài chục ngày mới đánh giá được.</p>`;
+  }
+  // So thứ hạng với các thước đo
+  const RC = rankCorr(ptDays);
+  if (RC.length) {
+    h += `<h3 style="margin-top:14px">So cách xếp hạng của họ với các thước đo của phần mềm</h3>
+      <p class="hint">Mỗi ngày, số nào được giữ đến mức càng nhỏ (0x, 1x…) là được họ xếp hạng càng cao. Con số "tương quan" từ −1 đến +1 cho biết thứ hạng đó giống thước đo bao nhiêu: <b>dương</b> = họ ưu tiên giữ số có thước đo cao, <b>âm</b> = họ ưu tiên loại; dưới 0,2 (về trị tuyệt đối) là rất yếu, từ 0,4 trở lên mới là rõ.</p>
+      <div class="scroll"><table class="mini kc"><thead><tr><th>Thước đo</th><th>Từng ngày</th><th class="n">Trung bình</th></tr></thead><tbody>` +
+      RC.map((c) => `<tr class="${Math.abs(c.avg) >= 0.3 ? 'win' : ''}"><td>${esc(c.name)}</td><td class="hint">${c.v.map((x) => x.toFixed(2).replace('.', ',')).join(' · ')}</td><td class="n">${c.avg.toFixed(2).replace('.', ',')}</td></tr>`).join('') +
+      '</tbody></table></div>';
+  }
   // Chi tiết từng ngày
   h += A.rows.map((r) => `<details class="sigday"><summary><b>${vnDate(r.playDate)}</b> · chi tiết từng bước loại</summary>
     <table class="mini"><thead><tr><th>Bước</th><th class="n">Bỏ</th><th>Lý do khớp (số khớp / số của lý do)</th><th>Chưa giải thích</th></tr></thead><tbody>` +
