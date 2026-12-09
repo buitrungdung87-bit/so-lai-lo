@@ -79,6 +79,8 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 
 **8. Kết quả theo lý thuyết bổ sung:** 4 phương pháp ngoài Cẩm nang (giải thích ở thẻ Lý Thuyết XS → Lý thuyết bổ sung): A. Cầu Pascal, B. Cầu vị trí tự dò (cầu lô chạy nhiều ngày), C. Lô rơi từ Đề, D. Tần suất dài hạn. Đều được kiểm chứng ở mục 6.
 
+**9. Phân tích dàn của người khác:** dán dàn lồng nhau 9x → 0x của một người chơi trong nhiều ngày; phần mềm tìm lý do họ loại số ở từng bước (Chạm, Tổng, Bộ, Kép, số ĐB / Giải Nhất hôm trước, lô về, gan, cầu Cẩm nang…) và lý do nào lặp lại qua nhiều ngày; cho biết Đề ngày đó trúng ở mức nào. Dữ liệu dán vào được lưu và đồng bộ.
+
 **6. Kiểm chứng:** bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên 365 ngày dữ liệu thật, so với chọn ngẫu nhiên cùng số lượng. Dòng nào tỷ lệ thật cao hơn ngẫu nhiên thì chữ đỏ, đậm; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn.
 
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.

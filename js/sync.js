@@ -119,7 +119,7 @@ const Sync = (() => {
     if (row.kind === 'lt') {
       const type = ['link', 'note', 'doc', 'cfg'].includes(d.type) ? d.type : 'note';
       const url = /^https:\/\/[^\s<>"']+$/i.test(d.url || '') ? String(d.url) : '';
-      return { ...base, id: String(row.id), type, name: String(d.name || '').slice(0, 80), url, text: String(d.text || '').slice(0, 5000), fmt: String(d.fmt || '').slice(0, 10), html: String(d.html || '').slice(0, 1500000), size: Number(d.size) || 0, at: Number(d.at) || Date.now() };
+      return { ...base, id: String(row.id), type, name: String(d.name || '').slice(0, 80), url, text: String(d.text || '').slice(0, type === 'cfg' ? 20000 : 5000), fmt: String(d.fmt || '').slice(0, 10), html: String(d.html || '').slice(0, 1500000), size: Number(d.size) || 0, at: Number(d.at) || Date.now() };
     }
     if (row.kind === 'tx') {
       return { ...base, id: String(row.id), date: String(d.date || ''), kind: d.kind === 'out' ? 'out' : 'in', amt: Math.max(0, Math.round(Number(d.amt) || 0)), note: String(d.note || '').slice(0, 300), at: Number(d.at) || Date.now() };

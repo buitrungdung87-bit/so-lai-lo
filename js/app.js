@@ -1,5 +1,5 @@
 // Sổ Lãi Lỗ – phần điều khiển chính.
-const APP_VERSION = '1.14.0';
+const APP_VERSION = '1.15.1';
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -99,6 +99,7 @@ function render() {
   drawChart(); renderList(); renderGallery(); renderYear(); renderBanner(); renderLimit(s.n);
   if (typeof renderXS === 'function') renderXS();
   if (typeof renderLT === 'function') renderLT();
+  if (typeof loadPT === 'function') loadPT();
 }
 
 // ---------- Biểu đồ ----------
@@ -459,7 +460,7 @@ $('#rf').addEventListener('change', async (e) => {
     for (const r of data.lt || []) {
       if (!r || !r.id || !['link', 'note', 'doc', 'cfg'].includes(r.type)) continue;
       if (r.type === 'link' && !/^https:\/\//i.test(r.url || '')) continue;
-      await DB.putSynced('lt', { id: String(r.id), type: r.type, name: String(r.name || '').slice(0, 80), url: String(r.url || ''), text: String(r.text || '').slice(0, 5000), fmt: String(r.fmt || ''), html: String(r.html || '').slice(0, 1500000), size: Number(r.size) || 0, at: Number(r.at) || Date.now() });
+      await DB.putSynced('lt', { id: String(r.id), type: r.type, name: String(r.name || '').slice(0, 80), url: String(r.url || ''), text: String(r.text || '').slice(0, r.type === 'cfg' ? 20000 : 5000), fmt: String(r.fmt || ''), html: String(r.html || '').slice(0, 1500000), size: Number(r.size) || 0, at: Number(r.at) || Date.now() });
     }
     for (const r of data.xs || []) {
       if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || typeof r.p !== 'object') continue;

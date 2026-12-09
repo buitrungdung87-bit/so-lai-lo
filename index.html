@@ -258,6 +258,26 @@
         <div id="bsBody"></div>
       </div>
 
+      <div class="card">
+        <h2>9. Phân tích dàn của người khác</h2>
+        <p class="hint">Dán dàn lồng nhau (9x → 0x) của một người chơi trong nhiều ngày liên tiếp. Phần mềm lấy nhóm số họ <b>bỏ ở từng bước</b>, so với các lý do loại tính trên bảng kết quả (Chạm, Tổng, Bộ, Kép, số ĐB / Giải Nhất hôm trước, lô về, gan, cầu Cẩm nang…), rồi tìm lý do <b>lặp lại qua nhiều ngày</b>. Càng nhiều ngày càng chắc; dưới 5 ngày chỉ là gợi ý.</p>
+        <details class="hint"><summary>Cách ghi dữ liệu</summary><pre class="ptfmt">Ngày 05/12/2026
+9x: 00,01,02,03,...
+8x: 00,02,03,...
+7x: ...
+0x: 12,21,...
+
+Ngày 06/12/2026
+9x: ...</pre>Mỗi ngày một dòng ngày, mỗi mức một dòng bắt đầu bằng "9x", "8x"… Các số cách nhau bằng dấu phẩy hoặc dấu cách; ghi kèm "(95 số)" cũng được.</details>
+        <textarea class="input notein" id="ptText" rows="8" placeholder="Dán dàn của người chơi vào đây…"></textarea>
+        <div class="tools" style="margin-top:8px">
+          <div><label for="ptMode">Ngày ghi trên dàn là</label><select class="input" id="ptMode"><option value="danh">Ngày đánh (đối chiếu kết quả hôm trước)</option><option value="lap">Ngày lập dàn (đối chiếu kết quả chính ngày đó)</option></select></div>
+          <div style="flex:0 0 auto"><button class="btn primary" id="ptRead" type="button">Phân tích</button></div>
+        </div>
+        <p class="hint">Dữ liệu dán vào được lưu lại và đồng bộ giữa các máy; lần sau chỉ cần dán thêm ngày mới vào cuối.</p>
+        <div id="ptOut" style="margin-top:10px"></div>
+      </div>
+
       <details class="card" id="imgBox">
         <summary><h2 style="display:inline">Ảnh đã lưu &amp; dọn ảnh cũ</h2></summary>
         <div class="tools" style="margin-top:12px">
@@ -433,6 +453,7 @@
   <script src="js/cau.js"></script>
   <script src="js/tudinh.js"></script>
   <script src="js/bosung.js"></script>
+  <script src="js/phantich.js"></script>
   <script src="js/nhap.js"></script>
   <script src="js/sync.js"></script>
 </body>

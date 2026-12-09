@@ -327,3 +327,5 @@ table.kc .few { font-size: 12px; color: var(--mute); font-weight: 400; }
 .cd.miss { border: 2px solid var(--loss); color: var(--loss); font-weight: 700; }
 .cd.out { opacity: .35; }
 .cd.cur { outline: 3px solid var(--ink); outline-offset: 1px; }
+
+pre.ptfmt { background: var(--soft); padding: 8px 10px; border-radius: 8px; font-size: 13px; margin: 6px 0; }
