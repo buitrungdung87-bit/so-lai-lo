@@ -224,18 +224,20 @@ function rankDe(T, recs) {
   // Lớp 1: Đề gan 150 – 250 ngày (chỉ khi đã có đủ dữ liệu)
   const first = recs[0] && recs[0].date;
   let ganOk = false;
+  const ganList = [];
   if (first && dayDiff(first, T) > 250) {
     ganOk = true;
     const lastSeen = {};
     for (const r of recs) if (r.date < T) lastSeen[r.p.db[0].slice(-2)] = r.date;
-    for (const n of NUMS) { const g = lastSeen[n] ? dayDiff(lastSeen[n], T) : dayDiff(first, T); if (g >= 150 && g <= 250) { score[n] -= 50; out.add(n); why[n].push(`gan ${g} ngày`); } }
+    for (const n of NUMS) { const g = lastSeen[n] ? dayDiff(lastSeen[n], T) : dayDiff(first, T); if (g >= 150 && g <= 250) { score[n] -= 50; out.add(n); why[n].push(`gan ${g} ngày`); ganList.push([n, g]); } }
   }
   // Lớp 4: lô về 2 nháy hôm trước được ưu tiên
   const y = byDate.get(addDays(T, -1)), loF = {};
   if (y) { const c = {}; for (const x of lotoList(y)) c[x.n] = (c[x.n] || 0) + 1; for (const [n, v] of Object.entries(c)) if (v >= 2) { score[n] += 0.5; why[n].push('lô rơi 2 nháy hôm trước'); } }
-  for (const r of last30) for (const n of lotos(r)) loF[n] = (loF[n] || 0) + 1;
+  let daysAll = 0;
+  for (const r of recs) if (r.date < T) { daysAll++; for (const n of lotos(r)) loF[n] = (loF[n] || 0) + 1; }
   const ranked = [...NUMS].sort((a, b) => score[b] - score[a] || (loF[b] || 0) - (loF[a] || 0) || a.localeCompare(b));
-  return { ranked, score, why, out, act, days30: last30.length, ganOk, boCnt };
+  return { ranked, score, why, out, act, days30: last30.length, daysAll, first, ganOk, ganList, boCnt };
 }
 
 // ---------- Dự báo tổng hợp cho ngày T ----------
@@ -393,11 +395,20 @@ function renderForecast() {
   if (!recs.length) { $('#fcBody').hidden = true; $('#fcEmpty').hidden = false; return; }
   $('#fcBody').hidden = false; $('#fcEmpty').hidden = true;
   const F = forecast(T, recs), R = F.R;
-  $('#fcNote').textContent = `Dựa trên ${R.days30}/30 ngày dữ liệu gần nhất và ${R.act.length} tín hiệu Đề trong tuần (ngày vừa ra ×1,5; ĐB Chủ Nhật gần nhất ×1,5; hết khung ×0,5).` +
-    (() => {
-      const hot = Object.entries(R.boCnt).filter(([, c]) => c >= 5).map(([b, c]) => `Bộ ${b} (${c} lần)`);
-      return hot.length ? ` Đã tạm loại ${R.out.size} số thuộc các Bộ đang "nguội" (ra từ 5 lần/30 ngày): ${hot.join(', ')}.` : R.out.size ? ` Đã tạm loại ${R.out.size} số.` : ' Chưa có Bộ nào "nguội" nên chưa loại số nào.';
-    })() + (R.ganOk ? '' : ' Chưa đủ 250 ngày dữ liệu nên chưa áp dụng tiêu chí "gan 150–250 ngày".');
+  {
+    const hot = Object.entries(R.boCnt).filter(([, c]) => c >= 5).map(([b, c]) => `Bộ ${b} (${c} lần)`);
+    const hotN = new Set(hot.length ? NUMS.filter((n) => R.boCnt[boName(n)] >= 5) : []);
+    const ganOnly = R.ganList.filter(([n]) => !hotN.has(n)).sort((a, b) => b[1] - a[1]);
+    $('#fcNote').innerHTML =
+      `Dựa trên <b>toàn bộ ${R.daysAll} ngày dữ liệu</b>${R.first ? ` (từ ${vnDate(R.first)})` : ''}: tần suất và độ gan tính trên toàn bộ; ` +
+      `riêng tiêu chí Bộ "nguội" theo đúng Cẩm nang là ra từ 5 lần trong 30 ngày gần nhất (đang có ${R.days30}/30 ngày); ` +
+      `tín hiệu lấy trong tuần gần nhất (${R.act.length} tín hiệu Đề; ngày vừa ra ×1,5; ĐB Chủ Nhật gần nhất ×1,5; hết khung ×0,5).` +
+      (R.out.size ? `<br><b>Đã tạm loại ${R.out.size} số:</b> ` +
+        [hot.length ? `${hotN.size} số thuộc Bộ "nguội" (${hot.join(', ')})` : '',
+         ganOnly.length ? `${ganOnly.length} số Đề gan 150–250 ngày theo Cẩm nang (${ganOnly.map(([n, g]) => `${n}: ${g} ngày`).join(',')})` : ''].filter(Boolean).join('; ') + '.'
+        : ' Chưa có số nào bị loại.') +
+      (R.ganOk ? '' : ' Chưa đủ 250 ngày dữ liệu nên chưa áp dụng tiêu chí "gan 150–250 ngày".');
+  }
   // 3 ô dàn
   for (const k of ['8x', '7x', '6x']) {
     const n = danSize(k), dan = R.ranked.slice(0, n).sort(), cut = R.ranked.slice(n).sort();
@@ -406,7 +417,7 @@ function renderForecast() {
   // Đề 12 số + cối
   $('#fcDe').innerHTML = numLine(F.coi, 'Cối (4 số):') + numLine(F.de12.filter((n) => !F.coi.includes(n)), 'Lót (8 số):') +
     '<p class="hint">Cối: 4 số hội tụ nhiều tín hiệu nhất; Lót: 8 số tiếp theo (cộng lại là dàn 12 số).</p>' +
-    (F.coi.some((n) => R.why[n].length) ? '<ul class="why">' + F.coi.map((n) => `<li><b>${n}</b>: ${esc(uniq(R.why[n]).join('; ') || 'xếp theo tần suất lô 30 ngày')}</li>`).join('') + '</ul>' : '<p class="hint">Chưa có tín hiệu Đề nào; dàn đang xếp theo tần suất lô 30 ngày.</p>');
+    (F.coi.some((n) => R.why[n].length) ? '<ul class="why">' + F.coi.map((n) => `<li><b>${n}</b>: ${esc(uniq(R.why[n]).join('; ') || 'xếp theo tần suất lô trên toàn bộ dữ liệu')}</li>`).join('') + '</ul>' : '<p class="hint">Chưa có tín hiệu Đề nào; dàn đang xếp theo tần suất lô trên toàn bộ dữ liệu.</p>');
   // Đề 3 càng
   const cang = F.cangDe.slice(0, 2);
   $('#fcDe3').innerHTML = F.cangDe.length
