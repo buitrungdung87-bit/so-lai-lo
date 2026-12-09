@@ -423,7 +423,7 @@ function renderVerify() {
   const V = verify(end);
   $('#kcDan').innerHTML = verifyTable(V.dans.map((a) => ({ ...a, loai: 'de', base: a.n * a.k / 100 })), (a) => `${a.name} (${a.k} số)`, 'Dàn');
   $('#kcSig').innerHTML = verifyTable(V.rules, (a) => a.title, 'Tín hiệu');
-  if (typeof selfVerify === 'function') $('#kcSelf').innerHTML = verifyTable(selfVerify(end), (a) => a.title, 'Cách chọn');
+  if (typeof selfVerify === 'function') $('#kcSelf').innerHTML = verifyTable([...selfVerify(end), ...(typeof extraVerify === 'function' ? extraVerify(end) : [])], (a) => a.title, 'Cách chọn');
 }
 
 // Thống kê theo nhóm (mục 3)
@@ -463,6 +463,7 @@ function renderGroupStats(w) {
 function renderCau() {
   renderSignals(); renderForecast();
   if (typeof renderSelf === 'function') renderSelf();
+  if (typeof renderExtra === 'function') renderExtra();
   if (!$('#kcBox').hidden) renderVerify();
 }
 

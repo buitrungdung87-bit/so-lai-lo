@@ -222,7 +222,7 @@
           <div id="kcDan" class="scroll"></div>
           <h3 style="margin-top:14px">Các tín hiệu (đúng nếu có số báo về trong khung ngày)</h3>
           <div id="kcSig" class="scroll"></div>
-          <h3 style="margin-top:14px">Cách phần mềm tự nhận định (mục 7, đúng nếu ngày hôm sau trúng)</h3>
+          <h3 style="margin-top:14px">Cách phần mềm tự nhận định và lý thuyết bổ sung (mục 7, 8; đúng nếu ngày hôm sau trúng)</h3>
           <div id="kcSelf" class="scroll"></div>
         </div>
       </div>
@@ -239,7 +239,21 @@
             <div class="box"><h3>Lô 2 số</h3><div id="sfLo"></div></div>
             <div class="box"><h3>Lô 3 càng</h3><div id="sfLo3"></div></div>
           </div>
+          <h3 style="margin-top:16px">Dàn Đề theo phương pháp của phần mềm: tần suất dài hạn</h3>
+          <p class="hint">Xếp 100 số theo số lần về trên <b>cả 27 giải trong 365 ngày</b>, lấy từ trên xuống. Lý do: nếu bộ quay có số nào "lệch" thật thì chỉ dữ liệu dài hạn mới lộ ra; "nóng" vài ngày hay "gan" thường chỉ là may rủi. Không dùng Cẩm nang. Xem cách này đúng bao nhiêu ở mục 6.</p>
+          <p class="hint" id="lgNote"></p>
+          <div class="boxes">
+            <div class="box"><div class="cardhead"><h3>Ô 1 · Dàn 8x</h3><select class="input sm" id="lz8x" aria-label="Số lượng số dàn 8x"></select></div><div id="ln8x"></div></div>
+            <div class="box"><div class="cardhead"><h3>Ô 2 · Dàn 7x</h3><select class="input sm" id="lz7x" aria-label="Số lượng số dàn 7x"></select></div><div id="ln7x"></div></div>
+            <div class="box"><div class="cardhead"><h3>Ô 3 · Dàn 6x</h3><select class="input sm" id="lz6x" aria-label="Số lượng số dàn 6x"></select></div><div id="ln6x"></div></div>
+          </div>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>8. Kết quả theo lý thuyết bổ sung <span id="bsDay" class="hint"></span></h2>
+        <p class="hint">4 phương pháp ngoài Cẩm nang, giải thích ở thẻ <b>Lý Thuyết XS → Lý thuyết bổ sung</b>. Mỗi phương pháp đều có dòng đối chiếu ở mục 6 (bảng "Cách phần mềm tự nhận định và lý thuyết bổ sung").</p>
+        <div id="bsBody"></div>
       </div>
 
       <details class="card" id="imgBox">
@@ -262,6 +276,25 @@
 
     <!-- ============ LÝ THUYẾT XS ============ -->
     <section class="panel" id="tab-lt" hidden>
+      <details class="card" id="ltBosung">
+        <summary><h2 style="display:inline">Lý thuyết bổ sung</h2> <span class="hint">· Claude tổng hợp, ngoài Cẩm nang — bấm để mở</span></summary>
+        <div class="ltbody" style="max-height:none;margin-top:10px">
+          <p><b>Nguồn:</b> các phương pháp A, B, C là cách soi cầu phổ biến trên các trang và diễn đàn soi cầu ở Việt Nam. Các trang này đều là trang quảng cáo, không đưa ra số liệu kiểm chứng nào, nên ở đây chỉ lấy <b>cách tính</b>, còn đúng hay sai thì phần mềm tự kiểm chứng trên dữ liệu của bạn (mục 6). Phương pháp D do Claude tự đề xuất.</p>
+          <p><b>Điều cần nhớ:</b> mỗi kỳ quay độc lập với kỳ trước. Một phương pháp chỉ đáng tin khi ở mục 6 nó cao hơn ngẫu nhiên rõ rệt (có dấu ★) và giữ được nhiều tháng.</p>
+          <h3>A. Cầu Pascal (song thủ lô)</h3>
+          <p>Viết liền 5 chữ số giải Đặc biệt và 5 chữ số Giải Nhất thành dãy 10 chữ số. Cộng từng cặp chữ số đứng cạnh nhau, chỉ lấy hàng đơn vị, được dãy 9 chữ số; làm tiếp đến khi còn 2 chữ số. Hai chữ số đó và số lộn của nó là cặp song thủ lô cho ngày hôm sau.</p>
+          <p class="hint">Ví dụ ngày 08/12/2026: ĐB 72985, G1 54608: 7298554608 → 917309068 → 08039964 → 8832850 → 615035 → 76538 → 3181 → 499 → <b>38</b>, nên song thủ lô là 38,83.</p>
+          <h3>B. Cầu vị trí tự dò (cầu lô "chạy" nhiều ngày)</h3>
+          <p>Bảng kết quả có 107 chữ số (ĐB 5, G1 5, G2 10, G3 30, G4 16, G5 24, G6 9, G7 8). Lấy chữ số ở một vị trí ghép với chữ số ở một vị trí khác được một số 2 chữ số. Nếu nhiều ngày liền, số ghép từ bảng hôm trước đều về lô hôm sau, thì cặp vị trí đó gọi là cầu "chạy" n ngày. Phần mềm tự dò hết hơn 11.000 cặp vị trí, chọn cầu đang chạy dài nhất và lấy số mà cầu đó báo từ bảng hôm nay.</p>
+          <p class="hint">Lưu ý: có hơn 11.000 cặp nên ngày nào cũng có vài cầu "chạy" 3–5 ngày chỉ do may; vì vậy cần xem mục 6.</p>
+          <h3>C. Lô rơi từ Đề</h3>
+          <p>Hai số cuối giải Đặc biệt hôm nay (và số lộn) được theo dõi về lô ngày hôm sau.</p>
+          <h3>D. Tần suất dài hạn (phương pháp Claude đề xuất)</h3>
+          <p>Đếm mỗi số từ 00 đến 99 đã về bao nhiêu lần trên cả 27 giải trong 365 ngày, xếp từ nhiều đến ít. Dùng cho: dàn Đề 8x / 7x / 6x (mục 7), 12 số Đề, lô bạch thủ, càng Đề (đếm chữ số hàng trăm của 23 giải có từ 3 chữ số trở lên).</p>
+          <p>Vì sao: nếu bộ quay hoàn toàn công bằng thì không cách chọn nào hơn được ngẫu nhiên. Nếu bộ quay có lệch thật (máy, bóng không đều…) thì số lệch sẽ về nhiều hơn một cách bền bỉ, và chỉ thấy được khi đếm trên nhiều dữ liệu; dùng cả 27 giải giúp có gấp 27 lần dữ liệu so với chỉ xem giải Đặc biệt. Phương pháp này cố ý <b>không</b> dùng "nóng" vài ngày hay "gan", vì đó thường là ngộ nhận về may rủi. Mục 7 có phần kiểm tra độ công bằng cho biết hiện có dấu hiệu lệch hay không.</p>
+        </div>
+      </details>
+
       <div class="card">
         <h2>Tra cứu số</h2>
         <input class="input big" id="tcNum" inputmode="numeric" maxlength="2" placeholder="Ví dụ 38" autocomplete="off" aria-label="Số cần tra">
@@ -397,6 +430,7 @@
   <script src="js/lt.js"></script>
   <script src="js/cau.js"></script>
   <script src="js/tudinh.js"></script>
+  <script src="js/bosung.js"></script>
   <script src="js/nhap.js"></script>
   <script src="js/sync.js"></script>
 </body>

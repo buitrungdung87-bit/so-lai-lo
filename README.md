@@ -75,6 +75,10 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 
 **7. Phần mềm tự nhận định** (không dùng Cẩm nang): thống kê thuần trên dữ liệu đã nhập — kiểm tra độ công bằng của kết quả (365 ngày), rồi theo từng hệ: Đề (10 số nóng, 10 số gan, Bộ nóng/gan nhất), Đề 3 càng (càng nóng/gan, ghép 8 số), Lô 2 số (bạch thủ, song thủ nóng, 10 lô gan), Lô 3 càng (8 số nóng). Mọi cách đều được đối chiếu ở mục 6.
 
+**Mục 7 – 3 ô dàn Đề 8x / 7x / 6x theo phương pháp của phần mềm** (tần suất dài hạn 365 ngày trên cả 27 giải; mặc định 89 / 79 / 69 số).
+
+**8. Kết quả theo lý thuyết bổ sung:** 4 phương pháp ngoài Cẩm nang (giải thích ở thẻ Lý Thuyết XS → Lý thuyết bổ sung): A. Cầu Pascal, B. Cầu vị trí tự dò (cầu lô chạy nhiều ngày), C. Lô rơi từ Đề, D. Tần suất dài hạn. Đều được kiểm chứng ở mục 6.
+
 **6. Kiểm chứng:** bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên 365 ngày dữ liệu thật, so với chọn ngẫu nhiên cùng số lượng. Dòng nào tỷ lệ thật cao hơn ngẫu nhiên thì chữ đỏ, đậm; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn.
 
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
