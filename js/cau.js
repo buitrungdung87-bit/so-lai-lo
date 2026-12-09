@@ -468,7 +468,27 @@ function renderGroupStats(w) {
     : '<span class="hint">Chưa có dữ liệu.</span>';
 }
 
+// Kỳ quay sắp tới: kết quả có lúc 18h30; trước 18h30 là kỳ hôm nay, từ 18h30 trở đi là kỳ ngày mai
+const DRAW_H = 18, DRAW_M = 30;
+function nextDraw(now = new Date()) {
+  const after = now.getHours() > DRAW_H || (now.getHours() === DRAW_H && now.getMinutes() >= DRAW_M);
+  return after ? addDays(localDate(now), 1) : localDate(now);
+}
+// Nhắc khi dự báo đang dành cho một kỳ đã quay (chưa nhập kết quả mới), hoặc còn thiếu ngày
+function renderFcWarn() {
+  const box = $('#fcWarn');
+  const target = nextDraw(), base = fcBase(), T = addDays(base, 1);
+  // Chỉ nhắc khi đang xem ngày hiện tại (không nhắc khi người dùng cố ý chọn một ngày cũ để xem lại)
+  if (xsDate() < today() || !fullRecs().length || T >= target) { box.hidden = true; return; }
+  const missing = [];
+  for (let d = T; d < target; d = addDays(d, 1)) missing.push(d);
+  box.hidden = false;
+  box.innerHTML = `<b>Dự báo bên dưới đang dành cho ngày ${vnDate(T)}, nhưng kỳ đó đã quay xong.</b> ` +
+    `Kỳ quay sắp tới là <b>${vnDate(target)}</b> (kết quả có lúc 18h30). Hãy nhập kết quả ${missing.length > 1 ? `các ngày ${missing.map((d) => vnDate(d).slice(0, 5)).join(',')}` : `ngày ${vnDate(missing[0])}`} (mục 1 – chụp ảnh hoặc Nhập nhanh nhiều ngày) để dự báo tính đúng cho ngày ${vnDate(target)}.`;
+}
+setInterval(() => { if (typeof renderFcWarn === 'function' && S.tab === 'anh') renderFcWarn(); }, 60 * 1000);
 function renderCau() {
+  renderFcWarn();
   renderSignals(); renderForecast();
   if (typeof renderSelf === 'function') renderSelf();
   if (typeof renderExtra === 'function') renderExtra();

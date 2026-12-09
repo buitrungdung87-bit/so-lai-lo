@@ -337,3 +337,5 @@ pre.ptfmt { background: var(--soft); padding: 8px 10px; border-radius: 8px; font
 .dtc input { width: 18px; height: 18px; }
 #bsF { grid-column: 1 / -1; }
 #bsF .dtl { max-height: 360px; overflow: auto; }
+
+.fcwarn { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: rgba(200, 55, 30, .12); border: 2px solid var(--loss); color: var(--ink); font-size: 15px; }
