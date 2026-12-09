@@ -310,3 +310,7 @@ details.sigday > summary { padding: 8px 10px; border: 1px solid var(--line); bor
 table.ct th:first-child { white-space: nowrap; }
 table.ct thead th { font-size: 12px; }
 @media (max-width: 600px) { .ctwrap { grid-template-columns: minmax(0, 1fr); } }
+
+/* Mục 6: dòng tốt hơn ngẫu nhiên */
+table.kc tr.win td { color: var(--loss); font-weight: 700; }
+table.kc .few { font-size: 12px; color: var(--mute); font-weight: 400; }

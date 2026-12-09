@@ -69,11 +69,13 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 **4. Tín hiệu từ bảng số:** lấy từ **cả tuần gần nhất**, chia 3 phần A/ B/ C/: ngày vừa ra (trọng số ×1,5), giải ĐB Chủ Nhật gần nhất (×1,5, nuôi hết tuần sau), các ngày khác (còn khung ×1, hết khung ×0,5). Phần mềm tự quét bảng 27 giải theo Chương II, IV của Cẩm nang (trục ĐB – G1, kẹp săm, Giải Nhì vắt chéo, tứ quý, lộc trong bọc, Giải Sáu đầu 0, G7 đối xứng, khóa bảng, 4 góc, đầu/đuôi câm, bạc nhớ, cầu Chủ Nhật, càng Đề, Lô 3 càng), ghi rõ dựa vào giải nào, báo số nào, khung mấy ngày.
 
 **5. Dự báo tổng hợp** (cho ngày hôm sau của ngày đang xem):
-- **3 ô dàn Đề 8x / 7x / 6x** (mặc định 89 / 79 / 69 số, đổi được trong ô), lập từ 30 ngày theo dõi + lý thuyết: loại cứng Bộ nổ dày và số gan 150–250 ngày, rồi xếp theo tín hiệu còn hiệu lực. Mọi dãy số từ mục 4 trở xuống viết theo cú pháp `00, 11, 22, …` (3 càng: `373, 473, …`) và có nút **Sao chép** riêng.
+- **3 ô dàn Đề 8x / 7x / 6x** (mặc định 89 / 79 / 69 số, đổi được trong ô), lập từ 30 ngày theo dõi + lý thuyết: loại cứng Bộ nổ dày và số gan 150–250 ngày, rồi xếp theo tín hiệu còn hiệu lực. Mọi dãy số từ mục 4 trở xuống viết theo cú pháp `00,11,22,…` (3 càng: `373,473,…`) và có nút **Sao chép** riêng.
 - **Đề** (ép dàn 12 số: dòng Cối 4 số và dòng Lót 8 số), **Đề 3 càng**, **Lô 2 số** (bạch thủ, song thủ), **Lô 3 càng** (dàn 8 số), và **công cụ Chạm × Tổng** với 2 chế độ: **Gộp – Chạm Tổng** (gộp, bỏ số trùng; Chạm 1 + Tổng 1 = 27 số) và **Giao – ép dàn**.
 - Đây là tổng hợp theo lý thuyết, không làm tăng xác suất: dàn k số luôn có khoảng k% cơ hội.
 
-**6. Kiểm chứng:** bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên 365 ngày dữ liệu thật, so với chọn ngẫu nhiên cùng số lượng.
+**7. Phần mềm tự nhận định** (không dùng Cẩm nang): thống kê thuần trên dữ liệu đã nhập — kiểm tra độ công bằng của kết quả (365 ngày), rồi theo từng hệ: Đề (10 số nóng, 10 số gan, Bộ nóng/gan nhất), Đề 3 càng (càng nóng/gan, ghép 8 số), Lô 2 số (bạch thủ, song thủ nóng, 10 lô gan), Lô 3 càng (8 số nóng). Mọi cách đều được đối chiếu ở mục 6.
+
+**6. Kiểm chứng:** bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên 365 ngày dữ liệu thật, so với chọn ngẫu nhiên cùng số lượng. Dòng nào tỷ lệ thật cao hơn ngẫu nhiên thì chữ đỏ, đậm; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn.
 
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
 

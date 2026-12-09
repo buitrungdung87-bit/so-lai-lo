@@ -215,13 +215,30 @@
 
       <div class="card">
         <h2>6. Kiểm chứng</h2>
-        <p class="hint">Trên dữ liệu 365 ngày (đến ngày ở ô "Tính đến ngày" mục 3; chỉ tính những ngày đã nhập): mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần, so với tỷ lệ nếu chọn số <b>ngẫu nhiên</b> cùng số lượng. Tỷ lệ thật không cao hơn ngẫu nhiên nghĩa là cầu đó chưa có tác dụng.</p>
+        <p class="hint">Trên dữ liệu 365 ngày (đến ngày ở ô "Tính đến ngày" mục 3; chỉ tính những ngày đã nhập): mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần, so với tỷ lệ nếu chọn số <b>ngẫu nhiên</b> cùng số lượng. Tỷ lệ thật không cao hơn ngẫu nhiên nghĩa là cầu đó chưa có tác dụng. Dòng <b class="neg">chữ đỏ, đậm</b> là cách có tỷ lệ thật cao hơn ngẫu nhiên; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn. Dòng "(ít dữ liệu)" dưới 30 lần thử thì chưa nên tin. Dấu <b>★</b>: cao hơn ngẫu nhiên đủ nhiều để rất khó là do may. Dòng đỏ không có ★ thì chênh lệch còn nhỏ, có thể chỉ là may rủi; vì so rất nhiều cầu cùng lúc nên thỉnh thoảng vẫn có ★ do may, hãy xem ★ đó có giữ được qua nhiều tháng không.</p>
         <button class="btn" id="kcOpen">Tính kiểm chứng</button>
         <div id="kcBox" hidden>
           <h3>Các dàn (trúng nếu số Đề ngày hôm sau nằm trong dàn)</h3>
           <div id="kcDan" class="scroll"></div>
           <h3 style="margin-top:14px">Các tín hiệu (đúng nếu có số báo về trong khung ngày)</h3>
           <div id="kcSig" class="scroll"></div>
+          <h3 style="margin-top:14px">Cách phần mềm tự nhận định (mục 7, đúng nếu ngày hôm sau trúng)</h3>
+          <div id="kcSelf" class="scroll"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>7. Phần mềm tự nhận định <span class="hint">· không dùng Cẩm nang</span> <span id="selfDay" class="hint"></span></h2>
+        <p class="hint">Cách làm khách quan: chỉ dùng thống kê trên dữ liệu đã nhập — số <b>nóng</b> (ra nhiều nhất gần đây), số <b>gan</b> (lâu chưa ra nhất) — và kiểm tra xem kết quả có lệch khỏi quay ngẫu nhiên hay không. Mọi cách chọn ở đây đều được đối chiếu với chọn ngẫu nhiên ở mục 6.</p>
+        <p class="empty" id="selfEmpty" hidden>Chưa có bảng kết quả nào.</p>
+        <div id="selfBody">
+          <div class="box" id="selfFair"></div>
+          <div class="boxes two" style="margin-top:12px">
+            <div class="box"><h3>Đề (2 số cuối ĐB)</h3><div id="sfDe"></div></div>
+            <div class="box"><h3>Đề 3 càng</h3><div id="sfDe3"></div></div>
+            <div class="box"><h3>Lô 2 số</h3><div id="sfLo"></div></div>
+            <div class="box"><h3>Lô 3 càng</h3><div id="sfLo3"></div></div>
+          </div>
         </div>
       </div>
 
@@ -379,6 +396,7 @@
   <script src="js/xs.js"></script>
   <script src="js/lt.js"></script>
   <script src="js/cau.js"></script>
+  <script src="js/tudinh.js"></script>
   <script src="js/nhap.js"></script>
   <script src="js/sync.js"></script>
 </body>

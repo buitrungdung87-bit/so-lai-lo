@@ -51,7 +51,15 @@ function parseXS(text) {
 }
 
 // ---------- Lô tô: 2 số cuối của mọi số trong bảng ----------
+// Nhớ tạm kết quả theo từng bản ghi đã lưu (có upd) để thống kê nhiều ngày chạy nhanh
+const lotoCache = new WeakMap();
 function lotos(rec) {
+  if (rec && rec.upd && lotoCache.has(rec) && lotoCache.get(rec).u === rec.upd) return lotoCache.get(rec).v;
+  const v = lotosRaw(rec);
+  if (rec && rec.upd) lotoCache.set(rec, { u: rec.upd, v });
+  return v;
+}
+function lotosRaw(rec) {
   const out = [];
   if (!rec) return out;
   for (const [key] of PRIZES) for (const v of rec.p[key] || []) if (/^\d{2,}$/.test(v)) out.push(v.slice(-2));

@@ -18,7 +18,8 @@ const chamSet = (k) => NUMS.filter((n) => n.includes(String(k)));
 const tongSet = (k) => NUMS.filter((n) => tongOf(n) === k);
 const chamTongSet = (k) => uniq([...chamSet(k), ...tongSet(k)]).sort();
 const boName = (n) => [Math.min(+n[0], B5(+n[0])), Math.min(+n[1], B5(+n[1]))].sort().join('');
-const boSet = (n) => NUMS.filter((x) => boName(x) === boName(n));
+const BO_MEMO = {};
+const boSet = (n) => { const b = boName(n); return BO_MEMO[b] || (BO_MEMO[b] = NUMS.filter((x) => boName(x) === b)); };
 const BO_NAMES = uniq(NUMS.map(boName)).sort((a, b) => (a[0] === a[1]) === (b[0] === b[1]) ? a.localeCompare(b) : (a[0] === a[1] ? -1 : 1));
 const KEP = {
   bang: { name: 'Kép bằng', test: (n) => n[0] === n[1] },
@@ -40,7 +41,7 @@ function describeNum(n) {
     ['Thuộc Chạm', a === b ? `Chạm ${a}` : `Chạm ${a} và Chạm ${b}`],
     ['Tổng', `Tổng ${tongOf(n)} (${a} + ${b} = ${a + b})`],
     ['Thuộc Chạm Tổng', cts.map((k) => 'Chạm Tổng ' + k).join(', ')],
-    ['Bộ', `Bộ ${boName(n)}: ${boSet(n).join(', ')}`],
+    ['Bộ', `Bộ ${boName(n)}: ${boSet(n).join(',')}`],
     ['Loại Kép', keps.length ? keps.join(', ') : 'Không phải số kép'],
     ['Số lộn', rev(n)],
     ['Bóng dương', `${bongN(n)} (${a}→${B5(a)}, ${b}→${B5(b)})`],
@@ -51,7 +52,14 @@ function describeNum(n) {
 // ---------- Dữ liệu ----------
 const fullRecs = () => S.xs.filter((r) => lotos(r).length === XS_TOTAL).sort((a, b) => a.date.localeCompare(b.date));
 // Danh sách lô theo thứ tự giải (ĐB trước), kèm số gốc để lấy càng (chữ số hàng trăm)
+const lotoListCache = new WeakMap();
 function lotoList(r) {
+  if (r.upd && lotoListCache.has(r) && lotoListCache.get(r).u === r.upd) return lotoListCache.get(r).v;
+  const v = lotoListRaw(r);
+  if (r.upd) lotoListCache.set(r, { u: r.upd, v });
+  return v;
+}
+function lotoListRaw(r) {
   const out = [];
   for (const [key] of PRIZES) (r.p[key] || []).forEach((v, i) => { if (/^\d{2,}$/.test(v)) out.push({ n: v.slice(-2), v, key, i }); });
   return out;
@@ -136,7 +144,7 @@ function signalsOf(r) {
   const kb = ls.filter((x) => x.n[0] === x.n[1]);
   if (kb.length >= 3) {
     const big = kb.map((x) => x.n).sort().pop();
-    add({ rule: 'lo-kep-no', group: 'Bạc nhớ', title: 'Lô kép nổ rộ', from: `${kb.length} lô kép bằng: ${kb.map((x) => x.n).join(', ')}`, loai: 'lo', nums: [big], dan: kepSet('lech'), note: `Rơi lại kép lớn nhất ${big} hoặc chuyển sang Kép lệch`, khung: 1 });
+    add({ rule: 'lo-kep-no', group: 'Bạc nhớ', title: 'Lô kép nổ rộ', from: `${kb.length} lô kép bằng: ${kb.map((x) => x.n).join(',')}`, loai: 'lo', nums: [big], dan: kepSet('lech'), note: `Rơi lại kép lớn nhất ${big} hoặc chuyển sang Kép lệch`, khung: 1 });
   }
   const seenPair = new Set();
   for (const x of ls) {
@@ -161,7 +169,7 @@ function signalsOf(r) {
   for (const [n, arr] of Object.entries(c3)) if (arr.length >= 2) {
     const cs = uniq(arr.map((x) => +x.v[x.v.length - 3]));
     const cang = uniq([...cs, ...cs.map(B5)]);
-    add({ rule: 'lo3-2-nhay', group: 'Lô 3 càng', title: 'Lô 2 nháy gánh càng', from: arr.map((x) => mark(x.v, x.v.length - 3)).join(', '), loai: 'lo3', cang, nums3: uniq(cang.flatMap((c) => [c + n, c + rev(n)])), pair: n, khung: 1 });
+    add({ rule: 'lo3-2-nhay', group: 'Lô 3 càng', title: 'Lô 2 nháy gánh càng', from: arr.map((x) => mark(x.v, x.v.length - 3)).join(','), loai: 'lo3', cang, nums3: uniq(cang.flatMap((c) => [c + n, c + rev(n)])), pair: n, khung: 1 });
   }
   for (const v of [...r.p.g4, ...r.p.g5]) {
     const m = v.match(/^(\d)(?!\1)(\d)\2\2$/) || v.match(/^(\d)\1\1(?!\1)(\d)$/);
@@ -281,7 +289,9 @@ function verify(end) {
       else if (s.loai === 'lo') { k = s.nums.length; p1 = 1 - Math.pow((100 - k) / 100, 27); hit = days.some((x) => lotos(x).some((n) => s.nums.includes(n))); }
       else if (s.loai === 'de3') { k = s.cang.length; p1 = k / 10; hit = days.some((x) => s.cang.includes(+x.p.db[0][2])); }
       else { const set = s.nums3 || []; if (!set.length) continue; k = set.length; p1 = 1 - Math.pow((1000 - k) / 1000, 23); hit = days.some((x) => lotoList(x).some((o) => o.v.length >= 3 && set.includes(o.v.slice(-3)))); }
-      const a = rules[s.title] || (rules[s.title] = { title: s.title, loai: s.loai, n: 0, hit: 0, base: 0 });
+      const title = s.rule === 'dau-cam' ? 'Đầu câm (gộp các chữ số)' : s.rule === 'duoi-cam' ? 'Đuôi câm (gộp các chữ số)' : s.title;
+      const a = rules[title] || (rules[title] = { title, loai: s.loai, n: 0, hit: 0, base: 0, v: 0 });
+      a.v += (1 - Math.pow(1 - p1, days.length)) * Math.pow(1 - p1, days.length);
       a.n++; if (hit) a.hit++; a.base += 1 - Math.pow(1 - p1, days.length);
     }
     const nx = byDate.get(addDays(r.date, 1));
@@ -289,7 +299,7 @@ function verify(end) {
     const R = rankDe(nx.date, recs.filter((x) => x.date < nx.date)), e = nx.p.db[0].slice(-2);
     for (const [name, k] of Object.entries(sizes)) {
       const a = dans[name] || (dans[name] = { name, k, n: 0, hit: 0 });
-      a.n++; if (R.ranked.slice(0, k).includes(e)) a.hit++;
+      a.n++; a.v = (a.v || 0) + (k / 100) * (1 - k / 100); if (R.ranked.slice(0, k).includes(e)) a.hit++;
     }
   }
   return { rules: Object.values(rules).sort((a, b) => b.n - a.n), dans: Object.values(dans) };
@@ -300,11 +310,11 @@ const DAN_SIZES = { '8x': [80, 89, 89], '7x': [70, 79, 79], '6x': [60, 69, 69] }
 const danSize = (k) => +(($('#dz' + k) || {}).value || DAN_SIZES[k][2]);
 const LOAI = { de: 'Đề', lo: 'Lô', de3: 'Càng Đề', lo3: 'Lô 3 càng' };
 // Dãy số viết theo cú pháp "00, 11, 22" kèm nút Sao chép (để dán sang trò chơi)
-const joinNums = (a) => a.join(', ');
+const joinNums = (a) => a.join(',');
 const numLine = (a, label = '') => a.length
   ? `<div class="nline">${label ? `<b>${label}</b> ` : ''}<span class="ntext">${esc(joinNums(a))}</span> <button class="btn sm cp" type="button" data-cp="${esc(joinNums(a))}">Sao chép</button></div>`
   : '';
-const pct = (x) => (x * 100).toFixed(0) + '%';
+const pct = (x) => (x < 0.1 ? (x * 100).toFixed(1).replace('.', ',') : (x * 100).toFixed(0)) + '%';
 
 function sigRows(list, prefix = '') {
   return '<table class="sig"><thead><tr><th>Nhóm</th><th>Tín hiệu</th><th>Dựa vào</th><th>Báo số</th><th>Loại</th><th class="n">Theo dõi</th></tr></thead><tbody>' +
@@ -370,7 +380,7 @@ function renderForecast() {
   const cang = F.cangDe.slice(0, 2);
   $('#fcDe3').innerHTML = F.cangDe.length
     ? numLine(F.cangDe.slice(0, 4).map(String), 'Càng gợi ý:') + `<ul class="why">${F.cangDe.slice(0, 4).map((c) => `<li><b>${c}</b>: ${esc(uniq(F.cw[c]).join('; '))}</li>`).join('')}</ul>
-       <p><b>Ghép 2 càng chính (${cang.join(', ')}) × 4 số cối:</b></p>${numLine(cang.flatMap((c) => F.coi.map((n) => c + n)))}`
+       <p><b>Ghép 2 càng chính (${cang.join(',')}) × 4 số cối:</b></p>${numLine(cang.flatMap((c) => F.coi.map((n) => c + n)))}`
     : '<p class="empty">Chưa đủ dữ liệu.</p>';
   // Lô 2 số
   $('#fcLo').innerHTML = F.loRank.length
@@ -379,7 +389,7 @@ function renderForecast() {
        ${numLine(F.pairs.flat(), 'Gộp các song thủ:')}${numLine(F.loRank.slice(1, 13), 'Các số khác đang có tín hiệu:')}`
     : '<p class="empty">Chưa có tín hiệu Lô nào còn hiệu lực.</p>';
   // Lô 3 càng
-  $('#fcLo3').innerHTML = (F.lo3 ? `<p><b>Dàn ${F.lo3.nums.length} số</b> (song thủ ${F.lo3.pair.join(' – ')} × càng ${F.lo3.cang.join(', ')}):</p>${numLine(F.lo3.nums)}
+  $('#fcLo3').innerHTML = (F.lo3 ? `<p><b>Dàn ${F.lo3.nums.length} số</b> (song thủ ${F.lo3.pair.join(' – ')} × càng ${F.lo3.cang.join(',')}):</p>${numLine(F.lo3.nums)}
       <p class="hint">Càng chính = Tổng của cặp (${F.lo3.tong}) và bóng ${B5(F.lo3.tong)}${F.lo3.cang.length > 2 ? '; thêm càng từ tín hiệu Lô 3 càng và bóng' : ''}.</p>` : '<p class="empty">Chưa có song thủ Lô để ghép càng.</p>') +
     (F.lo3Sig.length ? `<p><b>Lô 2 nháy gánh càng:</b></p>${F.lo3Sig.map((s) => numLine(s.nums3) + `<p class="hint">${esc(s.from)}</p>`).join('')}` : '');
   // Gợi ý cho công cụ Chạm × Tổng
@@ -397,16 +407,23 @@ function renderGT() {
   $('#gtOut').innerHTML = ch.length || tg.length ? `<p class="hint">${lbl}</p>` + numLine(set, `${set.length} số:`) : '<p class="hint">Chọn Chạm và / hoặc Tổng.</p>';
 }
 
+// Bảng kiểm chứng: dòng nào tỷ lệ thật cao hơn ngẫu nhiên thì tô đỏ, đậm; sắp theo tỷ lệ thật từ nhỏ đến lớn
+function verifyTable(rows, first, firstHead) {
+  if (!rows.length) return '<p class="empty">Chưa đủ dữ liệu để kiểm chứng.</p>';
+  const sorted = [...rows].sort((a, b) => a.hit / a.n - b.hit / b.n || a.base / a.n - b.base / b.n);
+  return `<table class="kc"><thead><tr><th>${firstHead}</th><th>Loại</th><th class="n">Số lần thử</th><th class="n">Đúng</th><th class="n">Tỷ lệ thật</th><th class="n">Ngẫu nhiên</th></tr></thead><tbody>` +
+    sorted.map((a) => {
+      const real = a.hit / a.n, base = a.base / a.n, win = real > base;
+      const z = a.v > 0 ? (a.hit - a.base) / Math.sqrt(a.v) : 0, star = win && a.n >= 30 && z >= 3;
+      return `<tr class="${win ? 'win' : ''}"><td>${star ? '★ ' : ''}${esc(first(a))}${a.n < 30 ? ' <span class="few">(ít dữ liệu)</span>' : ''}</td><td>${LOAI[a.loai]}</td><td class="n">${a.n}</td><td class="n">${a.hit}</td><td class="n">${pct(real)}</td><td class="n">${pct(base)}</td></tr>`;
+    }).join('') + '</tbody></table>';
+}
 function renderVerify() {
-  const V = verify($('#sd').value || today());
-  $('#kcDan').innerHTML = V.dans.length
-    ? '<table><thead><tr><th>Dàn</th><th class="n">Số ngày thử</th><th class="n">Trúng</th><th class="n">Tỷ lệ thật</th><th class="n">Ngẫu nhiên</th></tr></thead><tbody>' +
-      V.dans.map((a) => `<tr><td>${esc(a.name)} (${a.k} số)</td><td class="n">${a.n}</td><td class="n">${a.hit}</td><td class="n ${a.hit / a.n > a.k / 100 ? 'pos' : 'neg'}"><b>${pct(a.hit / a.n)}</b></td><td class="n">${a.k}%</td></tr>`).join('') + '</tbody></table>'
-    : '<p class="empty">Cần ít nhất 2 ngày liên tiếp có bảng kết quả.</p>';
-  $('#kcSig').innerHTML = V.rules.length
-    ? '<table><thead><tr><th>Tín hiệu</th><th>Loại</th><th class="n">Số lần báo</th><th class="n">Đúng</th><th class="n">Tỷ lệ thật</th><th class="n">Ngẫu nhiên</th></tr></thead><tbody>' +
-      V.rules.map((a) => `<tr><td>${esc(a.title)}</td><td>${LOAI[a.loai]}</td><td class="n">${a.n}</td><td class="n">${a.hit}</td><td class="n ${a.hit / a.n > a.base / a.n ? 'pos' : 'neg'}"><b>${pct(a.hit / a.n)}</b></td><td class="n">${pct(a.base / a.n)}</td></tr>`).join('') + '</tbody></table>'
-    : '<p class="empty">Chưa đủ dữ liệu để kiểm chứng.</p>';
+  const end = $('#sd').value || today();
+  const V = verify(end);
+  $('#kcDan').innerHTML = verifyTable(V.dans.map((a) => ({ ...a, loai: 'de', base: a.n * a.k / 100 })), (a) => `${a.name} (${a.k} số)`, 'Dàn');
+  $('#kcSig').innerHTML = verifyTable(V.rules, (a) => a.title, 'Tín hiệu');
+  if (typeof selfVerify === 'function') $('#kcSelf').innerHTML = verifyTable(selfVerify(end), (a) => a.title, 'Cách chọn');
 }
 
 // Thống kê theo nhóm (mục 3)
@@ -445,6 +462,7 @@ function renderGroupStats(w) {
 
 function renderCau() {
   renderSignals(); renderForecast();
+  if (typeof renderSelf === 'function') renderSelf();
   if (!$('#kcBox').hidden) renderVerify();
 }
 
@@ -465,7 +483,10 @@ document.addEventListener('click', async (e) => {
   catch (err) { toast('Máy không cho sao chép tự động, hãy bôi đen dòng số để chép.'); }
 });
 renderGT();
-$('#kcOpen').onclick = () => { $('#kcBox').hidden = false; $('#kcOpen').hidden = true; renderVerify(); };
+$('#kcOpen').onclick = () => {
+  $('#kcOpen').disabled = true; $('#kcOpen').textContent = 'Đang tính… (có thể mất vài giây)';
+  setTimeout(() => { $('#kcBox').hidden = false; $('#kcOpen').hidden = true; renderVerify(); }, 50);
+};
 
 // Tra cứu số (thẻ Lý Thuyết XS)
 function renderLookup() {
@@ -478,7 +499,7 @@ function renderLookup() {
 $('#tcNum').addEventListener('input', renderLookup);
 renderLookup();
 $('#tcTables').innerHTML =
-  '<h3>Chạm Tổng 0 – 9</h3><table class="mini"><tbody>' + [...Array(10).keys()].map((k) => `<tr><th>Chạm Tổng ${k}<br><span class="hint">${chamTongSet(k).length} số</span></th><td>${chamTongSet(k).join(', ')}</td></tr>`).join('') + '</tbody></table>' +
-  '<h3>4 loại Kép</h3><table class="mini"><tbody>' + Object.keys(KEP).map((k) => `<tr><th>${KEP[k].name}<br><span class="hint">${kepSet(k).length} số</span></th><td>${kepSet(k).join(', ')}</td></tr>`).join('') + '</tbody></table>' +
-  '<h3>15 Bộ</h3><table class="mini"><tbody>' + BO_NAMES.map((b) => `<tr><th>Bộ ${b}<br><span class="hint">${boSet(b).length} số</span></th><td>${boSet(b).join(', ')}</td></tr>`).join('') + '</tbody></table>' +
+  '<h3>Chạm Tổng 0 – 9</h3><table class="mini"><tbody>' + [...Array(10).keys()].map((k) => `<tr><th>Chạm Tổng ${k}<br><span class="hint">${chamTongSet(k).length} số</span></th><td>${chamTongSet(k).join(',')}</td></tr>`).join('') + '</tbody></table>' +
+  '<h3>4 loại Kép</h3><table class="mini"><tbody>' + Object.keys(KEP).map((k) => `<tr><th>${KEP[k].name}<br><span class="hint">${kepSet(k).length} số</span></th><td>${kepSet(k).join(',')}</td></tr>`).join('') + '</tbody></table>' +
+  '<h3>15 Bộ</h3><table class="mini"><tbody>' + BO_NAMES.map((b) => `<tr><th>Bộ ${b}<br><span class="hint">${boSet(b).length} số</span></th><td>${boSet(b).join(',')}</td></tr>`).join('') + '</tbody></table>' +
   '<p class="hint">Bóng dương: 0–5, 1–6, 2–7, 3–8, 4–9. Bóng âm: 0–7, 1–4, 2–9, 3–6, 5–8.</p>';
