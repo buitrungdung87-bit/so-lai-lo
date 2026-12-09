@@ -8,7 +8,8 @@
 const TH_SRC = { 5: 'Cẩm nang (mục 5)', 6: 'Phần mềm (mục 6)', 7: 'Bổ sung (mục 7)' };
 const TH_HE = [['de', 'Đề (2 số cuối ĐB)'], ['de3', 'Đề 3 càng'], ['lo', 'Lô 2 số'], ['lo3', 'Lô 3 càng']];
 
-function thCollect(base, recs) {
+// opt.P: kết quả mục 6 tính sẵn; opt.preds: dự đoán cầu vị trí tính sẵn (dùng khi kiểm chứng nhiều ngày)
+function thCollect(base, recs, opt = {}) {
   const T = addDays(base, 1), last = recs[recs.length - 1];
   const B = { de: new Map(), de3: new Map(), lo: new Map(), lo3: new Map() };
   // pick = số "lọt vào" dự báo (tính vào mức chung); bonus = chỉ cộng điểm (dàn rộng)
@@ -43,7 +44,7 @@ function thCollect(base, recs) {
   for (const s of F.lo3Sig) add('lo3', 5, s.nums3, 2, 'lô 2 nháy gánh càng');
 
   // ---- Mục 6: Phần mềm ----
-  const P = selfPicks(T, recs), LR = longRank(T, recs), CT = LR.cang;
+  const P = opt.P !== undefined ? opt.P : selfPicks(T, recs), LR = longRank(T, recs), CT = LR.cang;
   if (P) {
     add('de', 6, P.deHot, 2, '10 số nóng');
     add('de', 6, P.deGan, 2, '10 số gan');
@@ -65,7 +66,7 @@ function thCollect(base, recs) {
     add('de', 7, LR.ranked.slice(4, 12), 2, 'D – 12 số');
     add('de3', 7, LR.cang.slice(0, 2).flatMap((c) => LR.ranked.slice(0, 4).map((n) => c + n)), 2, 'D – càng × Đề');
     const pa = pascalOf(last).pair, ro = uniq([last.p.db[0].slice(-2), rev(last.p.db[0].slice(-2))]);
-    const pp = posPass(recs).get(T), pos = pp && pp.nums.length ? pp.nums : [];
+    const pp = (opt.preds || posPass(recs)).get(T), pos = pp && pp.nums.length ? pp.nums : [];
     add('lo', 7, [LR.ranked[0]], 3, 'D – bạch thủ');
     add('lo', 7, pa, 2, 'A – Pascal'); add('lo', 7, ro, 2, 'C – lô rơi');
     if (pos.length) add('lo', 7, pos, 2, `B – cầu vị trí ${pp.best} ngày`);
@@ -127,3 +128,79 @@ function renderCompare() {
   }
   box.innerHTML = '<div class="boxes two">' + h + '</div>';
 }
+
+// ---------- Kiểm chứng mục 8 (ở mục 9) ----------
+// Mỗi ngày: dựng lại cả 3 dự báo và bảng tổng hợp chỉ bằng dữ liệu đến hết ngày đó, rồi xem ngày hôm sau có trúng không.
+// Chạy từng đợt nhỏ để máy không bị đơ; onStep(đã làm, tổng) để hiện tiến độ.
+function compareVerify(end, onStep) {
+  return new Promise((resolve) => {
+    const all = fullRecs(), byDate = new Map(all.map((r) => [r.date, r]));
+    const start = addDays(end, -(verifyDays() - 1));
+    const days = all.filter((r) => r.date >= start && r.date <= end && byDate.has(addDays(r.date, 1)) && addDays(r.date, 1) <= end);
+    const preds = posPass(all.filter((r) => r.date <= end)); // dự đoán cho mỗi ngày chỉ dùng dữ liệu trước ngày đó
+    const st = selfState();
+    let fed = 0, i = 0;
+    const rows = {};
+    const add = (title, loai, k, base, hit) => {
+      if (!k) return;
+      const a = rows[title] || (rows[title] = { title, loai, n: 0, hit: 0, base: 0, v: 0, ksum: 0 });
+      a.n++; a.base += base; a.v += base * (1 - base); a.ksum += k; if (hit) a.hit++;
+    };
+    const lp = (k) => 1 - Math.pow((100 - k) / 100, 27), l3p = (k) => 1 - Math.pow((1000 - k) / 1000, 23);
+    const step = () => {
+      const stop = Math.min(days.length, i + 8);
+      for (; i < stop; i++) {
+        const r = days[i], nx = byDate.get(addDays(r.date, 1));
+        const recs = all.filter((x) => x.date <= r.date);
+        while (fed < all.length && all[fed].date <= r.date) stAdd(st, all[fed++]);
+        stSlide(st, nx.date);
+        const C = thCollect(r.date, recs, { P: stPicks(nx.date, st), preds });
+        const e = nx.p.db[0].slice(-2), e3 = nx.p.db[0].slice(-3), L = lotos(nx), L3 = lo3Of(nx);
+        const tiers = (he) => {
+          const rs = C.out[he].filter((x) => x.k > 0);
+          return { t3: rs.filter((x) => x.k === 3).map((x) => x.n), t2: rs.filter((x) => x.k >= 2).map((x) => x.n), all: rs.map((x) => x.n), rank: C.out[he].map((x) => x.n) };
+        };
+        // Đề
+        const D = tiers('de'), full = [...D.rank, ...NUMS.filter((n) => !D.rank.includes(n))];
+        add('Đề – ★ chung cả 3 dự báo', 'de', D.t3.length, D.t3.length / 100, D.t3.includes(e));
+        add('Đề – chung từ 2 dự báo trở lên', 'de', D.t2.length, D.t2.length / 100, D.t2.includes(e));
+        add('Đề – toàn bộ số đã lọt vào', 'de', D.all.length, D.all.length / 100, D.all.includes(e));
+        for (const k of [4, 12, 69, 79, 89]) add(`Đề – dàn tổng hợp ${k} số`, 'de', k, k / 100, full.slice(0, k).includes(e));
+        // Đề 3 càng
+        const D3 = tiers('de3');
+        add('Đề 3 càng – ★ chung cả 3', 'de3', D3.t3.length, D3.t3.length / 1000, D3.t3.includes(e3));
+        add('Đề 3 càng – chung từ 2 trở lên', 'de3', D3.t2.length, D3.t2.length / 1000, D3.t2.includes(e3));
+        add('Đề 3 càng – toàn bộ', 'de3', D3.all.length, D3.all.length / 1000, D3.all.includes(e3));
+        // Lô 2 số
+        const Lo = tiers('lo');
+        add('Lô – ★ chung cả 3 dự báo', 'lo', Lo.t3.length, lp(Lo.t3.length), Lo.t3.some((n) => L.includes(n)));
+        add('Lô – chung từ 2 dự báo trở lên', 'lo', Lo.t2.length, lp(Lo.t2.length), Lo.t2.some((n) => L.includes(n)));
+        add('Lô – số xếp hạng 1 (bạch thủ tổng hợp)', 'lo', Lo.all.length ? 1 : 0, lp(1), L.includes(Lo.all[0]));
+        add('Lô – toàn bộ số đã lọt vào', 'lo', Lo.all.length, lp(Lo.all.length), Lo.all.some((n) => L.includes(n)));
+        // Lô 3 càng
+        const L3s = tiers('lo3');
+        add('Lô 3 càng – ★ chung cả 3', 'lo3', L3s.t3.length, l3p(L3s.t3.length), L3s.t3.some((n) => L3.includes(n)));
+        add('Lô 3 càng – chung từ 2 trở lên', 'lo3', L3s.t2.length, l3p(L3s.t2.length), L3s.t2.some((n) => L3.includes(n)));
+        add('Lô 3 càng – toàn bộ', 'lo3', L3s.all.length, l3p(L3s.all.length), L3s.all.some((n) => L3.includes(n)));
+      }
+      if (onStep) onStep(i, days.length);
+      if (i < days.length) setTimeout(step, 0);
+      else resolve({ rows: Object.values(rows), days: days.length });
+    };
+    step();
+  });
+}
+
+let kc8Busy = false;
+async function runKc8() {
+  if (kc8Busy) return;
+  kc8Busy = true;
+  const b = $('#kc8Run'), info = $('#kc8Info'), t0 = performance.now();
+  b.disabled = true;
+  const res = await compareVerify($('#sd').value || today(), (d, n) => { b.textContent = `Đang tính… ${n ? Math.round((d / n) * 100) : 100}%`; info.textContent = `Đã dựng lại ${d}/${n} ngày.`; });
+  $('#kc8').innerHTML = verifyTable(res.rows, (a) => `${a.title} (trung bình ${(a.ksum / a.n).toFixed(1).replace('.', ',')} số)`, 'Nhóm số của mục 8');
+  info.textContent = `Đã kiểm chứng ${res.days} ngày (mỗi ngày dựng lại cả 3 dự báo chỉ bằng dữ liệu trước ngày đó), mất ${((performance.now() - t0) / 1000).toFixed(1).replace('.', ',')} giây.`;
+  b.disabled = false; b.textContent = 'Tính lại kiểm chứng mục 8';
+  kc8Busy = false;
+}
+$('#kc8Run').onclick = runKc8;

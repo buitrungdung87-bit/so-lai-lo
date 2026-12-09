@@ -81,7 +81,7 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 
 **Phân tích dàn của người chơi khác** (thẻ Lý Thuyết XS): dán dàn lồng nhau 9x → 0x của một người chơi trong nhiều ngày; phần mềm tìm lý do họ loại số ở từng bước (Chạm, Tổng, Bộ, Kép, số ĐB / Giải Nhất hôm trước, lô về, gan, cầu Cẩm nang…) và lý do nào lặp lại qua nhiều ngày; cho biết Đề ngày đó trúng ở mức nào. Dữ liệu dán vào được lưu và đồng bộ.
 
-**8. Tổng Hợp So Sánh 3 Dự Báo:** gom mọi số của mục 5, 6, 7 theo từng hệ (Đề, Đề 3 càng, Lô 2 số, Lô 3 càng); xếp theo số dự báo có mặt (3 → 2 → 1), rồi điểm (bạch thủ / cối 3 · song thủ / lót / nóng / càng chọn lọc 2 · nhóm phụ 1 · dàn rộng 0,25–1), rồi tần suất; có bảng xếp hạng đầy đủ và dàn Đề tổng hợp 4 / 12 / 6x / 7x / 8x.
+**8. Tổng Hợp So Sánh 3 Dự Báo:** gom mọi số của mục 5, 6, 7 theo từng hệ (Đề, Đề 3 càng, Lô 2 số, Lô 3 càng); xếp theo số dự báo có mặt (3 → 2 → 1), rồi điểm (bạch thủ / cối 3 · song thủ / lót / nóng / càng chọn lọc 2 · nhóm phụ 1 · dàn rộng 0,25–1), rồi tần suất; có bảng xếp hạng đầy đủ và dàn Đề tổng hợp 4 / 12 / 6x / 7x / 8x. Kiểm chứng ở mục 9 (nút "Tính kiểm chứng mục 8").
 
 **9. Kiểm chứng** (mục cuối): bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên toàn bộ dữ liệu đã nhập (hoặc chọn 800 / 365 ngày gần nhất), so với chọn ngẫu nhiên cùng số lượng. Dòng nào tỷ lệ thật cao hơn ngẫu nhiên thì chữ đỏ, đậm; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn.
 
