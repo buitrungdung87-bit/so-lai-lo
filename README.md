@@ -73,7 +73,7 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 - **Đề** (ép dàn 12 số: dòng Cối 4 số và dòng Lót 8 số), **Đề 3 càng**, **Lô 2 số** (bạch thủ, song thủ), **Lô 3 càng** (dàn 8 số), và **công cụ Chạm × Tổng** với 2 chế độ: **Gộp – Chạm Tổng** (gộp, bỏ số trùng; Chạm 1 + Tổng 1 = 27 số) và **Giao – ép dàn**.
 - Đây là tổng hợp theo lý thuyết, không làm tăng xác suất: dàn k số luôn có khoảng k% cơ hội.
 
-**7. Phần mềm tự nhận định** (không dùng Cẩm nang): thống kê thuần trên dữ liệu đã nhập — kiểm tra độ công bằng của kết quả (365 ngày), rồi theo từng hệ: Đề (10 số nóng, 10 số gan, Bộ nóng/gan nhất), Đề 3 càng (càng nóng/gan, ghép 8 số), Lô 2 số (bạch thủ, song thủ nóng, 10 lô gan), Lô 3 càng (8 số nóng). Mọi cách đều được đối chiếu ở mục 6.
+**7. Phần mềm tự nhận định** (không dùng Cẩm nang): thống kê thuần trên dữ liệu đã nhập — kiểm tra độ công bằng của kết quả (toàn bộ dữ liệu), rồi theo từng hệ: Đề (10 số nóng, 10 số gan, Bộ nóng/gan nhất), Đề 3 càng (càng nóng/gan, ghép 8 số), Lô 2 số (bạch thủ, song thủ nóng, 10 lô gan), Lô 3 càng (8 số nóng). Mọi cách đều được đối chiếu ở mục 6.
 
 **Mục 7 – 3 ô dàn Đề 8x / 7x / 6x theo phương pháp của phần mềm** (tần suất dài hạn 365 ngày trên cả 27 giải; mặc định 89 / 79 / 69 số).
 

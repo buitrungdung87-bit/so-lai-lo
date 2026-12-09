@@ -5,7 +5,7 @@
 //   - Kiểm tra độ công bằng (kiểm định khi-bình phương): kết quả có lệch khỏi quay ngẫu nhiên hay không
 // Mọi cách chọn đều được đối chiếu với chọn ngẫu nhiên ở mục 6 (selfVerify).
 
-const SF = { DE_DAYS: 90, LO_DAYS: 30, LO3_DAYS: 365, FAIR_DAYS: 365 };
+const SF = { DE_DAYS: 90, LO_DAYS: 30, LO3_DAYS: 365, FAIR_DAYS: 100000 }; // kiểm tra độ công bằng: toàn bộ dữ liệu
 
 // Hàm phân phối chuẩn (để tính p của kiểm định)
 function normCdf(z) {
@@ -163,7 +163,7 @@ function renderSelf() {
       ? `<li><b>${what}:</b> <span class="neg">có dấu hiệu lệch</span> (p = ${t.p.toFixed(3).replace('.', ',')}).${odd}${few}</li>`
       : `<li><b>${what}:</b> <span class="pos">không thấy lệch</span>, phù hợp với quay ngẫu nhiên (p = ${t.p.toFixed(2).replace('.', ',')}).${odd}${few}</li>`;
   };
-  $('#selfFair').innerHTML = `<h3>Kiểm tra độ công bằng của kết quả (${F.N} ngày gần nhất, tối đa 365)</h3><ul class="why">${verdict(F.de, 'Đề (2 số cuối ĐB)', 500)}${verdict(F.lo, 'Lô (27 giải)', 30)}</ul>
+  $('#selfFair').innerHTML = `<h3>Kiểm tra độ công bằng của kết quả (toàn bộ ${F.N} ngày dữ liệu)</h3><ul class="why">${verdict(F.de, 'Đề (2 số cuối ĐB)', 500)}${verdict(F.lo, 'Lô (27 giải)', 30)}</ul>
     <p class="hint">"p" nhỏ hơn 0,01 mới coi là lệch thật. Nếu không thấy lệch, nghĩa là mọi số có cơ hội như nhau: các cách chọn bên dưới chỉ là <b>mô tả</b> dữ liệu gần đây, không làm tăng cơ hội; mục 6 cho biết thực tế từng cách đúng bao nhiêu.</p>`;
   }
   const gapTxt = (d) => (d ? P.gapOf(d) + ' ngày' : 'chưa ra từ đầu dữ liệu');
