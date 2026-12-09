@@ -217,8 +217,12 @@
 
       <div class="card">
         <h2>6. Kiểm chứng</h2>
-        <p class="hint">Trên dữ liệu 365 ngày (đến ngày ở ô "Tính đến ngày" mục 3; chỉ tính những ngày đã nhập): mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần, so với tỷ lệ nếu chọn số <b>ngẫu nhiên</b> cùng số lượng. Tỷ lệ thật không cao hơn ngẫu nhiên nghĩa là cầu đó chưa có tác dụng. Dòng <b class="neg">chữ đỏ, đậm</b> là cách có tỷ lệ thật cao hơn ngẫu nhiên; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn. Dòng "(ít dữ liệu)" dưới 30 lần thử thì chưa nên tin. Dấu <b>★</b>: cao hơn ngẫu nhiên đủ nhiều để rất khó là do may. Dòng đỏ không có ★ thì chênh lệch còn nhỏ, có thể chỉ là may rủi; vì so rất nhiều cầu cùng lúc nên thỉnh thoảng vẫn có ★ do may, hãy xem ★ đó có giữ được qua nhiều tháng không.</p>
-        <button class="btn" id="kcOpen">Tính kiểm chứng</button>
+        <p class="hint">Trên khoảng thời gian chọn dưới đây (tính đến ngày ở ô "Tính đến ngày" mục 3; chỉ tính những ngày đã nhập): mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần, so với tỷ lệ nếu chọn số <b>ngẫu nhiên</b> cùng số lượng. Tỷ lệ thật không cao hơn ngẫu nhiên nghĩa là cầu đó chưa có tác dụng. Dòng <b class="neg">chữ đỏ, đậm</b> là cách có tỷ lệ thật cao hơn ngẫu nhiên; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn. Dòng "(ít dữ liệu)" dưới 30 lần thử thì chưa nên tin. Dấu <b>★</b>: cao hơn ngẫu nhiên đủ nhiều để rất khó là do may. Dòng đỏ không có ★ thì chênh lệch còn nhỏ, có thể chỉ là may rủi; vì so rất nhiều cầu cùng lúc nên thỉnh thoảng vẫn có ★ do may, hãy xem ★ đó có giữ được qua nhiều tháng không.</p>
+        <div class="tools">
+          <div><label for="kcWin">Kiểm chứng trên</label><select class="input" id="kcWin"><option value="all" selected>Toàn bộ dữ liệu đã nhập</option><option value="800">800 ngày gần nhất</option><option value="365">365 ngày gần nhất</option></select></div>
+          <div style="flex:0 0 auto"><button class="btn primary" id="kcOpen">Tính kiểm chứng</button></div>
+        </div>
+        <p class="hint" id="kcInfo"></p>
         <div id="kcBox" hidden>
           <h3>Các dàn (trúng nếu số Đề ngày hôm sau nằm trong dàn)</h3>
           <div id="kcDan" class="scroll"></div>

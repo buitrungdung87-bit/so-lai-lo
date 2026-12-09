@@ -23,20 +23,36 @@ function chiP(chi, df) {
 const lo3Of = (r) => lotoList(r).filter((o) => o.v.length >= 3).map((o) => o.v.slice(-3));
 const NUM3 = (i) => String(i).padStart(3, '0');
 
-// Cách chọn của phần mềm cho ngày T, chỉ dùng dữ liệu trước T
-function selfPicks(T, recs) {
-  const past = recs.filter((r) => r.date < T);
-  if (!past.length) return null;
-  const first = past[0].date;
-  const gapOf = (d) => (d ? dayDiff(d, T) : dayDiff(first, T) + 1);
-  const since = (days) => addDays(T, -days);
-  // Đề: 2 số cuối ĐB
-  const deF = {}, deLast = {}, cangF = Array(10).fill(0), cangLast = Array(10).fill(null);
-  for (const r of past) {
-    const e = r.p.db[0].slice(-2), c = +r.p.db[0][2];
-    deLast[e] = r.date; cangLast[c] = r.date;
-    if (r.date >= since(SF.DE_DAYS)) { deF[e] = (deF[e] || 0) + 1; cangF[c]++; }
+// Trạng thái thống kê cộng dồn: thêm dần từng ngày (theo thứ tự thời gian), các khung 30 / 90 / 365 ngày tự trượt.
+// Nhờ vậy kiểm chứng trên 800+ ngày vẫn nhanh (không phải tính lại từ đầu cho mỗi ngày).
+function selfState() {
+  return {
+    first: null, list: [], p: { de: 0, lo: 0, l3: 0 },
+    deF: {}, deLast: {}, cangF: Array(10).fill(0), cangLast: Array(10).fill(null),
+    loF: {}, loLast: {}, l3F: new Int32Array(1000), l3Last: Array(1000).fill(''),
+  };
+}
+function stAdd(st, r) {
+  if (!st.first) st.first = r.date;
+  st.list.push(r);
+  const e = r.p.db[0].slice(-2), c = +r.p.db[0][2];
+  st.deLast[e] = r.date; st.cangLast[c] = r.date; st.deF[e] = (st.deF[e] || 0) + 1; st.cangF[c]++;
+  for (const n of lotos(r)) { st.loLast[n] = r.date; st.loF[n] = (st.loF[n] || 0) + 1; }
+  for (const v of lo3Of(r)) { st.l3F[+v]++; st.l3Last[+v] = r.date; }
+}
+// Bỏ khỏi các khung những ngày đã quá xa so với ngày T
+function stSlide(st, T) {
+  const L = st.list;
+  for (const lim = addDays(T, -SF.DE_DAYS); st.p.de < L.length && L[st.p.de].date < lim; st.p.de++) {
+    const r = L[st.p.de]; st.deF[r.p.db[0].slice(-2)]--; st.cangF[+r.p.db[0][2]]--;
   }
+  for (const lim = addDays(T, -SF.LO_DAYS); st.p.lo < L.length && L[st.p.lo].date < lim; st.p.lo++) for (const n of lotos(L[st.p.lo])) st.loF[n]--;
+  for (const lim = addDays(T, -SF.LO3_DAYS); st.p.l3 < L.length && L[st.p.l3].date < lim; st.p.l3++) for (const v of lo3Of(L[st.p.l3])) st.l3F[+v]--;
+}
+function stPicks(T, st) {
+  if (!st.first) return null;
+  const { deF, deLast, cangF, cangLast, loF, loLast, l3F, l3Last } = st, first = st.first;
+  const gapOf = (d) => (d ? dayDiff(d, T) : dayDiff(first, T) + 1);
   const byHot = (F, L) => (a, b) => (F[b] || 0) - (F[a] || 0) || (L[b] || '').localeCompare(L[a] || '') || a.localeCompare(b);
   const byGan = (L) => (a, b) => gapOf(L[b]) - gapOf(L[a]) || a.localeCompare(b);
   const deHot = [...NUMS].sort(byHot(deF, deLast)).slice(0, 10);
@@ -52,19 +68,30 @@ function selfPicks(T, recs) {
   const cangGan = [...digits].sort((a, b) => gapOf(cangLast[b]) - gapOf(cangLast[a]) || a - b).slice(0, 2);
   const de3Hot = cangHot.flatMap((c) => deHot.slice(0, 4).map((n) => c + n));
   // Lô 2 số
-  const loF = {}, loLast = {};
-  for (const r of past) for (const n of lotos(r)) { loLast[n] = r.date; if (r.date >= since(SF.LO_DAYS)) loF[n] = (loF[n] || 0) + 1; }
-  const loHotList = [...NUMS].sort(byHot(loF, loLast));
-  const btHot = loHotList[0];
+  const btHot = [...NUMS].sort(byHot(loF, loLast))[0];
   const pairScore = (n) => (loF[n] || 0) + (n[0] !== n[1] ? loF[rev(n)] || 0 : 0);
   const stHotBase = [...NUMS].filter((n) => n[0] <= n[1]).sort((a, b) => pairScore(b) - pairScore(a) || a.localeCompare(b))[0];
   const stHot = uniq([stHotBase, rev(stHotBase)]);
   const loGan = [...NUMS].sort(byGan(loLast)).slice(0, 10);
-  // Lô 3 càng: 3 số cuối của 23 giải (ĐB → Giải Sáu)
-  const l3F = {}, l3Last = {};
-  for (const r of past) if (r.date >= since(SF.LO3_DAYS)) for (const v of lo3Of(r)) { l3F[v] = (l3F[v] || 0) + 1; l3Last[v] = r.date; }
-  const lo3Hot = Object.keys(l3F).sort((a, b) => l3F[b] - l3F[a] || l3Last[b].localeCompare(l3Last[a]) || a.localeCompare(b)).slice(0, 8);
-  return { T, days: past.length, deF, deLast, loF, loLast, cangF, l3F, gapOf, deHot, deGan, boHot, boGan, boRate, boLast, cangHot, cangGan, de3Hot, btHot, stHot, loGan, lo3Hot };
+  // Lô 3 càng: 8 số về nhiều nhất (chọn nhanh trên mảng 000–999)
+  const top = [];
+  for (let i = 0; i < 1000; i++) {
+    if (l3F[i] <= 0) continue;
+    const better = (j) => l3F[i] > l3F[j] || (l3F[i] === l3F[j] && (l3Last[i] > l3Last[j] || (l3Last[i] === l3Last[j] && i < j)));
+    let k = top.length;
+    while (k > 0 && better(top[k - 1])) k--;
+    if (k < 8) { top.splice(k, 0, i); if (top.length > 8) top.pop(); }
+  }
+  const lo3Hot = top.map(NUM3);
+  const l3Map = Object.fromEntries(top.map((i) => [NUM3(i), l3F[i]]));
+  return { T, days: st.list.length, deF, deLast, loF, loLast, cangF, l3F: l3Map, gapOf, deHot, deGan, boHot, boGan, boRate, boLast, cangHot, cangGan, de3Hot, btHot, stHot, loGan, lo3Hot };
+}
+// Cách chọn của phần mềm cho ngày T, chỉ dùng dữ liệu trước T
+function selfPicks(T, recs) {
+  const st = selfState();
+  for (const r of recs) if (r.date < T) stAdd(st, r);
+  stSlide(st, T);
+  return stPicks(T, st);
 }
 
 // Kiểm tra độ công bằng của kết quả (365 ngày)
@@ -87,14 +114,18 @@ function fairness(end, recs) {
 // Đối chiếu từng cách chọn với chọn ngẫu nhiên (cho mục 6)
 function selfVerify(end) {
   const recs = fullRecs(), byDate = new Map(recs.map((r) => [r.date, r]));
-  const start = addDays(end, -(VERIFY_DAYS - 1));
+  const start = addDays(end, -(verifyDays() - 1));
   const rows = {};
   const add = (title, loai, k, base, hit) => { const a = rows[title] || (rows[title] = { title, loai, k, n: 0, hit: 0, base: 0, v: 0 }); a.n++; a.base += base; a.v += base * (1 - base); if (hit) a.hit++; };
+  const st = selfState();
+  let fed = 0;
   for (const r of recs) {
     if (r.date < start || r.date > end) continue;
     const nx = byDate.get(addDays(r.date, 1));
     if (!nx || nx.date > end) continue;
-    const P = selfPicks(nx.date, recs);
+    while (fed < recs.length && recs[fed].date < nx.date) stAdd(st, recs[fed++]);
+    stSlide(st, nx.date);
+    const P = stPicks(nx.date, st);
     if (!P) continue;
     const e = nx.p.db[0].slice(-2), c = +nx.p.db[0][2], e3 = nx.p.db[0].slice(-3), L = lotos(nx), L3 = lo3Of(nx);
     const lp = (k) => 1 - Math.pow((100 - k) / 100, 27), l3p = (k) => 1 - Math.pow((1000 - k) / 1000, 23);

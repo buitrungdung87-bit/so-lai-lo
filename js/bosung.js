@@ -76,7 +76,7 @@ function longRank(T, recs) {
 // Đối chiếu với ngẫu nhiên (thêm vào bảng mục 6)
 function extraVerify(end) {
   const recs = fullRecs(), byDate = new Map(recs.map((r) => [r.date, r]));
-  const start = addDays(end, -(VERIFY_DAYS - 1));
+  const start = addDays(end, -(verifyDays() - 1));
   const preds = posPass(recs.filter((r) => r.date <= end));
   const rows = {};
   const add = (title, loai, k, base, hit) => { const a = rows[title] || (rows[title] = { title, loai, k, n: 0, hit: 0, base: 0, v: 0 }); a.n++; a.base += base; a.v += base * (1 - base); if (hit) a.hit++; };

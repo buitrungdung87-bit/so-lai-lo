@@ -81,7 +81,7 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 
 **Phân tích dàn của người chơi khác** (thẻ Lý Thuyết XS): dán dàn lồng nhau 9x → 0x của một người chơi trong nhiều ngày; phần mềm tìm lý do họ loại số ở từng bước (Chạm, Tổng, Bộ, Kép, số ĐB / Giải Nhất hôm trước, lô về, gan, cầu Cẩm nang…) và lý do nào lặp lại qua nhiều ngày; cho biết Đề ngày đó trúng ở mức nào. Dữ liệu dán vào được lưu và đồng bộ.
 
-**6. Kiểm chứng:** bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên 365 ngày dữ liệu thật, so với chọn ngẫu nhiên cùng số lượng. Dòng nào tỷ lệ thật cao hơn ngẫu nhiên thì chữ đỏ, đậm; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn.
+**6. Kiểm chứng:** bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên toàn bộ dữ liệu đã nhập (hoặc chọn 800 / 365 ngày gần nhất), so với chọn ngẫu nhiên cùng số lượng. Dòng nào tỷ lệ thật cao hơn ngẫu nhiên thì chữ đỏ, đậm; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn.
 
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
 

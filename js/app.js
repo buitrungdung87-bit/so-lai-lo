@@ -1,5 +1,5 @@
 // Sổ Lãi Lỗ – phần điều khiển chính.
-const APP_VERSION = '1.16.1';
+const APP_VERSION = '1.17.0';
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');

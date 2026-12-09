@@ -6,7 +6,8 @@
 // Lưu ý: các quy tắc là kinh nghiệm dân gian; mỗi kỳ quay độc lập. Phần Kiểm chứng cho biết tỷ lệ thật so với ngẫu nhiên.
 
 // ---------- Chương I: Từ điển số ----------
-const VERIFY_DAYS = 365; // mục 6. Kiểm chứng tính trên 365 ngày (người dùng yêu cầu)
+// Mục 6. Kiểm chứng: khoảng thời gian chọn ở ô #kcWin (toàn bộ dữ liệu / 800 / 365 ngày)
+const verifyDays = () => { const v = ($('#kcWin') || {}).value || 'all'; return v === 'all' ? 100000 : +v; };
 const NUMS = Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0'));
 const B5 = (d) => (d + 5) % 10;                       // Bóng dương
 const AM = [7, 4, 9, 6, 1, 8, 3, 0, 5, 2];            // Bóng âm: 0-7, 1-4, 2-9, 3-6, 5-8
@@ -275,7 +276,7 @@ function forecast(T, recs) {
 // ---------- Kiểm chứng: tín hiệu và dàn đã đúng bao nhiêu lần ----------
 function verify(end) {
   const recs = fullRecs(), byDate = new Map(recs.map((r) => [r.date, r]));
-  const start = addDays(end, -(VERIFY_DAYS - 1));
+  const start = addDays(end, -(verifyDays() - 1));
   const rules = {}, dans = {};
   const sizes = { '8x': danSize('8x'), '7x': danSize('7x'), '6x': danSize('6x'), 'Đề 12 số': 12, 'Cối 4 số': 4 };
   for (const r of recs) {
@@ -464,7 +465,7 @@ function renderCau() {
   renderSignals(); renderForecast();
   if (typeof renderSelf === 'function') renderSelf();
   if (typeof renderExtra === 'function') renderExtra();
-  if (!$('#kcBox').hidden) renderVerify();
+  if (!$('#kcBox').hidden) $('#kcInfo').textContent = 'Dữ liệu hoặc ngày tính đã thay đổi: bấm "Tính lại kiểm chứng" để cập nhật.';
 }
 
 // ---------- Sự kiện ----------
@@ -484,10 +485,19 @@ document.addEventListener('click', async (e) => {
   catch (err) { toast('Máy không cho sao chép tự động, hãy bôi đen dòng số để chép.'); }
 });
 renderGT();
-$('#kcOpen').onclick = () => {
-  $('#kcOpen').disabled = true; $('#kcOpen').textContent = 'Đang tính… (có thể mất vài giây)';
-  setTimeout(() => { $('#kcBox').hidden = false; $('#kcOpen').hidden = true; renderVerify(); }, 50);
-};
+function runVerify() {
+  const b = $('#kcOpen'); b.disabled = true; b.textContent = 'Đang tính… (có thể mất vài giây)';
+  setTimeout(() => {
+    const t0 = performance.now();
+    $('#kcBox').hidden = false; renderVerify();
+    const recs = fullRecs(), end = $('#sd').value || today(), start = addDays(end, -(verifyDays() - 1));
+    const used = recs.filter((r) => r.date >= start && r.date <= end);
+    $('#kcInfo').textContent = used.length ? `Đã tính trên ${used.length} ngày có dữ liệu, từ ${vnDate(used[0].date)} đến ${vnDate(used[used.length - 1].date)} (mất ${((performance.now() - t0) / 1000).toFixed(1).replace('.', ',')} giây).` : '';
+    b.disabled = false; b.textContent = 'Tính lại kiểm chứng';
+  }, 50);
+}
+$('#kcOpen').onclick = runVerify;
+$('#kcWin').addEventListener('change', () => { if (!$('#kcBox').hidden) runVerify(); });
 
 // Tra cứu số (thẻ Lý Thuyết XS)
 function renderLookup() {
