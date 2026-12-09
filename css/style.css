@@ -314,3 +314,16 @@ table.ct thead th { font-size: 12px; }
 /* Mục 6: dòng tốt hơn ngẫu nhiên */
 table.kc tr.win td { color: var(--loss); font-weight: 700; }
 table.kc .few { font-size: 12px; color: var(--mute); font-weight: 400; }
+
+/* Khoảng dữ liệu + lịch */
+.cov { margin: 4px 0 6px; font-size: 14px; }
+.covbox > summary { cursor: pointer; font-size: 14px; color: var(--mute); margin-bottom: 8px; }
+.cals { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+.cal { width: 232px; }
+.cgrid { display: grid; grid-template-columns: repeat(7, 30px); gap: 3px; margin-top: 4px; }
+.cgrid i { font-style: normal; font-size: 11px; color: var(--mute); text-align: center; }
+.cd { width: 30px; height: 28px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 12px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.cd.have { background: var(--gain); color: #fff; border-color: var(--gain); }
+.cd.miss { border: 2px solid var(--loss); color: var(--loss); font-weight: 700; }
+.cd.out { opacity: .35; }
+.cd.cur { outline: 3px solid var(--ink); outline-offset: 1px; }

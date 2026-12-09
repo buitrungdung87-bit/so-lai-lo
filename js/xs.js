@@ -86,7 +86,41 @@ async function applyParsed(parsed, date, srcId) {
 }
 
 // ---------- Mục 2: bảng kết quả (sửa được) + bảng lô tô ----------
+// Khoảng dữ liệu đang có: ngày cũ nhất, mới nhất, số ngày thiếu + lịch
+function renderCoverage() {
+  const ds = S.xs.filter((r) => lotos(r).length === XS_TOTAL).map((r) => r.date).sort();
+  const box = $('#covInfo');
+  if (!ds.length) { box.innerHTML = '<span class="hint">Chưa có bảng kết quả nào. Dùng "Nhập nhanh nhiều ngày" ở mục 1 để nạp dữ liệu cũ.</span>'; $('#covCal').innerHTML = ''; return; }
+  const first = ds[0], last = ds[ds.length - 1], have = new Set(ds);
+  const missing = [];
+  for (let d = first; d <= last; d = addDays(d, 1)) if (!have.has(d)) missing.push(d);
+  box.innerHTML = `Dữ liệu cũ nhất: <b>${vnDate(first)}</b> · mới nhất: <b>${vnDate(last)}</b> · có <b>${ds.length}</b> ngày` +
+    (missing.length ? ` · <span class="neg">thiếu ${missing.length} ngày</span> (${missing.slice(0, 6).map((d) => vnDate(d).slice(0, 5)).join(',')}${missing.length > 6 ? ',…' : ''})` : ' · <span class="pos">không thiếu ngày nào</span>');
+  if (!$('#covBox').open) return;
+  // Lịch theo tháng (mới nhất ở trên)
+  const months = [];
+  for (let m = last.slice(0, 7); m >= first.slice(0, 7);) {
+    months.push(m);
+    const [y, mo] = m.split('-').map(Number), p = new Date(y, mo - 2, 1);
+    m = p.getFullYear() + '-' + String(p.getMonth() + 1).padStart(2, '0');
+  }
+  $('#covCal').innerHTML = '<p class="hint"><span class="cd have">8</span> đã có &nbsp; <span class="cd miss">8</span> còn thiếu &nbsp; Bấm một ngày để xem.</p><div class="cals">' + months.map((m) => {
+    const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate(), lead = (new Date(y, mo - 1, 1).getDay() + 6) % 7;
+    let cells = '';
+    for (let i = 0; i < lead; i++) cells += '<span></span>';
+    for (let d = 1; d <= n; d++) {
+      const ds2 = m + '-' + String(d).padStart(2, '0');
+      const cls = have.has(ds2) ? 'have' : ds2 >= first && ds2 <= last ? 'miss' : 'out';
+      cells += `<button class="cd ${cls}${ds2 === xsDate() ? ' cur' : ''}" data-d="${ds2}" type="button">${d}</button>`;
+    }
+    return `<div class="cal"><b>Tháng ${mo}/${y}</b><div class="cgrid"><i>T2</i><i>T3</i><i>T4</i><i>T5</i><i>T6</i><i>T7</i><i>CN</i>${cells}</div></div>`;
+  }).join('') + '</div>';
+}
+$('#covBox').addEventListener('toggle', renderCoverage);
+$('#covCal').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (b) { $('#ud').value = b.dataset.d; renderXS(); renderGallery(); } });
+
 function renderXS() {
+  renderCoverage();
   const date = xsDate();
   const rec = xsMap().get(date) || emptyRec(date);
   $('#xsDay').textContent = 'Ngày ' + vnDate(date);
