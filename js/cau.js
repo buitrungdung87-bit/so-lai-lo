@@ -6,7 +6,7 @@
 // Lưu ý: các quy tắc là kinh nghiệm dân gian; mỗi kỳ quay độc lập. Phần Kiểm chứng cho biết tỷ lệ thật so với ngẫu nhiên.
 
 // ---------- Chương I: Từ điển số ----------
-// Mục 8. Kiểm chứng: khoảng thời gian chọn ở ô #kcWin (toàn bộ dữ liệu / 800 / 365 ngày)
+// Mục 9. Kiểm chứng: khoảng thời gian chọn ở ô #kcWin (toàn bộ dữ liệu / 800 / 365 ngày)
 const verifyDays = () => { const v = ($('#kcWin') || {}).value || 'all'; return v === 'all' ? 100000 : +v; };
 const NUMS = Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0'));
 const B5 = (d) => (d + 5) % 10;                       // Bóng dương
@@ -539,6 +539,7 @@ function renderCau() {
   renderSignals(); renderForecast();
   if (typeof renderSelf === 'function') renderSelf();
   if (typeof renderExtra === 'function') renderExtra();
+  if (typeof renderCompare === 'function') renderCompare();
   if (!$('#kcBox').hidden) $('#kcInfo').textContent = 'Dữ liệu hoặc ngày tính đã thay đổi: bấm "Tính lại kiểm chứng" để cập nhật.';
 }
 

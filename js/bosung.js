@@ -3,7 +3,7 @@
 //   B. Cầu vị trí tự dò: mỗi cặp vị trí (i, j) trong 107 chữ số của bảng tạo một số; cầu "chạy" n ngày nếu n ngày liền số đó về lô hôm sau
 //   C. Lô rơi từ Đề: 2 số cuối ĐB hôm nay → lô hôm sau (và số lộn)
 //   D. Phương pháp của Claude — "Tần suất dài hạn": xếp 100 số theo số lần về trên cả 27 giải trong 365 ngày
-// Mọi phương pháp đều được đối chiếu với chọn ngẫu nhiên ở mục 8 (extraVerify).
+// Mọi phương pháp đều được đối chiếu với chọn ngẫu nhiên ở mục 9 (extraVerify).
 
 const POS_N = 107; // 5 + 5 + 10 + 30 + 16 + 24 + 9 + 8 chữ số
 const POS_LABEL = (() => {
@@ -73,7 +73,7 @@ function longRank(T, recs) {
   return { ranked, cnt, cang, c3, days };
 }
 
-// Đối chiếu với ngẫu nhiên (thêm vào bảng mục 8)
+// Đối chiếu với ngẫu nhiên (thêm vào bảng mục 9)
 function extraVerify(end) {
   const recs = fullRecs(), byDate = new Map(recs.map((r) => [r.date, r]));
   const start = addDays(end, -(verifyDays() - 1));
@@ -199,7 +199,7 @@ function renderGrow(last, recs) {
   else {
     const dan = danWithout(lib, rules.map((x) => x.name));
     eh += '<ul class="why">' + rules.map((x) => `<li>${esc(x.step)}: loại <b>${esc(x.name)}</b> (gặp ${x.days.size}/${x.nDays} ngày)</li>`).join('') + '</ul>' +
-      numLine(dan, `Dàn ${dan.length} số:`) + '<p class="hint">Lưu ý: quy luật được rút ra từ chính những ngày đã dán, nên kiểm chứng ở mục 8 có thể đẹp hơn thực tế; hãy xem tiếp khi có thêm ngày mới.</p>';
+      numLine(dan, `Dàn ${dan.length} số:`) + '<p class="hint">Lưu ý: quy luật được rút ra từ chính những ngày đã dán, nên kiểm chứng ở mục 9 có thể đẹp hơn thực tế; hãy xem tiếp khi có thêm ngày mới.</p>';
   }
   $('#bsE').innerHTML = eh;
   // F: danh sách lý do để chọn (chỉ dựng lại khi danh sách đổi, để không làm đóng khung đang mở)
@@ -222,7 +222,7 @@ function renderGrow(last, recs) {
   // G: ghi chú nhanh mới nhất
   const notes = S.lt.filter((x) => x.type === 'note').sort((a, b) => b.at - a.at).slice(0, 5);
   $('#bsG').innerHTML = '<h3>G. Từ Ghi chú nhanh <span class="hint">· chờ chuyển thành cách tính</span></h3>' + (notes.length
-    ? '<p class="hint">Ghi chú là chữ tự do nên phần mềm chưa tự hiểu được. Khi muốn biến ghi chú thành cầu, gửi cho Claude; Claude sẽ thêm thành khung mới trong mục này và có kiểm chứng ở mục 8.</p><ul class="why">' +
+    ? '<p class="hint">Ghi chú là chữ tự do nên phần mềm chưa tự hiểu được. Khi muốn biến ghi chú thành cầu, gửi cho Claude; Claude sẽ thêm thành khung mới trong mục này và có kiểm chứng ở mục 9.</p><ul class="why">' +
       notes.map((x) => `<li><span class="hint">${esc(new Date(x.at).toLocaleDateString('vi-VN'))}:</span> ${esc(x.text.length > 160 ? x.text.slice(0, 160) + '…' : x.text)}</li>`).join('') + '</ul>'
     : '<p class="hint">Chưa có ghi chú nhanh nào (thẻ Lý Thuyết XS → Ghi chú nhanh).</p>');
 }

@@ -73,15 +73,17 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 - **Đề** (ép dàn 12 số: dòng Cối 4 số và dòng Lót 8 số), **Đề 3 càng**, **Lô 2 số** (bạch thủ, song thủ), **Lô 3 càng** (dàn 8 số), và **công cụ Chạm × Tổng** với 2 chế độ: **Gộp – Chạm Tổng** (gộp, bỏ số trùng; Chạm 1 + Tổng 1 = 27 số) và **Giao – ép dàn**.
 - Đây là tổng hợp theo lý thuyết, không làm tăng xác suất: dàn k số luôn có khoảng k% cơ hội.
 
-**6. Dự Báo Tổng Hợp Theo Phần Mềm** (không dùng Cẩm nang): thống kê thuần trên dữ liệu đã nhập — kiểm tra độ công bằng của kết quả (toàn bộ dữ liệu), rồi theo từng hệ: Đề (10 số nóng, 10 số gan, Bộ nóng/gan nhất), Đề 3 càng (càng nóng/gan, ghép 8 số), Lô 2 số (bạch thủ, song thủ nóng, 10 lô gan), Lô 3 càng (8 số nóng). Mọi cách đều được đối chiếu ở mục 8.
+**6. Dự Báo Tổng Hợp Theo Phần Mềm** (không dùng Cẩm nang): thống kê thuần trên dữ liệu đã nhập — kiểm tra độ công bằng của kết quả (toàn bộ dữ liệu), rồi theo từng hệ: Đề (10 số nóng, 10 số gan, Bộ nóng/gan nhất), Đề 3 càng (càng nóng/gan, ghép 8 số), Lô 2 số (bạch thủ, song thủ nóng, 10 lô gan), Lô 3 càng (8 số nóng). Mọi cách đều được đối chiếu ở mục 9.
 
 **Mục 6 – 3 ô dàn Đề 8x / 7x / 6x theo phương pháp của phần mềm** (tần suất dài hạn 365 ngày trên cả 27 giải; mặc định 89 / 79 / 69 số).
 
-**7. Dự Báo Tổng Hợp Theo Lý Thuyết Bổ Sung** (lớn dần theo bổ sung: E – tự áp dụng quy luật tìm được từ dàn người chơi khác; F – Dàn tự tạo: bạn tự chọn lý do loại số; G – ghi chú nhanh chờ Claude chuyển thành cách tính): 4 phương pháp ngoài Cẩm nang (giải thích ở thẻ Lý Thuyết XS → Lý thuyết bổ sung): A. Cầu Pascal, B. Cầu vị trí tự dò (cầu lô chạy nhiều ngày), C. Lô rơi từ Đề, D. Tần suất dài hạn. Đều được kiểm chứng ở mục 8.
+**7. Dự Báo Tổng Hợp Theo Lý Thuyết Bổ Sung** (lớn dần theo bổ sung: E – tự áp dụng quy luật tìm được từ dàn người chơi khác; F – Dàn tự tạo: bạn tự chọn lý do loại số; G – ghi chú nhanh chờ Claude chuyển thành cách tính): 4 phương pháp ngoài Cẩm nang (giải thích ở thẻ Lý Thuyết XS → Lý thuyết bổ sung): A. Cầu Pascal, B. Cầu vị trí tự dò (cầu lô chạy nhiều ngày), C. Lô rơi từ Đề, D. Tần suất dài hạn. Đều được kiểm chứng ở mục 9.
 
 **Phân tích dàn của người chơi khác** (thẻ Lý Thuyết XS): dán dàn lồng nhau 9x → 0x của một người chơi trong nhiều ngày; phần mềm tìm lý do họ loại số ở từng bước (Chạm, Tổng, Bộ, Kép, số ĐB / Giải Nhất hôm trước, lô về, gan, cầu Cẩm nang…) và lý do nào lặp lại qua nhiều ngày; cho biết Đề ngày đó trúng ở mức nào. Dữ liệu dán vào được lưu và đồng bộ.
 
-**8. Kiểm chứng** (mục cuối): bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên toàn bộ dữ liệu đã nhập (hoặc chọn 800 / 365 ngày gần nhất), so với chọn ngẫu nhiên cùng số lượng. Dòng nào tỷ lệ thật cao hơn ngẫu nhiên thì chữ đỏ, đậm; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn.
+**8. Tổng Hợp So Sánh 3 Dự Báo:** gom mọi số của mục 5, 6, 7 theo từng hệ (Đề, Đề 3 càng, Lô 2 số, Lô 3 càng); xếp theo số dự báo có mặt (3 → 2 → 1), rồi điểm (bạch thủ / cối 3 · song thủ / lót / nóng / càng chọn lọc 2 · nhóm phụ 1 · dàn rộng 0,25–1), rồi tần suất; có bảng xếp hạng đầy đủ và dàn Đề tổng hợp 4 / 12 / 6x / 7x / 8x.
+
+**9. Kiểm chứng** (mục cuối): bấm **Tính kiểm chứng** để xem mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần trên toàn bộ dữ liệu đã nhập (hoặc chọn 800 / 365 ngày gần nhất), so với chọn ngẫu nhiên cùng số lượng. Dòng nào tỷ lệ thật cao hơn ngẫu nhiên thì chữ đỏ, đậm; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn.
 
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
 

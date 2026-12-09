@@ -345,3 +345,10 @@ pre.ptfmt { background: var(--soft); padding: 8px 10px; border-radius: 8px; font
 .c3 { margin: 4px 0 10px 10px; padding: 6px 10px; border-left: 3px solid var(--line); background: var(--soft); border-radius: 0 8px 8px 0; }
 .c3t { margin: 0 0 2px; font-size: 13px; color: var(--mute); font-weight: 600; }
 .c3 .nline { font-size: 14px; }
+
+/* Mục 8: Tổng hợp so sánh 3 dự báo */
+.thbox .nline { font-size: 15px; }
+.thsub { font-weight: 700; margin: 12px 0 2px; }
+details.thtab { margin-top: 8px; }
+details.thtab > summary { cursor: pointer; color: var(--mute); font-size: 14px; }
+details.thtab table tr.win td { color: var(--loss); font-weight: 700; }
