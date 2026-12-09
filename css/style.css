@@ -329,3 +329,11 @@ table.kc .few { font-size: 12px; color: var(--mute); font-weight: 400; }
 .cd.cur { outline: 3px solid var(--ink); outline-offset: 1px; }
 
 pre.ptfmt { background: var(--soft); padding: 8px 10px; border-radius: 8px; font-size: 13px; margin: 6px 0; }
+
+/* Mục 7: Dàn tự tạo */
+.dtg { font-weight: 700; margin: 10px 0 4px; font-size: 14px; }
+.dtl { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.dtc { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--ink); margin: 0; min-height: 32px; }
+.dtc input { width: 18px; height: 18px; }
+#bsF { grid-column: 1 / -1; }
+#bsF .dtl { max-height: 360px; overflow: auto; }

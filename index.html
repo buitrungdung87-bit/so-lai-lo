@@ -181,8 +181,8 @@
       </div>
 
       <div class="card">
-        <h2>5. Dự báo tổng hợp <span id="fcDay" class="hint"></span></h2>
-        <p class="warnline">Đây là tổng hợp theo lý thuyết của Cẩm nang, <b>không làm tăng xác suất trúng</b>: mỗi kỳ quay độc lập, dàn k số luôn có khoảng k% cơ hội chứa số Đề. Xem mục 6 để biết các cầu đã đúng bao nhiêu lần trên dữ liệu thật.</p>
+        <h2>5. Dự Báo Tổng Hợp Theo Cẩm Nang <span id="fcDay" class="hint"></span></h2>
+        <p class="warnline">Đây là tổng hợp theo lý thuyết của Cẩm nang, <b>không làm tăng xác suất trúng</b>: mỗi kỳ quay độc lập, dàn k số luôn có khoảng k% cơ hội chứa số Đề. Xem mục 8 để biết các cầu đã đúng bao nhiêu lần trên dữ liệu thật.</p>
         <p class="hint" id="fcNote"></p>
         <p class="empty" id="fcEmpty" hidden>Chưa có bảng kết quả nào để tổng hợp.</p>
         <div id="fcBody">
@@ -216,7 +216,47 @@
       </div>
 
       <div class="card">
-        <h2>6. Kiểm chứng</h2>
+        <h2>6. Dự Báo Tổng Hợp Theo Phần Mềm <span id="selfDay" class="hint"></span></h2>
+        <p class="hint">Cách làm khách quan: chỉ dùng thống kê trên dữ liệu đã nhập — số <b>nóng</b> (ra nhiều nhất gần đây), số <b>gan</b> (lâu chưa ra nhất) — và kiểm tra xem kết quả có lệch khỏi quay ngẫu nhiên hay không. Mọi cách chọn ở đây đều được đối chiếu với chọn ngẫu nhiên ở mục 8.</p>
+        <p class="empty" id="selfEmpty" hidden>Chưa có bảng kết quả nào.</p>
+        <div id="selfBody">
+          <div class="box" id="selfFair"></div>
+          <div class="boxes two" style="margin-top:12px">
+            <div class="box"><h3>Đề (2 số cuối ĐB)</h3><div id="sfDe"></div></div>
+            <div class="box"><h3>Đề 3 càng</h3><div id="sfDe3"></div></div>
+            <div class="box"><h3>Lô 2 số</h3><div id="sfLo"></div></div>
+            <div class="box"><h3>Lô 3 càng</h3><div id="sfLo3"></div></div>
+          </div>
+          <h3 style="margin-top:16px">Dàn Đề theo phương pháp của phần mềm: tần suất dài hạn</h3>
+          <p class="hint">Xếp 100 số theo số lần về trên <b>cả 27 giải trong 365 ngày</b>, lấy từ trên xuống. Lý do: nếu bộ quay có số nào "lệch" thật thì chỉ dữ liệu dài hạn mới lộ ra; "nóng" vài ngày hay "gan" thường chỉ là may rủi. Không dùng Cẩm nang. Xem cách này đúng bao nhiêu ở mục 8.</p>
+          <p class="hint" id="lgNote"></p>
+          <div class="boxes">
+            <div class="box"><div class="cardhead"><h3>Ô 1 · Dàn 8x</h3><select class="input sm" id="lz8x" aria-label="Số lượng số dàn 8x"></select></div><div id="ln8x"></div></div>
+            <div class="box"><div class="cardhead"><h3>Ô 2 · Dàn 7x</h3><select class="input sm" id="lz7x" aria-label="Số lượng số dàn 7x"></select></div><div id="ln7x"></div></div>
+            <div class="box"><div class="cardhead"><h3>Ô 3 · Dàn 6x</h3><select class="input sm" id="lz6x" aria-label="Số lượng số dàn 6x"></select></div><div id="ln6x"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>7. Dự Báo Tổng Hợp Theo Lý Thuyết Bổ Sung <span id="bsDay" class="hint"></span></h2>
+        <p class="hint">Các phương pháp ngoài Cẩm nang. Mục này <b>lớn dần</b>: mỗi khi có bổ sung từ <b>Lý thuyết bổ sung</b>, <b>Phân tích dàn của người chơi khác</b>, <b>Ghi chú nhanh</b> hoặc nguồn bạn tự thêm (khung <b>Dàn tự tạo</b>), phần mềm thêm khung mới vào đây. Mỗi phương pháp đều có dòng đối chiếu ở mục 8.</p>
+        <div id="bsBody"></div>
+        <div class="boxes two" style="margin-top:12px">
+          <div class="box" id="bsE"></div>
+          <div class="box" id="bsF">
+            <h3>F. Dàn tự tạo <span class="hint">· nguồn do bạn thêm · Đề</span></h3>
+            <p class="hint">Tự chọn các lý do loại số (theo kết quả hôm trước, nhóm số cố định, cầu Cẩm nang…). Phần mềm loại các số đó khỏi 100 số để ra dàn cho ngày dự báo, và tự kiểm chứng ở mục 8. Lựa chọn được lưu và đồng bộ.</p>
+            <details id="dtBox"><summary>Chọn lý do loại <span id="dtCount" class="hint"></span></summary><div id="dtList"></div></details>
+            <div id="dtOut"></div>
+          </div>
+          <div class="box" id="bsG"></div>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <h2>8. Kiểm chứng</h2>
         <p class="hint">Trên khoảng thời gian chọn dưới đây (tính đến ngày ở ô "Tính đến ngày" mục 3; chỉ tính những ngày đã nhập): mỗi tín hiệu và mỗi dàn đã đúng bao nhiêu lần, so với tỷ lệ nếu chọn số <b>ngẫu nhiên</b> cùng số lượng. Tỷ lệ thật không cao hơn ngẫu nhiên nghĩa là cầu đó chưa có tác dụng. Dòng <b class="neg">chữ đỏ, đậm</b> là cách có tỷ lệ thật cao hơn ngẫu nhiên; các dòng xếp theo tỷ lệ thật từ nhỏ đến lớn. Dòng "(ít dữ liệu)" dưới 30 lần thử thì chưa nên tin. Dấu <b>★</b>: cao hơn ngẫu nhiên đủ nhiều để rất khó là do may. Dòng đỏ không có ★ thì chênh lệch còn nhỏ, có thể chỉ là may rủi; vì so rất nhiều cầu cùng lúc nên thỉnh thoảng vẫn có ★ do may, hãy xem ★ đó có giữ được qua nhiều tháng không.</p>
         <div class="tools">
           <div><label for="kcWin">Kiểm chứng trên</label><select class="input" id="kcWin"><option value="all" selected>Toàn bộ dữ liệu đã nhập</option><option value="800">800 ngày gần nhất</option><option value="365">365 ngày gần nhất</option></select></div>
@@ -228,40 +268,10 @@
           <div id="kcDan" class="scroll"></div>
           <h3 style="margin-top:14px">Các tín hiệu (đúng nếu có số báo về trong khung ngày)</h3>
           <div id="kcSig" class="scroll"></div>
-          <h3 style="margin-top:14px">Cách phần mềm tự nhận định và lý thuyết bổ sung (mục 7, 8; đúng nếu ngày hôm sau trúng)</h3>
+          <h3 style="margin-top:14px">Cách phần mềm tự nhận định và lý thuyết bổ sung (mục 6, 7; đúng nếu ngày hôm sau trúng)</h3>
           <div id="kcSelf" class="scroll"></div>
         </div>
       </div>
-
-      <div class="card">
-        <h2>7. Phần mềm tự nhận định <span class="hint">· không dùng Cẩm nang</span> <span id="selfDay" class="hint"></span></h2>
-        <p class="hint">Cách làm khách quan: chỉ dùng thống kê trên dữ liệu đã nhập — số <b>nóng</b> (ra nhiều nhất gần đây), số <b>gan</b> (lâu chưa ra nhất) — và kiểm tra xem kết quả có lệch khỏi quay ngẫu nhiên hay không. Mọi cách chọn ở đây đều được đối chiếu với chọn ngẫu nhiên ở mục 6.</p>
-        <p class="empty" id="selfEmpty" hidden>Chưa có bảng kết quả nào.</p>
-        <div id="selfBody">
-          <div class="box" id="selfFair"></div>
-          <div class="boxes two" style="margin-top:12px">
-            <div class="box"><h3>Đề (2 số cuối ĐB)</h3><div id="sfDe"></div></div>
-            <div class="box"><h3>Đề 3 càng</h3><div id="sfDe3"></div></div>
-            <div class="box"><h3>Lô 2 số</h3><div id="sfLo"></div></div>
-            <div class="box"><h3>Lô 3 càng</h3><div id="sfLo3"></div></div>
-          </div>
-          <h3 style="margin-top:16px">Dàn Đề theo phương pháp của phần mềm: tần suất dài hạn</h3>
-          <p class="hint">Xếp 100 số theo số lần về trên <b>cả 27 giải trong 365 ngày</b>, lấy từ trên xuống. Lý do: nếu bộ quay có số nào "lệch" thật thì chỉ dữ liệu dài hạn mới lộ ra; "nóng" vài ngày hay "gan" thường chỉ là may rủi. Không dùng Cẩm nang. Xem cách này đúng bao nhiêu ở mục 6.</p>
-          <p class="hint" id="lgNote"></p>
-          <div class="boxes">
-            <div class="box"><div class="cardhead"><h3>Ô 1 · Dàn 8x</h3><select class="input sm" id="lz8x" aria-label="Số lượng số dàn 8x"></select></div><div id="ln8x"></div></div>
-            <div class="box"><div class="cardhead"><h3>Ô 2 · Dàn 7x</h3><select class="input sm" id="lz7x" aria-label="Số lượng số dàn 7x"></select></div><div id="ln7x"></div></div>
-            <div class="box"><div class="cardhead"><h3>Ô 3 · Dàn 6x</h3><select class="input sm" id="lz6x" aria-label="Số lượng số dàn 6x"></select></div><div id="ln6x"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>8. Kết quả theo lý thuyết bổ sung <span id="bsDay" class="hint"></span></h2>
-        <p class="hint">4 phương pháp ngoài Cẩm nang, giải thích ở thẻ <b>Lý Thuyết XS → Lý thuyết bổ sung</b>. Mỗi phương pháp đều có dòng đối chiếu ở mục 6 (bảng "Cách phần mềm tự nhận định và lý thuyết bổ sung").</p>
-        <div id="bsBody"></div>
-      </div>
-
 
       <details class="card" id="imgBox">
         <summary><h2 style="display:inline">Ảnh đã lưu &amp; dọn ảnh cũ</h2></summary>
@@ -306,19 +316,19 @@ Ngày 06/12/2026
       <details class="card" id="ltBosung">
         <summary><h2 style="display:inline">Lý thuyết bổ sung</h2> <span class="hint">· Claude tổng hợp, ngoài Cẩm nang — bấm để mở</span></summary>
         <div class="ltbody" style="max-height:none;margin-top:10px">
-          <p><b>Nguồn:</b> các phương pháp A, B, C là cách soi cầu phổ biến trên các trang và diễn đàn soi cầu ở Việt Nam. Các trang này đều là trang quảng cáo, không đưa ra số liệu kiểm chứng nào, nên ở đây chỉ lấy <b>cách tính</b>, còn đúng hay sai thì phần mềm tự kiểm chứng trên dữ liệu của bạn (mục 6). Phương pháp D do Claude tự đề xuất.</p>
-          <p><b>Điều cần nhớ:</b> mỗi kỳ quay độc lập với kỳ trước. Một phương pháp chỉ đáng tin khi ở mục 6 nó cao hơn ngẫu nhiên rõ rệt (có dấu ★) và giữ được nhiều tháng.</p>
+          <p><b>Nguồn:</b> các phương pháp A, B, C là cách soi cầu phổ biến trên các trang và diễn đàn soi cầu ở Việt Nam. Các trang này đều là trang quảng cáo, không đưa ra số liệu kiểm chứng nào, nên ở đây chỉ lấy <b>cách tính</b>, còn đúng hay sai thì phần mềm tự kiểm chứng trên dữ liệu của bạn (mục 8). Phương pháp D do Claude tự đề xuất.</p>
+          <p><b>Điều cần nhớ:</b> mỗi kỳ quay độc lập với kỳ trước. Một phương pháp chỉ đáng tin khi ở mục 8 nó cao hơn ngẫu nhiên rõ rệt (có dấu ★) và giữ được nhiều tháng.</p>
           <h3>A. Cầu Pascal (song thủ lô)</h3>
           <p>Viết liền 5 chữ số giải Đặc biệt và 5 chữ số Giải Nhất thành dãy 10 chữ số. Cộng từng cặp chữ số đứng cạnh nhau, chỉ lấy hàng đơn vị, được dãy 9 chữ số; làm tiếp đến khi còn 2 chữ số. Hai chữ số đó và số lộn của nó là cặp song thủ lô cho ngày hôm sau.</p>
           <p class="hint">Ví dụ ngày 08/12/2026: ĐB 72985, G1 54608: 7298554608 → 917309068 → 08039964 → 8832850 → 615035 → 76538 → 3181 → 499 → <b>38</b>, nên song thủ lô là 38,83.</p>
           <h3>B. Cầu vị trí tự dò (cầu lô "chạy" nhiều ngày)</h3>
           <p>Bảng kết quả có 107 chữ số (ĐB 5, G1 5, G2 10, G3 30, G4 16, G5 24, G6 9, G7 8). Lấy chữ số ở một vị trí ghép với chữ số ở một vị trí khác được một số 2 chữ số. Nếu nhiều ngày liền, số ghép từ bảng hôm trước đều về lô hôm sau, thì cặp vị trí đó gọi là cầu "chạy" n ngày. Phần mềm tự dò hết hơn 11.000 cặp vị trí, chọn cầu đang chạy dài nhất và lấy số mà cầu đó báo từ bảng hôm nay.</p>
-          <p class="hint">Lưu ý: có hơn 11.000 cặp nên ngày nào cũng có vài cầu "chạy" 3–5 ngày chỉ do may; vì vậy cần xem mục 6.</p>
+          <p class="hint">Lưu ý: có hơn 11.000 cặp nên ngày nào cũng có vài cầu "chạy" 3–5 ngày chỉ do may; vì vậy cần xem mục 8.</p>
           <h3>C. Lô rơi từ Đề</h3>
           <p>Hai số cuối giải Đặc biệt hôm nay (và số lộn) được theo dõi về lô ngày hôm sau.</p>
           <h3>D. Tần suất dài hạn (phương pháp Claude đề xuất)</h3>
-          <p>Đếm mỗi số từ 00 đến 99 đã về bao nhiêu lần trên cả 27 giải trong 365 ngày, xếp từ nhiều đến ít. Dùng cho: dàn Đề 8x / 7x / 6x (mục 7), 12 số Đề, lô bạch thủ, càng Đề (đếm chữ số hàng trăm của 23 giải có từ 3 chữ số trở lên).</p>
-          <p>Vì sao: nếu bộ quay hoàn toàn công bằng thì không cách chọn nào hơn được ngẫu nhiên. Nếu bộ quay có lệch thật (máy, bóng không đều…) thì số lệch sẽ về nhiều hơn một cách bền bỉ, và chỉ thấy được khi đếm trên nhiều dữ liệu; dùng cả 27 giải giúp có gấp 27 lần dữ liệu so với chỉ xem giải Đặc biệt. Phương pháp này cố ý <b>không</b> dùng "nóng" vài ngày hay "gan", vì đó thường là ngộ nhận về may rủi. Mục 7 có phần kiểm tra độ công bằng cho biết hiện có dấu hiệu lệch hay không.</p>
+          <p>Đếm mỗi số từ 00 đến 99 đã về bao nhiêu lần trên cả 27 giải trong 365 ngày, xếp từ nhiều đến ít. Dùng cho: dàn Đề 8x / 7x / 6x (mục 6), 12 số Đề, lô bạch thủ, càng Đề (đếm chữ số hàng trăm của 23 giải có từ 3 chữ số trở lên).</p>
+          <p>Vì sao: nếu bộ quay hoàn toàn công bằng thì không cách chọn nào hơn được ngẫu nhiên. Nếu bộ quay có lệch thật (máy, bóng không đều…) thì số lệch sẽ về nhiều hơn một cách bền bỉ, và chỉ thấy được khi đếm trên nhiều dữ liệu; dùng cả 27 giải giúp có gấp 27 lần dữ liệu so với chỉ xem giải Đặc biệt. Phương pháp này cố ý <b>không</b> dùng "nóng" vài ngày hay "gan", vì đó thường là ngộ nhận về may rủi. Mục 6 có phần kiểm tra độ công bằng cho biết hiện có dấu hiệu lệch hay không.</p>
         </div>
       </details>
 

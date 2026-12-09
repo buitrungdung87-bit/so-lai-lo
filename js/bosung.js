@@ -3,7 +3,7 @@
 //   B. Cầu vị trí tự dò: mỗi cặp vị trí (i, j) trong 107 chữ số của bảng tạo một số; cầu "chạy" n ngày nếu n ngày liền số đó về lô hôm sau
 //   C. Lô rơi từ Đề: 2 số cuối ĐB hôm nay → lô hôm sau (và số lộn)
 //   D. Phương pháp của Claude — "Tần suất dài hạn": xếp 100 số theo số lần về trên cả 27 giải trong 365 ngày
-// Mọi phương pháp đều được đối chiếu với chọn ngẫu nhiên ở mục 6 (extraVerify).
+// Mọi phương pháp đều được đối chiếu với chọn ngẫu nhiên ở mục 8 (extraVerify).
 
 const POS_N = 107; // 5 + 5 + 10 + 30 + 16 + 24 + 9 + 8 chữ số
 const POS_LABEL = (() => {
@@ -73,7 +73,7 @@ function longRank(T, recs) {
   return { ranked, cnt, cang, c3, days };
 }
 
-// Đối chiếu với ngẫu nhiên (thêm vào bảng mục 6)
+// Đối chiếu với ngẫu nhiên (thêm vào bảng mục 8)
 function extraVerify(end) {
   const recs = fullRecs(), byDate = new Map(recs.map((r) => [r.date, r]));
   const start = addDays(end, -(verifyDays() - 1));
@@ -100,6 +100,18 @@ function extraVerify(end) {
       add('Bổ sung D – 2 càng tần suất dài hạn', 'de3', 2, 0.2, LR.cang.slice(0, 2).includes(c));
     }
   }
+  // E: quy luật rút từ dàn người chơi khác; F: dàn tự tạo
+  const eRules = growRules(), fNames = dtSelected();
+  if (eRules.length || fNames.length) {
+    for (const r of recs) {
+      if (r.date < start || r.date > end) continue;
+      const nx = byDate.get(addDays(r.date, 1));
+      if (!nx || nx.date > end) continue;
+      const lib = featureLib(r, recs), e = nx.p.db[0].slice(-2);
+      if (eRules.length) { const d = danWithout(lib, eRules.map((x) => x.name)); if (d.length < 100) add('Bổ sung E – Theo dàn người chơi khác (Đề)', 'de', d.length, d.length / 100, d.includes(e)); }
+      if (fNames.length) { const d = danWithout(lib, fNames); if (d.length < 100) add('Bổ sung F – Dàn tự tạo (Đề)', 'de', d.length, d.length / 100, d.includes(e)); }
+    }
+  }
   return Object.values(rows);
 }
 
@@ -113,9 +125,9 @@ for (const k of ['8x', '7x', '6x']) {
 }
 
 function renderExtra() {
-  const base = xsDate(), recs = fullRecs().filter((r) => r.date <= base), T = addDays(base, 1);
+  const base = fcBase(), recs = fullRecs().filter((r) => r.date <= base), T = addDays(base, 1);
   const last = recs[recs.length - 1];
-  // Mục 7: 3 ô dàn theo phương pháp D
+  // Mục 6: 3 ô dàn theo phương pháp D
   const LR = longRank(T, recs);
   for (const k of ['8x', '7x', '6x']) {
     const n = lgSize(k), dan = LR.ranked.slice(0, n).sort(), cut = LR.ranked.slice(n).sort();
@@ -124,8 +136,9 @@ function renderExtra() {
   $('#lgNote').textContent = LR.days
     ? `Tính trên ${LR.days} ngày gần nhất (tối đa 365), cả 27 giải. Số về nhiều nhất: ${LR.ranked.slice(0, 3).map((n) => `${n} (${LR.cnt[n]} lần)`).join(',')}; ít nhất: ${LR.ranked.slice(-3).map((n) => `${n} (${LR.cnt[n]} lần)`).join(',')}; trung bình mỗi số ${(LR.days * 27 / 100).toFixed(1).replace('.', ',')} lần.`
     : '';
-  // Mục 8
-  $('#bsDay').textContent = `· cho ngày ${vnDate(T)}`;
+  // Mục 7
+  $('#bsDay').textContent = fcLabel(base);
+  renderGrow(last, recs);
   if (!last || last.date !== base) { $('#bsBody').innerHTML = `<p class="empty">Ngày ${vnDate(base)} chưa có đủ bảng kết quả 27 số.</p>`; return; }
   const pa = pascalOf(last);
   const ro = uniq([last.p.db[0].slice(-2), rev(last.p.db[0].slice(-2))]);
@@ -145,6 +158,77 @@ function renderExtra() {
         ${numLine([LR.ranked[0]], 'Lô – bạch thủ:')}
         ${numLine(LR.cang.slice(0, 2).map(String), 'Đề 3 càng – 2 càng:')}
         ${numLine(LR.cang.slice(0, 2).flatMap((c) => LR.ranked.slice(0, 4).map((n) => c + n)), 'Đề 3 càng – ghép 8 số:')}
-        <p class="hint">Dàn Đề 8x / 7x / 6x của phương pháp này ở mục 7. Lô 3 càng: xem "8 số nóng" ở mục 7 (cũng tính 365 ngày).</p></div>
+        <p class="hint">Dàn Đề 8x / 7x / 6x của phương pháp này ở mục 6. Lô 3 càng: xem "8 số nóng" ở mục 6 (cũng tính 365 ngày).</p></div>
     </div>`;
 }
+
+// ---------- Mục 7 lớn dần: E (từ phân tích dàn người khác), F (dàn tự tạo), G (ghi chú nhanh chờ chuyển thành cầu) ----------
+const DT_ID = 'cfg-dan-tu-tao';
+// Loại các số thuộc những lý do có tên trong danh sách (tên lấy từ thư viện lý do của phần "Phân tích dàn")
+function danWithout(lib, names) {
+  const out = new Set();
+  for (const f of lib) if (names.includes(f.name)) for (const n of f.set) out.add(n);
+  return NUMS.filter((n) => !out.has(n));
+}
+// Quy luật đủ tin cậy rút ra từ dàn người chơi khác: lặp lại ≥ 3 ngày và ≥ 60% số ngày; mỗi bước lấy 1 quy luật
+function growRules() {
+  if (typeof parseDans !== 'function') return [];
+  const r = S.lt.find((x) => x.id === 'cfg-dan-nguoi-khac');
+  if (!r || !r.text) return [];
+  const days = parseDans(r.text);
+  if (!days.length) return [];
+  const A = analyzeDans(days, 'danh'), need = Math.max(3, Math.ceil(days.length * 0.6)), seen = new Set(), out = [];
+  for (const a of A.repeat) if (a.days.size >= need && !seen.has(a.step)) { seen.add(a.step); out.push({ ...a, nDays: A.nDays }); }
+  return out;
+}
+function dtSelected() {
+  const r = S.lt.find((x) => x.id === DT_ID);
+  try { return r ? JSON.parse(r.text || '[]') : []; } catch (e) { return []; }
+}
+let dtNamesKey = '';
+function renderGrow(last, recs) {
+  const lib = last ? featureLib(last, recs) : featureLib(null, recs);
+  // E
+  const rules = growRules();
+  const rawDays = (() => { const r = S.lt.find((x) => x.id === 'cfg-dan-nguoi-khac'); return r && r.text && typeof parseDans === 'function' ? parseDans(r.text).length : 0; })();
+  let eh = '<h3>E. Theo dàn người chơi khác <span class="hint">· tự động · Đề</span></h3>';
+  if (!rawDays) eh += '<p class="hint">Chưa có dữ liệu. Dán dàn của người chơi khác ở thẻ <b>Lý Thuyết XS → Phân tích dàn của người chơi khác</b>; khi phần mềm tìm được quy luật đủ tin cậy, khung này tự áp dụng.</p>';
+  else if (!rules.length) eh += `<p class="hint">Đã có ${rawDays} ngày dàn, nhưng chưa có quy luật loại nào lặp lại đủ tin cậy (cần lặp lại ít nhất 3 ngày và từ 60% số ngày trở lên). Khung này sẽ tự có số khi đủ điều kiện.</p>`;
+  else {
+    const dan = danWithout(lib, rules.map((x) => x.name));
+    eh += '<ul class="why">' + rules.map((x) => `<li>${esc(x.step)}: loại <b>${esc(x.name)}</b> (gặp ${x.days.size}/${x.nDays} ngày)</li>`).join('') + '</ul>' +
+      numLine(dan, `Dàn ${dan.length} số:`) + '<p class="hint">Lưu ý: quy luật được rút ra từ chính những ngày đã dán, nên kiểm chứng ở mục 8 có thể đẹp hơn thực tế; hãy xem tiếp khi có thêm ngày mới.</p>';
+  }
+  $('#bsE').innerHTML = eh;
+  // F: danh sách lý do để chọn (chỉ dựng lại khi danh sách đổi, để không làm đóng khung đang mở)
+  const sel = dtSelected();
+  const names = lib.map((f) => f.name), key = names.join('|');
+  if (key !== dtNamesKey) {
+    dtNamesKey = key;
+    const groups = [['Theo kết quả hôm trước', 0], ['Nhóm số cố định', 1], ['Cầu Cẩm nang, Pascal (đang có hiệu lực)', 2]];
+    $('#dtList').innerHTML = groups.map(([g, t]) => {
+      const fs = lib.filter((f) => f.tier === t || (t === 1 && f.tier === undefined));
+      return fs.length ? `<p class="dtg">${g}</p><div class="dtl">` + fs.map((f) => `<label class="dtc"><input type="checkbox" value="${esc(f.name)}"${sel.includes(f.name) ? ' checked' : ''}> ${esc(f.name)} <span class="hint">(${f.set.size})</span></label>`).join('') + '</div>' : '';
+    }).join('');
+  } else document.querySelectorAll('#dtList input').forEach((i) => { i.checked = sel.includes(i.value); });
+  $('#dtCount').textContent = sel.length ? `· đang chọn ${sel.length}` : '· chưa chọn';
+  if (!sel.length) $('#dtOut').innerHTML = '<p class="hint">Chưa chọn lý do nào.</p>';
+  else {
+    const dan = danWithout(lib, sel);
+    $('#dtOut').innerHTML = `<p class="hint">Đang loại: ${esc(sel.join('; '))}.</p>` + numLine(dan, `Dàn ${dan.length} số:`);
+  }
+  // G: ghi chú nhanh mới nhất
+  const notes = S.lt.filter((x) => x.type === 'note').sort((a, b) => b.at - a.at).slice(0, 5);
+  $('#bsG').innerHTML = '<h3>G. Từ Ghi chú nhanh <span class="hint">· chờ chuyển thành cách tính</span></h3>' + (notes.length
+    ? '<p class="hint">Ghi chú là chữ tự do nên phần mềm chưa tự hiểu được. Khi muốn biến ghi chú thành cầu, gửi cho Claude; Claude sẽ thêm thành khung mới trong mục này và có kiểm chứng ở mục 8.</p><ul class="why">' +
+      notes.map((x) => `<li><span class="hint">${esc(new Date(x.at).toLocaleDateString('vi-VN'))}:</span> ${esc(x.text.length > 160 ? x.text.slice(0, 160) + '…' : x.text)}</li>`).join('') + '</ul>'
+    : '<p class="hint">Chưa có ghi chú nhanh nào (thẻ Lý Thuyết XS → Ghi chú nhanh).</p>');
+}
+$('#dtList').addEventListener('change', async () => {
+  const names = [...document.querySelectorAll('#dtList input:checked')].map((i) => i.value);
+  const old = S.lt.find((x) => x.id === DT_ID);
+  const rec = { ...(old || { id: DT_ID, type: 'cfg', at: Date.now() }), text: JSON.stringify(names) };
+  await DB.putSynced('lt', rec);
+  S.lt = S.lt.filter((x) => x.id !== DT_ID).concat(rec);
+  renderExtra();
+});

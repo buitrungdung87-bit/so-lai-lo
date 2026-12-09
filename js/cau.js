@@ -6,7 +6,7 @@
 // Lưu ý: các quy tắc là kinh nghiệm dân gian; mỗi kỳ quay độc lập. Phần Kiểm chứng cho biết tỷ lệ thật so với ngẫu nhiên.
 
 // ---------- Chương I: Từ điển số ----------
-// Mục 6. Kiểm chứng: khoảng thời gian chọn ở ô #kcWin (toàn bộ dữ liệu / 800 / 365 ngày)
+// Mục 8. Kiểm chứng: khoảng thời gian chọn ở ô #kcWin (toàn bộ dữ liệu / 800 / 365 ngày)
 const verifyDays = () => { const v = ($('#kcWin') || {}).value || 'all'; return v === 'all' ? 100000 : +v; };
 const NUMS = Array.from({ length: 100 }, (_, i) => String(i).padStart(2, '0'));
 const B5 = (d) => (d + 5) % 10;                       // Bóng dương
@@ -322,10 +322,17 @@ function sigRows(list, prefix = '') {
     list.map((s, i) => `<tr><td>${esc(s.group)}</td><td><b>${prefix}${i + 1}. ${esc(s.title)}</b></td><td class="hint">${esc(s.from)}</td><td>${numLine(s.nums, s.nums.length > 12 ? `${s.nums.length} số:` : '')}${s.dan.length && !s.nums.length ? numLine(s.dan, `${s.dan.length} số:`) : ''}${s.cang.length ? numLine(s.cang.map(String), 'Càng') : ''}${s.nums3 ? numLine(s.nums3) : ''}${s.note ? `<div class="hint">${esc(s.note)}</div>` : ''}</td><td>${LOAI[s.loai]}</td>` +
       `<td class="n">Theo dõi ${s.khung} ngày<div class="wt">${s.inKhung ? (s.khung - s.age > 0 ? `còn ${s.khung - s.age + 1} ngày` : 'ngày cuối') : 'đã quá hạn'}${s.w !== 1 ? ' · tính ×' + String(s.w).replace('.', ',') : ''}</div></td></tr>`).join('') + '</tbody></table>';
 }
+// Ngày làm gốc cho tín hiệu và dự báo: ngày GẦN NHẤT ĐÃ CÓ KẾT QUẢ, tính đến ngày đang chọn ở mục 2.
+// Dự báo luôn cho ngày liền sau ngày gốc (ví dụ đang chọn 10/12 mà mới có kết quả đến 09/12 → dự báo cho 10/12).
+function fcBase() {
+  const sel = xsDate(), ds = fullRecs().filter((r) => r.date <= sel);
+  return ds.length ? ds[ds.length - 1].date : sel;
+}
+const fcLabel = (base) => `· cho ngày ${vnDate(addDays(base, 1))} (${WD[weekday(addDays(base, 1))]}), dựa trên kết quả đến ngày ${vnDate(base)}`;
 function renderSignals() {
-  const base = xsDate(), recs = fullRecs().filter((r) => r.date <= base);
+  const base = fcBase(), recs = fullRecs().filter((r) => r.date <= base);
   const last = recs[recs.length - 1];
-  $('#sigDay').textContent = '· tuần gần nhất đến ' + vnDate(base);
+  $('#sigDay').textContent = '· tuần gần nhất đến ' + vnDate(base) + ' (ngày gần nhất đã có kết quả)';
   if (!last) { $('#sigList').innerHTML = '<p class="empty">Chưa có bảng kết quả nào.</p>'; return; }
   const T = addDays(base, 1), byDate = new Map(recs.map((r) => [r.date, r]));
   const act = activeSignals(T, byDate);
@@ -357,9 +364,9 @@ function renderSignals() {
 }
 
 function renderForecast() {
-  const base = xsDate(), recs = fullRecs().filter((r) => r.date <= base);
+  const base = fcBase(), recs = fullRecs().filter((r) => r.date <= base);
   const T = addDays(base, 1);
-  $('#fcDay').textContent = `· cho ngày ${vnDate(T)} (${WD[weekday(T)]})`;
+  $('#fcDay').textContent = fcLabel(base);
   if (!recs.length) { $('#fcBody').hidden = true; $('#fcEmpty').hidden = false; return; }
   $('#fcBody').hidden = false; $('#fcEmpty').hidden = true;
   const F = forecast(T, recs), R = F.R;

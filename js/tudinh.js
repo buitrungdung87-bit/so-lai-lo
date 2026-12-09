@@ -1,9 +1,9 @@
-// Mục 7. Phần mềm tự nhận định — ĐỘC LẬP với Cẩm nang (người dùng muốn thêm tính khách quan).
+// Mục 6. Phần mềm tự nhận định — ĐỘC LẬP với Cẩm nang (người dùng muốn thêm tính khách quan).
 // Chỉ dùng thống kê trên dữ liệu đã nhập:
 //   - Tần suất ("nóng"): số / bộ / càng ra nhiều nhất trong một khoảng gần đây
 //   - Độ gan: số / bộ / càng lâu chưa ra nhất
 //   - Kiểm tra độ công bằng (kiểm định khi-bình phương): kết quả có lệch khỏi quay ngẫu nhiên hay không
-// Mọi cách chọn đều được đối chiếu với chọn ngẫu nhiên ở mục 6 (selfVerify).
+// Mọi cách chọn đều được đối chiếu với chọn ngẫu nhiên ở mục 8 (selfVerify).
 
 const SF = { DE_DAYS: 90, LO_DAYS: 30, LO3_DAYS: 365, FAIR_DAYS: 100000 }; // kiểm tra độ công bằng: toàn bộ dữ liệu
 
@@ -111,7 +111,7 @@ function fairness(end, recs) {
   return { N, de: test(de, N), lo: test(lo, N * XS_TOTAL) };
 }
 
-// Đối chiếu từng cách chọn với chọn ngẫu nhiên (cho mục 6)
+// Đối chiếu từng cách chọn với chọn ngẫu nhiên (cho mục 8)
 function selfVerify(end) {
   const recs = fullRecs(), byDate = new Map(recs.map((r) => [r.date, r]));
   const start = addDays(end, -(verifyDays() - 1));
@@ -144,11 +144,11 @@ function selfVerify(end) {
   return Object.values(rows);
 }
 
-// ---------- Hiển thị mục 7 ----------
+// ---------- Hiển thị mục 6 ----------
 function renderSelf() {
-  const base = xsDate(), recs = fullRecs().filter((r) => r.date <= base);
+  const base = fcBase(), recs = fullRecs().filter((r) => r.date <= base);
   const T = addDays(base, 1);
-  $('#selfDay').textContent = `· cho ngày ${vnDate(T)} (${WD[weekday(T)]})`;
+  $('#selfDay').textContent = fcLabel(base);
   const P = selfPicks(T, recs);
   if (!P) { $('#selfBody').hidden = true; $('#selfEmpty').hidden = false; return; }
   $('#selfBody').hidden = false; $('#selfEmpty').hidden = true;
@@ -164,7 +164,7 @@ function renderSelf() {
       : `<li><b>${what}:</b> <span class="pos">không thấy lệch</span>, phù hợp với quay ngẫu nhiên (p = ${t.p.toFixed(2).replace('.', ',')}).${odd}${few}</li>`;
   };
   $('#selfFair').innerHTML = `<h3>Kiểm tra độ công bằng của kết quả (toàn bộ ${F.N} ngày dữ liệu)</h3><ul class="why">${verdict(F.de, 'Đề (2 số cuối ĐB)', 500)}${verdict(F.lo, 'Lô (27 giải)', 30)}</ul>
-    <p class="hint">"p" nhỏ hơn 0,01 mới coi là lệch thật. Nếu không thấy lệch, nghĩa là mọi số có cơ hội như nhau: các cách chọn bên dưới chỉ là <b>mô tả</b> dữ liệu gần đây, không làm tăng cơ hội; mục 6 cho biết thực tế từng cách đúng bao nhiêu.</p>`;
+    <p class="hint">"p" nhỏ hơn 0,01 mới coi là lệch thật. Nếu không thấy lệch, nghĩa là mọi số có cơ hội như nhau: các cách chọn bên dưới chỉ là <b>mô tả</b> dữ liệu gần đây, không làm tăng cơ hội; mục 8 cho biết thực tế từng cách đúng bao nhiêu.</p>`;
   }
   const gapTxt = (d) => (d ? P.gapOf(d) + ' ngày' : 'chưa ra từ đầu dữ liệu');
   // Đề
