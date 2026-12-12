@@ -356,3 +356,11 @@ details.thtab table tr.win td { color: var(--loss); font-weight: 700; }
 /* Ảnh lý thuyết bổ sung */
 .liwrap { background: #000; border-radius: 8px; overflow: auto; max-height: 70vh; text-align: center; }
 .liwrap img { max-width: 100%; display: inline-block; }
+
+/* Máy dò tín hiệu báo: dạng thẻ, đọc tốt trên điện thoại */
+.dbsum { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 10px; font-size: 14px; }
+.dblist { display: flex; flex-direction: column; gap: 6px; }
+.dbi { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--soft); }
+.dbi .dbn { font-weight: 600; overflow-wrap: anywhere; }
+.dbi.win { border: 2px solid var(--loss); }
+.dbi.win .dbn { color: var(--loss); font-weight: 800; }

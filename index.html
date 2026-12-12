@@ -353,8 +353,12 @@ Ngày 06/12/2026
 
       <div class="card" id="dbCard">
         <h2>Máy dò tín hiệu báo</h2>
-        <p class="hint">Dò mọi kiểu "báo" giống cầu Đề 21: Đề về <b>bất kỳ số nào (00–99)</b>, đánh sau <b>1 đến 21 ngày</b>, theo 4 kiểu (Tổng 2 số đầu ĐB hôm trước + bóng; Tổng của số báo + bóng; Bộ của số báo; số báo hoặc số lộn về lại) — khoảng 8.400 quy tắc. Để không bị "cầu đẹp do may" đánh lừa, máy <b>dò trên nửa đầu</b> dữ liệu rồi <b>thử lại trên nửa sau</b> chưa từng dùng để dò. Chỉ tín hiệu <b>giữ được</b> (★) mới được đưa sang khung I ở mục 7 (Bảng XS Ngày).</p>
-        <div class="btns"><button class="btn primary" id="dbRun" type="button">Dò tín hiệu</button></div>
+        <p class="hint">Dò nhiều dạng "báo": <b>nguồn báo</b> (Đề về X · Giải Nhất về X · Lô X về từ 2 nháy · Đầu câm · Đuôi câm · Tổng của Đề · Càng ĐB) × <b>độ trễ 1–21 ngày</b> × <b>kiểu dự báo</b> cho <b>Đề, Lô, Đề 3 càng, Lô 3 càng</b> (Tổng + bóng, Bộ, Chạm, Đầu, Đuôi, số lộn, kép, càng…) — khoảng 50.000 quy tắc. Để không bị "cầu đẹp do may" đánh lừa, máy <b>dò trên phần đầu</b> dữ liệu rồi <b>thử lại trên phần sau</b> chưa từng dùng để dò, với ngưỡng siết theo số ứng viên. Chỉ tín hiệu <b>giữ được (★)</b> mới được đưa sang khung I ở mục 7 và mục 8 (Bảng XS Ngày).</p>
+        <div class="tools">
+          <div><label for="dbHe">Xem hệ</label><select class="input" id="dbHe"><option value="all">Tất cả</option><option value="de">Đề</option><option value="lo">Lô</option><option value="de3">Đề 3 càng</option><option value="lo3">Lô 3 càng</option></select></div>
+          <label class="check"><input type="checkbox" id="dbKept"> Chỉ hiện tín hiệu giữ được</label>
+          <div style="flex:0 0 auto"><button class="btn primary" id="dbRun" type="button">Dò tín hiệu</button></div>
+        </div>
         <div id="dbOut" style="margin-top:10px"></div>
       </div>
 

@@ -44,7 +44,7 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 
 - Khung H mục 7 (`js/bosung.js`, `c21For/c21History/renderH`): cầu Đề 21 – chu kỳ 14 ngày, giải mã từ ảnh người chơi khác (12/12/2026): Đề về 21 ngày D → đánh D+14; 2 chữ số đầu ĐB ngày D+13 → Tổng T → Đề Tổng T + bóng (20 số). Ảnh gốc chỉ có các lần trúng (chọn lọc) nên kiểm chứng trên toàn bộ dữ liệu + biến thể áp dụng mọi ngày. Song thủ / bạch thủ (15,51 / 51) trong ảnh có vẻ cảm tính, chưa làm.
 
-- Máy dò tín hiệu báo (`js/dobao.js`, thẻ Lý Thuyết XS; khung I mục 7): tổng quát cầu 21 — số báo 00–99 × trễ 1–21 ngày × 4 kiểu (P1 Tổng 2 số đầu ĐB hôm trước + bóng, P2 Tổng số báo + bóng, P3 Bộ số báo, P4 số báo/lộn), ~8.400 quy tắc; dò trên 60% đầu (p<0,01, ≥4 lần), thử lại 40% sau (≥3 lần, p<0,05) — chỉ tín hiệu giữ được mới vào khung I và mục 8. Người dùng tin có "báo" do nhà cái; luôn trả lời trung thực bằng kiểm chứng ngoài mẫu.
+- Máy dò tín hiệu báo (`js/dobao.js`, thẻ Lý Thuyết XS; khung I mục 7; mục 8): 7 nguồn báo (Đề, Giải Nhất, Lô ≥2 nháy, Đầu câm, Đuôi câm, Tổng Đề, Càng ĐB) × trễ 1–21 ngày × kiểu dự báo cho Đề / Lô / Đề 3 càng / Lô 3 càng, ~50.000 quy tắc; dò 60% đầu (p<0,01, ≥4 lần), thử lại 40% sau với ngưỡng Bonferroni 0,05/số ứng viên. Danh sách hiện dạng thẻ (đọc được trên iPhone). Người dùng tin có "báo" do nhà cái; luôn trả lời trung thực bằng kiểm chứng ngoài mẫu.
 
 ## Quy ước làm việc
 - Chữ hiển thị trong phần mềm: KHÔNG chỉ ghi tên mục Cẩm nang ("Lớp 1", "Chương II"…) — người dùng không nhớ hết lý thuyết; luôn giải thích bằng lời thường, có thể kèm số mục để đối chiếu.
