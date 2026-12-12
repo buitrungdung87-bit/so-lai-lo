@@ -73,6 +73,9 @@ function thCollect(base, recs, opt = {}) {
     for (const [nums, tag] of [[[LR.ranked[0]], 'D'], [pa, 'A'], [ro, 'C'], [pos, 'B']]) if (nums.length) {
       add('lo3', 7, x4(nums, CT), 2, `${tag} × 4 càng`); add('lo3', 7, full10(nums), 0.5, `${tag} đủ 10 càng`);
     }
+    // H: cầu Đề 21 – 14 ngày
+    const c21 = c21For(T, new Map(recs.map((r) => [r.date, r])));
+    if (c21) { add('de', 7, c21.dan10, 2, `H – Tổng ${c21.t}`); add('de', 7, tongSet(B5(c21.t)), 1, `H – bóng Tổng ${B5(c21.t)}`); }
     // E, F: dàn Đề
     const lib = featureLib(last, recs);
     const eRules = typeof growRules === 'function' ? growRules() : [], fNames = typeof dtSelected === 'function' ? dtSelected() : [];

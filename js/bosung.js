@@ -100,6 +100,16 @@ function extraVerify(end) {
       add('Bổ sung D – 2 càng tần suất dài hạn', 'de3', 2, 0.2, LR.cang.slice(0, 2).includes(c));
     }
   }
+  // H: cầu Đề 21 – 14 ngày (đúng như người chơi), và biến thể áp dụng MỌI ngày để xem số 21 có thật sự quan trọng không
+  for (const r of recs) {
+    if (r.date < start || r.date > end) continue;
+    const nx = byDate.get(addDays(r.date, 1));
+    if (!nx || nx.date > end) continue;
+    const te = tongOf(nx.p.db[0].slice(-2)), ab = r.p.db[0].slice(0, 2), t = (+ab[0] + +ab[1]) % 10;
+    const c = c21For(nx.date, byDate);
+    if (c) { add('Bổ sung H – Cầu Đề 21 sau 14 ngày: Tổng T + bóng (20 số)', 'de', 20, 0.2, te === c.t || te === B5(c.t)); add('Bổ sung H – Cầu Đề 21 sau 14 ngày: chỉ Tổng T (10 số)', 'de', 10, 0.1, te === c.t); }
+    add('Bổ sung H (biến thể mọi ngày): Tổng 2 số đầu ĐB hôm trước + bóng (20 số)', 'de', 20, 0.2, te === t || te === B5(t));
+  }
   // E: quy luật rút từ dàn người chơi khác; F: dàn tự tạo
   const eRules = growRules(), fNames = dtSelected();
   if (eRules.length || fNames.length) {
@@ -189,6 +199,7 @@ function dtSelected() {
 }
 let dtNamesKey = '';
 function renderGrow(last, recs) {
+  if (last) renderH(recs, addDays(last.date, 1)); else $('#bsH').innerHTML = '';
   const lib = last ? featureLib(last, recs) : featureLib(null, recs);
   // E
   const rules = growRules();
@@ -237,3 +248,45 @@ $('#dtList').addEventListener('change', async () => {
   S.lt = S.lt.filter((x) => x.id !== DT_ID).concat(rec);
   renderExtra();
 });
+
+// ---------- H. Cầu Đề 21 – chu kỳ 14 ngày (giải mã từ ảnh của người chơi khác, 12/12/2026) ----------
+// Khi ĐB ngày D về 2 số cuối 21 → đánh ngày D + 14 (cùng thứ, 2 tuần sau).
+// Lấy 2 chữ số đầu của ĐB ngày liền trước ngày đánh, cộng lấy hàng đơn vị = Tổng T → Đề theo Tổng T và bóng dương của T.
+const C21_TRIGGER = '21', C21_GAP = 14;
+function c21For(T, byDate) {
+  const trig = byDate.get(addDays(T, -C21_GAP)), ref = byDate.get(addDays(T, -1));
+  if (!trig || trig.p.db[0].slice(-2) !== C21_TRIGGER || !ref) return null;
+  const ab = ref.p.db[0].slice(0, 2), t = (+ab[0] + +ab[1]) % 10;
+  return { trig, ref, ab, t, dan10: tongSet(t), dan20: uniq([...tongSet(t), ...tongSet(B5(t))]).sort() };
+}
+// Lịch sử: mọi lần Đề về 21 trong dữ liệu, cầu trúng hay trượt
+function c21History(recs) {
+  const byDate = new Map(recs.map((r) => [r.date, r]));
+  return recs.filter((r) => r.p.db[0].slice(-2) === C21_TRIGGER).map((r) => {
+    const T = addDays(r.date, C21_GAP), x = byDate.get(T), ref = byDate.get(addDays(T, -1));
+    if (!ref) return { d: r.date, T, pending: true };
+    const ab = ref.p.db[0].slice(0, 2), t = (+ab[0] + +ab[1]) % 10;
+    if (!x) return { d: r.date, T, ab, t, pending: true };
+    const e = x.p.db[0].slice(-2), te = tongOf(e);
+    return { d: r.date, T, ab, t, e, te, hitT: te === t, hit20: te === t || te === B5(t) };
+  });
+}
+function renderH(recs, T) {
+  const byDate = new Map(recs.map((r) => [r.date, r]));
+  const now = c21For(T, byDate), hist = c21History(recs);
+  const done = hist.filter((h) => !h.pending), h20 = done.filter((h) => h.hit20).length, hT = done.filter((h) => h.hitT).length;
+  let h = '<h3>H. Cầu Đề 21 – chu kỳ 14 ngày <span class="hint">· từ ảnh người chơi khác · Đề</span></h3>' +
+    '<p class="hint">Khi Đề về <b>21</b> vào ngày D thì đánh ngày <b>D + 14</b> (cùng thứ, 2 tuần sau): lấy <b>2 chữ số đầu</b> của ĐB ngày liền trước, cộng lấy hàng đơn vị được <b>Tổng T</b>; Đề theo <b>Tổng T và bóng dương của T</b> (20 số).</p>';
+  if (now) {
+    h += `<p><b class="pos">Hôm nay có cầu:</b> Đề 21 ngày ${vnDate(now.trig.date)} → ngày ${vnDate(T)} là ngày thứ 14. ĐB ngày ${vnDate(now.ref.date)} là ${esc(now.ref.p.db[0])}: ${now.ab[0]} + ${now.ab[1]} → <b>Tổng ${now.t}</b>, bóng ${B5(now.t)}.</p>` +
+      numLine(now.dan10, `Tổng ${now.t} (10 số):`) + numLine(now.dan20, `Tổng ${now.t} và ${B5(now.t)} (20 số):`);
+  } else {
+    const next = hist.filter((x) => x.T >= T).sort((a, b) => a.T.localeCompare(b.T))[0];
+    h += `<p class="hint"><b>Ngày ${vnDate(T)} không có cầu</b> (14 ngày trước đó Đề không về 21).${next ? ` Lần áp dụng tới: ngày <b>${vnDate(next.T)}</b> (Đề 21 ngày ${vnDate(next.d)}).` : ''}</p>`;
+  }
+  h += `<p class="hint"><b>Trên toàn bộ dữ liệu:</b> Đề về 21 có ${hist.length} lần; đã biết kết quả ${done.length} lần → trúng Tổng T + bóng ${h20}/${done.length}${done.length ? ` (${pct(h20 / done.length)}, ngẫu nhiên 20%)` : ''}; trúng đúng Tổng T ${hT}/${done.length}${done.length ? ` (${pct(hT / done.length)}, ngẫu nhiên 10%)` : ''}. Xem thêm ở mục 9.</p>`;
+  if (hist.length) h += `<details class="thtab"><summary>Lịch sử từng lần (${hist.length})</summary><div class="scroll"><table class="mini kc"><thead><tr><th>Đề 21 ngày</th><th>Ngày đánh</th><th>2 số đầu → Tổng</th><th>Đề thực tế</th><th>Kết quả</th></tr></thead><tbody>` +
+    hist.slice().reverse().map((x) => `<tr class="${x.hit20 ? 'win' : ''}"><td>${vnDate(x.d)}</td><td>${vnDate(x.T)}</td><td>${x.ab ? `${x.ab} → ${x.t} (bóng ${B5(x.t)})` : '—'}</td><td>${x.e ? `${x.e} (Tổng ${x.te})` : '—'}</td><td>${x.pending ? 'chưa có kết quả' : x.hitT ? 'Trúng Tổng T' : x.hit20 ? 'Trúng bóng' : 'Trượt'}</td></tr>`).join('') + '</tbody></table></div></details>';
+  $('#bsH').innerHTML = h;
+  return now;
+}

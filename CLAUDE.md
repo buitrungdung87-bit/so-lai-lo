@@ -42,6 +42,8 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 
 - Ảnh lý thuyết bổ sung (thẻ Lý Thuyết XS, `js/lt.js`): bản ghi `lt` loại `img` (ảnh nén ≤1400px JPEG dạng data URL, đồng bộ; `text` = chữ OCR sửa được; `fmt` = trạng thái cho/da/tk). Phần mềm chỉ đọc chữ; khi người dùng gửi ảnh, Claude đọc và chuyển thành khung mới ở mục 7 + kiểm chứng mục 9, rồi đặt trạng thái 'đã thành cầu'. Khung G mục 7 liệt kê ảnh đang chờ.
 
+- Khung H mục 7 (`js/bosung.js`, `c21For/c21History/renderH`): cầu Đề 21 – chu kỳ 14 ngày, giải mã từ ảnh người chơi khác (12/12/2026): Đề về 21 ngày D → đánh D+14; 2 chữ số đầu ĐB ngày D+13 → Tổng T → Đề Tổng T + bóng (20 số). Ảnh gốc chỉ có các lần trúng (chọn lọc) nên kiểm chứng trên toàn bộ dữ liệu + biến thể áp dụng mọi ngày. Song thủ / bạch thủ (15,51 / 51) trong ảnh có vẻ cảm tính, chưa làm.
+
 ## Quy ước làm việc
 - Chữ hiển thị trong phần mềm: KHÔNG chỉ ghi tên mục Cẩm nang ("Lớp 1", "Chương II"…) — người dùng không nhớ hết lý thuyết; luôn giải thích bằng lời thường, có thể kèm số mục để đối chiếu.
 - Ưu tiên giải pháp đơn giản, dễ dùng cho người không chuyên; ô nhập 16px trở lên (iPhone không tự phóng to), nút bấm cao ≥ 44px.
