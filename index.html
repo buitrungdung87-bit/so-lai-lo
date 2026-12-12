@@ -253,6 +253,7 @@
           </div>
           <div class="box" id="bsG"></div>
           <div class="box" id="bsH"></div>
+          <div class="box" id="bsI"></div>
         </div>
       </div>
 
@@ -349,6 +350,13 @@ Ngày 06/12/2026
           <p>Vì sao: nếu bộ quay hoàn toàn công bằng thì không cách chọn nào hơn được ngẫu nhiên. Nếu bộ quay có lệch thật (máy, bóng không đều…) thì số lệch sẽ về nhiều hơn một cách bền bỉ, và chỉ thấy được khi đếm trên nhiều dữ liệu; dùng cả 27 giải giúp có gấp 27 lần dữ liệu so với chỉ xem giải Đặc biệt. Phương pháp này cố ý <b>không</b> dùng "nóng" vài ngày hay "gan", vì đó thường là ngộ nhận về may rủi. Mục 6 có phần kiểm tra độ công bằng cho biết hiện có dấu hiệu lệch hay không.</p>
         </div>
       </details>
+
+      <div class="card" id="dbCard">
+        <h2>Máy dò tín hiệu báo</h2>
+        <p class="hint">Dò mọi kiểu "báo" giống cầu Đề 21: Đề về <b>bất kỳ số nào (00–99)</b>, đánh sau <b>1 đến 21 ngày</b>, theo 4 kiểu (Tổng 2 số đầu ĐB hôm trước + bóng; Tổng của số báo + bóng; Bộ của số báo; số báo hoặc số lộn về lại) — khoảng 8.400 quy tắc. Để không bị "cầu đẹp do may" đánh lừa, máy <b>dò trên nửa đầu</b> dữ liệu rồi <b>thử lại trên nửa sau</b> chưa từng dùng để dò. Chỉ tín hiệu <b>giữ được</b> (★) mới được đưa sang khung I ở mục 7 (Bảng XS Ngày).</p>
+        <div class="btns"><button class="btn primary" id="dbRun" type="button">Dò tín hiệu</button></div>
+        <div id="dbOut" style="margin-top:10px"></div>
+      </div>
 
       <div class="card" id="ltImgCard">
         <h2>Ảnh lý thuyết bổ sung</h2>
@@ -514,6 +522,7 @@ Ngày 06/12/2026
   <script src="js/tudinh.js"></script>
   <script src="js/bosung.js"></script>
   <script src="js/phantich.js"></script>
+  <script src="js/dobao.js"></script>
   <script src="js/tonghop.js"></script>
   <script src="js/nhap.js"></script>
   <script src="js/sync.js"></script>

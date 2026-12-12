@@ -76,6 +76,11 @@ function thCollect(base, recs, opt = {}) {
     // H: cầu Đề 21 – 14 ngày
     const c21 = c21For(T, new Map(recs.map((r) => [r.date, r])));
     if (c21) { add('de', 7, c21.dan10, 2, `H – Tổng ${c21.t}`); add('de', 7, tongSet(B5(c21.t)), 1, `H – bóng Tổng ${B5(c21.t)}`); }
+    // I: tín hiệu báo đã giữ được khi thử lại (máy dò)
+    if (typeof scanSignals === 'function' && recs.length >= 120) {
+      const S0 = scanSignals(recs), bd = new Map(recs.map((r) => [r.date, r])), rf = bd.get(addDays(T, -1));
+      for (const a of S0.kept) { const tr = bd.get(addDays(T, -a.k)); if (tr && rf && tr.p.db[0].slice(-2) === a.x) add('de', 7, dbPredict(a.kind, a.x, rf), 2, `I – báo ${a.x} sau ${a.k} ngày`); }
+    }
     // E, F: dàn Đề
     const lib = featureLib(last, recs);
     const eRules = typeof growRules === 'function' ? growRules() : [], fNames = typeof dtSelected === 'function' ? dtSelected() : [];

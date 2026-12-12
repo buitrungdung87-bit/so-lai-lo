@@ -200,6 +200,7 @@ function dtSelected() {
 let dtNamesKey = '';
 function renderGrow(last, recs) {
   if (last) renderH(recs, addDays(last.date, 1)); else $('#bsH').innerHTML = '';
+  if (last && typeof renderI === 'function') renderI(recs, addDays(last.date, 1));
   const lib = last ? featureLib(last, recs) : featureLib(null, recs);
   // E
   const rules = growRules();
