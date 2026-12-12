@@ -40,6 +40,8 @@ Quản lý tiền vào (nạp), tiền ra (rút), lãi/lỗ hằng ngày, hằng
 
 - Mọi bạch thủ / song thủ ở mục 5–7 đều kèm "Dàn 3 càng" (`cang3Block`): đủ 10 càng + chọn lọc 4 càng (mục 5: Tổng của con lô + bóng, thêm càng tín hiệu — `cangCamNang`; mục 6, 7: hàng trăm về nhiều nhất 23 giải 365 ngày — `cangThongKe` / `LR.cang`).
 
+- Ảnh lý thuyết bổ sung (thẻ Lý Thuyết XS, `js/lt.js`): bản ghi `lt` loại `img` (ảnh nén ≤1400px JPEG dạng data URL, đồng bộ; `text` = chữ OCR sửa được; `fmt` = trạng thái cho/da/tk). Phần mềm chỉ đọc chữ; khi người dùng gửi ảnh, Claude đọc và chuyển thành khung mới ở mục 7 + kiểm chứng mục 9, rồi đặt trạng thái 'đã thành cầu'. Khung G mục 7 liệt kê ảnh đang chờ.
+
 ## Quy ước làm việc
 - Chữ hiển thị trong phần mềm: KHÔNG chỉ ghi tên mục Cẩm nang ("Lớp 1", "Chương II"…) — người dùng không nhớ hết lý thuyết; luôn giải thích bằng lời thường, có thể kèm số mục để đối chiếu.
 - Ưu tiên giải pháp đơn giản, dễ dùng cho người không chuyên; ô nhập 16px trở lên (iPhone không tự phóng to), nút bấm cao ≥ 44px.

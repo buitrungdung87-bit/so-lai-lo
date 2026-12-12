@@ -349,6 +349,33 @@ Ngày 06/12/2026
         </div>
       </details>
 
+      <div class="card" id="ltImgCard">
+        <h2>Ảnh lý thuyết bổ sung</h2>
+        <p class="hint">Tải ảnh chụp các phương pháp, kinh nghiệm bạn sưu tầm (chọn được nhiều ảnh). Phần mềm tự đọc chữ trên ảnh và lưu kèm; ảnh được nén và <b>đồng bộ giữa các máy</b>. Phần mềm đọc được chữ nhưng chưa tự hiểu phương pháp: muốn biến nội dung ảnh thành cách tính ở <b>mục 7 (Bảng XS Ngày)</b>, gửi ảnh cho Claude — Claude sẽ thêm khung mới và dòng kiểm chứng.</p>
+        <div class="tools">
+          <div class="grow"><label for="liFile">Chọn ảnh</label><input class="input" type="file" id="liFile" accept="image/*" multiple></div>
+          <label class="check"><input type="checkbox" id="liOcr" checked> Tự đọc chữ</label>
+        </div>
+        <div id="liMsg" class="hint" aria-live="polite"></div>
+        <div id="liGal" class="gal"></div>
+        <div id="liView" class="ltview" hidden>
+          <div class="cardhead"><h3 id="liName"></h3><button class="btn sm" id="liClose" type="button">Đóng</button></div>
+          <div class="liwrap"><img id="liImg" alt="Ảnh lý thuyết"></div>
+          <div class="row2" style="margin-top:8px">
+            <div><label for="liTitle">Tên / ghi chú</label><input class="input" id="liTitle" autocomplete="off"></div>
+            <div><label>Trạng thái</label><select class="input" id="liState"><option value="cho">Chờ Claude phân tích</option><option value="da">Đã chuyển thành cầu</option><option value="tk">Chỉ để tham khảo</option></select></div>
+          </div>
+          <label for="liText" style="margin-top:8px">Chữ đọc được (sửa được)</label>
+          <textarea class="input notein" id="liText" rows="8"></textarea>
+          <div class="btns">
+            <button class="btn primary" id="liSave" type="button">Lưu</button>
+            <button class="btn" id="liRead" type="button">Đọc lại chữ</button>
+            <button class="btn" id="liCopy" type="button">Sao chép chữ</button>
+            <button class="btn danger" id="liDel" type="button">Xóa ảnh</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <h2>Tra cứu số</h2>
         <input class="input big" id="tcNum" inputmode="numeric" maxlength="2" placeholder="Ví dụ 38" autocomplete="off" aria-label="Số cần tra">

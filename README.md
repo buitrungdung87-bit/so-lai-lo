@@ -88,6 +88,7 @@ Phần trên: tổng hợp theo **tháng**. Phần dưới: tổng hợp theo **
 **Ảnh đã lưu & dọn ảnh cũ** (bấm để mở): xem lại ảnh, tìm theo số, nút **Xóa ảnh cũ hơn 12 tháng**. Dọn ảnh không làm mất bảng kết quả và thống kê.
 
 ### Lý Thuyết XS
+- **Ảnh lý thuyết bổ sung:** tải ảnh chụp phương pháp, kinh nghiệm; phần mềm tự đọc chữ (sửa được, có nút Sao chép chữ), ảnh đồng bộ giữa các máy. Gửi ảnh cho Claude để chuyển thành cầu ở mục 7.
 - **Tra cứu số:** gõ một số để biết số đó thuộc Chạm, Tổng, Chạm Tổng, Bộ, loại Kép nào, số lộn, bóng dương, bóng âm; kèm bảng tra Chạm Tổng, Kép, 15 Bộ.
 - **File lý thuyết trên Google Drive:** trên Drive bấm **Chia sẻ → Sao chép đường liên kết**, dán vào ô **Đường dẫn file**, đặt tên, bấm **Thêm liên kết**. Từ đó bấm **Mở** là ra đúng bản mới nhất (cần mạng). Không cần để file công khai.
 - **Ghi chú nhanh:** ghi ý hay bất cứ lúc nào; nút **Sao chép tất cả ghi chú** để dán gộp vào file trên Drive.

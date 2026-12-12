@@ -109,7 +109,7 @@ const Sync = (() => {
   // Bản ghi trong máy → dữ liệu gửi lên kho
   function toRow(kind, r) {
     if (kind === 'tx') return { kind, id: r.id, upd: r.upd, del: !!r.del, data: { date: r.date, kind: r.kind, amt: r.amt, note: r.note || '', at: r.at } };
-    if (kind === 'lt') return { kind, id: r.id, upd: r.upd, del: !!r.del, data: { type: r.type, name: r.name || '', url: r.url || '', text: r.text || '', fmt: r.fmt || '', html: r.html || '', size: r.size || 0, at: r.at } };
+    if (kind === 'lt') return { kind, id: r.id, upd: r.upd, del: !!r.del, data: { type: r.type, name: r.name || '', url: r.url || '', text: r.text || '', fmt: r.fmt || '', html: r.html || '', img: r.img || '', size: r.size || 0, at: r.at } };
     return { kind, id: r.date, upd: r.upd, del: !!r.del, data: { p: r.p, src: r.src || null, at: r.at } };
   }
   // Dữ liệu từ kho → bản ghi trong máy (kiểm tra lại kiểu dữ liệu)
@@ -117,9 +117,10 @@ const Sync = (() => {
     const d = row.data || {};
     const base = { upd: Number(row.upd) || 0, del: !!row.del, dirty: 0 };
     if (row.kind === 'lt') {
-      const type = ['link', 'note', 'doc', 'cfg'].includes(d.type) ? d.type : 'note';
+      const type = ['link', 'note', 'doc', 'cfg', 'img'].includes(d.type) ? d.type : 'note';
+      const img = type === 'img' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(d.img || '') && String(d.img).length <= 1500000 ? String(d.img) : '';
       const url = /^https:\/\/[^\s<>"']+$/i.test(d.url || '') ? String(d.url) : '';
-      return { ...base, id: String(row.id), type, name: String(d.name || '').slice(0, 80), url, text: String(d.text || '').slice(0, type === 'cfg' ? 20000 : 5000), fmt: String(d.fmt || '').slice(0, 10), html: String(d.html || '').slice(0, 1500000), size: Number(d.size) || 0, at: Number(d.at) || Date.now() };
+      return { ...base, id: String(row.id), type, name: String(d.name || '').slice(0, 80), url, text: String(d.text || '').slice(0, type === 'cfg' || type === 'img' ? 20000 : 5000), fmt: String(d.fmt || '').slice(0, 10), html: String(d.html || '').slice(0, 1500000), img, size: Number(d.size) || 0, at: Number(d.at) || Date.now() };
     }
     if (row.kind === 'tx') {
       return { ...base, id: String(row.id), date: String(d.date || ''), kind: d.kind === 'out' ? 'out' : 'in', amt: Math.max(0, Math.round(Number(d.amt) || 0)), note: String(d.note || '').slice(0, 300), at: Number(d.at) || Date.now() };

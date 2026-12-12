@@ -221,10 +221,13 @@ function renderGrow(last, recs) {
   }
   // G: ghi chú nhanh mới nhất
   const notes = S.lt.filter((x) => x.type === 'note').sort((a, b) => b.at - a.at).slice(0, 5);
-  $('#bsG').innerHTML = '<h3>G. Từ Ghi chú nhanh <span class="hint">· chờ chuyển thành cách tính</span></h3>' + (notes.length
+  $('#bsG').innerHTML = '<h3>G. Từ Ghi chú nhanh và Ảnh lý thuyết <span class="hint">· chờ chuyển thành cách tính</span></h3>' + (notes.length
     ? '<p class="hint">Ghi chú là chữ tự do nên phần mềm chưa tự hiểu được. Khi muốn biến ghi chú thành cầu, gửi cho Claude; Claude sẽ thêm thành khung mới trong mục này và có kiểm chứng ở mục 9.</p><ul class="why">' +
       notes.map((x) => `<li><span class="hint">${esc(new Date(x.at).toLocaleDateString('vi-VN'))}:</span> ${esc(x.text.length > 160 ? x.text.slice(0, 160) + '…' : x.text)}</li>`).join('') + '</ul>'
-    : '<p class="hint">Chưa có ghi chú nhanh nào (thẻ Lý Thuyết XS → Ghi chú nhanh).</p>');
+    : '<p class="hint">Chưa có ghi chú nhanh nào (thẻ Lý Thuyết XS → Ghi chú nhanh).</p>') + (() => {
+    const imgs = S.lt.filter((x) => x.type === 'img' && (x.fmt || 'cho') === 'cho').sort((a, b) => b.at - a.at);
+    return imgs.length ? `<p class="hint" style="margin-top:8px"><b>Ảnh lý thuyết chờ phân tích (${imgs.length}):</b> ${esc(imgs.slice(0, 8).map((x) => x.name).join('; '))}${imgs.length > 8 ? '…' : ''}. Gửi các ảnh này cho Claude để chuyển thành cầu.</p>` : '';
+  })();
 }
 $('#dtList').addEventListener('change', async () => {
   const names = [...document.querySelectorAll('#dtList input:checked')].map((i) => i.value);

@@ -1,5 +1,5 @@
 // Sổ Lãi Lỗ – phần điều khiển chính.
-const APP_VERSION = '1.21.0';
+const APP_VERSION = '1.22.0';
 
 const $ = (s) => document.querySelector(s);
 const pad = (n) => String(n).padStart(2, '0');
@@ -458,9 +458,10 @@ $('#rf').addEventListener('change', async (e) => {
     if (data.app !== 'so-lai-lo') throw new Error('File này không phải bản sao lưu của Sổ Lãi Lỗ.');
     let nt = 0, ni = 0, nx = 0;
     for (const r of data.lt || []) {
-      if (!r || !r.id || !['link', 'note', 'doc', 'cfg'].includes(r.type)) continue;
+      if (!r || !r.id || !['link', 'note', 'doc', 'cfg', 'img'].includes(r.type)) continue;
+      if (r.type === 'img' && !(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(r.img || '') && String(r.img).length <= 1500000)) continue;
       if (r.type === 'link' && !/^https:\/\//i.test(r.url || '')) continue;
-      await DB.putSynced('lt', { id: String(r.id), type: r.type, name: String(r.name || '').slice(0, 80), url: String(r.url || ''), text: String(r.text || '').slice(0, r.type === 'cfg' ? 20000 : 5000), fmt: String(r.fmt || ''), html: String(r.html || '').slice(0, 1500000), size: Number(r.size) || 0, at: Number(r.at) || Date.now() });
+      await DB.putSynced('lt', { id: String(r.id), type: r.type, name: String(r.name || '').slice(0, 80), url: String(r.url || ''), text: String(r.text || '').slice(0, r.type === 'cfg' || r.type === 'img' ? 20000 : 5000), fmt: String(r.fmt || ''), html: String(r.html || '').slice(0, 1500000), img: r.type === 'img' ? String(r.img) : '', size: Number(r.size) || 0, at: Number(r.at) || Date.now() });
     }
     for (const r of data.xs || []) {
       if (!r || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) || typeof r.p !== 'object') continue;

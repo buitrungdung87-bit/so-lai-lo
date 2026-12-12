@@ -19,6 +19,7 @@ async function ltDelete(rec) {
 }
 
 function renderLT() {
+  renderLtImgs();
   // 1. Liên kết Google Drive
   const links = ltOf('link');
   $('#ltLinks').innerHTML = links.length
@@ -176,3 +177,67 @@ $('#ltFind').addEventListener('input', () => {
   $('#ltFound').textContent = count ? `Tìm thấy ${count} chỗ.` : 'Không thấy.';
   if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
+
+// ---------- Ảnh lý thuyết bổ sung (loại 'img': ảnh đã nén dạng data URL + chữ đọc được) ----------
+// fmt dùng làm trạng thái: 'cho' = chờ Claude phân tích, 'da' = đã chuyển thành cầu, 'tk' = chỉ tham khảo
+const LI_STATE = { cho: 'chờ phân tích', da: 'đã thành cầu', tk: 'tham khảo' };
+function renderLtImgs() {
+  const imgs = ltOf('img');
+  $('#liGal').innerHTML = imgs.length
+    ? imgs.map((r) => `<button class="ph" type="button" data-li="${esc(r.id)}"><img loading="lazy" src="${/^data:image\//.test(r.img) ? r.img : ''}" alt="${esc(r.name)}"><div>${esc(r.name)}<br><span class="hint">${esc(new Date(r.at).toLocaleDateString('vi-VN'))} · ${LI_STATE[r.fmt] || LI_STATE.cho}${r.text ? ' · đã đọc chữ' : ''}</span></div></button>`).join('')
+    : '<p class="empty" style="grid-column:1/-1">Chưa có ảnh nào.</p>';
+}
+async function liOcr(rec) {
+  const blob = await (await fetch(rec.img)).blob();
+  $('#liMsg').textContent = `Đang đọc chữ: ${rec.name}…`;
+  const text = await OCR.read(blob, (v) => { $('#liMsg').textContent = `Đang đọc chữ: ${rec.name}… ${Math.round(v * 100)}%`; });
+  return text.slice(0, 20000);
+}
+$('#liFile').addEventListener('change', async (e) => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (!files.length) return;
+  const auto = $('#liOcr').checked;
+  let n = 0;
+  for (const [i, f] of files.entries()) {
+    $('#liMsg').textContent = `Đang nén ảnh ${i + 1}/${files.length}…`;
+    let blob = null;
+    try { blob = await resize(f, 1400, 0.72); } catch (err) { blob = null; }
+    if (!blob) { toast('Không đọc được ảnh ' + f.name); continue; }
+    const img = await blobToDataURL(blob);
+    if (img.length > 1500000) { toast('Ảnh quá lớn sau khi nén: ' + f.name); continue; }
+    const rec = { id: newId(), type: 'img', name: f.name.replace(/\.[^.]+$/, '').slice(0, 80), img, text: '', fmt: 'cho', size: blob.size, at: Date.now() + i };
+    await ltSave(rec); n++;
+    if (auto) { try { rec.text = await liOcr(rec); await ltSave(rec); } catch (err) { toast(err.message); } }
+  }
+  $('#liMsg').textContent = `Đã lưu ${n} ảnh.`;
+  renderLtImgs();
+});
+let liCur = null;
+$('#liGal').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-li]'); if (!b) return;
+  liCur = S.lt.find((x) => x.id === b.dataset.li); if (!liCur) return;
+  $('#liView').hidden = false; $('#liName').textContent = liCur.name;
+  $('#liImg').src = /^data:image\//.test(liCur.img) ? liCur.img : '';
+  $('#liTitle').value = liCur.name; $('#liState').value = liCur.fmt || 'cho'; $('#liText').value = liCur.text || '';
+  $('#liView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#liClose').onclick = () => { $('#liView').hidden = true; liCur = null; };
+$('#liSave').onclick = async () => {
+  if (!liCur) return;
+  liCur = { ...liCur, name: $('#liTitle').value.trim().slice(0, 80) || liCur.name, fmt: $('#liState').value, text: $('#liText').value.slice(0, 20000) };
+  await ltSave(liCur); $('#liName').textContent = liCur.name; renderLtImgs(); toast('Đã lưu.');
+};
+$('#liRead').onclick = async () => {
+  if (!liCur) return;
+  const b = $('#liRead'); b.disabled = true;
+  try { liCur = { ...liCur, text: await liOcr(liCur) }; $('#liText').value = liCur.text; await ltSave(liCur); $('#liMsg').textContent = 'Đã đọc xong.'; }
+  catch (err) { toast(err.message); }
+  b.disabled = false;
+};
+$('#liCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#liText').value); toast('Đã sao chép chữ trên ảnh.'); } catch (err) { toast('Máy không cho sao chép tự động.'); }
+};
+$('#liDel').onclick = () => {
+  if (!liCur) return;
+  ask(`Xóa ảnh "${liCur.name}"? Ảnh sẽ bị xóa trên mọi máy.`, async () => { await ltDelete(liCur); $('#liView').hidden = true; liCur = null; renderLtImgs(); }, 'Xóa');
+};
